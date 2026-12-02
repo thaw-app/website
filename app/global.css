@@ -2314,7 +2314,9 @@ h1.font-display {
    joke told aloud. Without motion they are simply there. */
 @media (prefers-reduced-motion: no-preference) {
   .thawsucks-beat {
-    animation: thawsucks-beat 600ms cubic-bezier(0.32, 0.72, 0, 1) both;
+    /* backwards, not both: once a line has arrived it keeps no transform, so it makes no stacking
+       context that would draw over the panel the menu bar opens. */
+    animation: thawsucks-beat 600ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
     animation-delay: calc(var(--beat, 0) * 700ms);
   }
 
