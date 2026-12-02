@@ -23,8 +23,15 @@ const isFile = /\.[a-z][a-z0-9]*$/i;
 
 const siteMarkdown = (path: string) => `${siteContentRoute}${path === '/' ? '' : path}/content.md`;
 
+// thawsucks.app (next.config.mjs) is one page with no Markdown of its own: it is answered with
+// its HTML, not with the Markdown of the address it shares with this site.
+const ownDomain = /^(www\.)?thawsucks\.app$/;
+
 export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (ownDomain.test(request.headers.get('host')?.split(':')[0] ?? '')) {
+    return NextResponse.next();
+  }
   const result = rewriteSuffix(pathname);
   if (result) {
     return NextResponse.rewrite(new URL(result, request.nextUrl));
