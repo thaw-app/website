@@ -129,11 +129,22 @@ const config = {
   },
   // Browsers and link previews ask for these by name, without reading the page's icon tags.
   async rewrites() {
-    return [
-      { source: '/favicon.ico', destination: '/icon.png' },
-      { source: '/apple-touch-icon.png', destination: '/apple-icon.png' },
-      { source: '/apple-touch-icon-precomposed.png', destination: '/apple-icon.png' },
-    ];
+    return {
+      // thawsucks.app is Punkto's joke page at its root. Before the files, since / is the home
+      // page; everything else on that domain (icons, pictures, scripts) is served as it is here.
+      beforeFiles: [
+        {
+          source: '/',
+          has: [{ type: 'host', value: '(www\\.)?thawsucks\\.app' }],
+          destination: '/thawsucks',
+        },
+      ],
+      afterFiles: [
+        { source: '/favicon.ico', destination: '/icon.png' },
+        { source: '/apple-touch-icon.png', destination: '/apple-icon.png' },
+        { source: '/apple-touch-icon-precomposed.png', destination: '/apple-icon.png' },
+      ],
+    };
   },
   async redirects() {
     return [

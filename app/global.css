@@ -2309,3 +2309,21 @@ h1.font-display {
     0 18px 50px rgb(0 0 0 / 0.5);
   color: #fff;
 }
+
+/* thawsucks.app (app/(punkto)/thawsucks/page.tsx): the lines arrive one after another, like a
+   joke told aloud. Without motion they are simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  .thawsucks-beat {
+    /* backwards, not both: once a line has arrived it keeps no transform, so it makes no stacking
+       context that would draw over the panel the menu bar opens. */
+    animation: thawsucks-beat 600ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
+    animation-delay: calc(var(--beat, 0) * 700ms);
+  }
+
+  @keyframes thawsucks-beat {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+}

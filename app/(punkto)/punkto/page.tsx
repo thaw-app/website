@@ -5,6 +5,7 @@ import { Fragment } from 'react';
 import iconDark from '@/assets/punkto-icon-dark.png';
 import iconLight from '@/assets/punkto-icon-light.png';
 import { links } from '@/lib/shared';
+import { build, release } from '../build';
 import { PunktoInstall } from './install';
 import { PunktoMenuBar } from './menu-bar';
 
@@ -51,12 +52,6 @@ const details = [
     text: 'Accessibility, to read the menu bar, and access to its layout, to hide what is in it.',
   },
 ];
-
-// The size is the signed, stripped zip; an unstripped Release build is about three times larger.
-const build = { version: '0.1.0', size: '7.8 MB download' };
-
-// Fill in on release day: it shows the install line and links and drops "not out yet".
-const release = null as { cask: string; download: string; source: string } | null;
 
 // Colours are in global.css under data-tone="punkto".
 const column = 'mx-auto w-[min(100%-2.5rem,38rem)] sm:w-[min(100%-3rem,38rem)]';
