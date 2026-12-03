@@ -27,14 +27,15 @@ function inline(text: string): ReactNode[] {
     .filter(Boolean)
     .map((part, i) => {
       const key = `${i}${part}`;
-      if (part.startsWith('`')) {
+      // Only a whole span is drawn as one; an unclosed ` or ** stays text as written.
+      if (/^`[^`]+`$/.test(part)) {
         return (
           <code key={key} className="font-mono text-[0.85em] text-(--punkto-strong)">
             {part.slice(1, -1)}
           </code>
         );
       }
-      if (part.startsWith('**')) {
+      if (/^\*\*[^*]+\*\*$/.test(part)) {
         return (
           <strong key={key} className="font-normal text-(--punkto-strong)">
             {part.slice(2, -2)}

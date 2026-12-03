@@ -24,7 +24,7 @@ import {
   ToggleLeft,
 } from 'lucide-react';
 import Image from 'next/image';
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import floeIcon from '@/assets/floe-icon.png';
 import thawIcon from '@/assets/thaw-icon.png';
 import { ThawMark } from '@/components/thaw-mark';
@@ -176,6 +176,19 @@ export function PunktoMenuBar({ version }: { version: string }) {
     };
   }, [barOpen]);
 
+  // Centred under the dot where it fits, and kept inside the demo where it doesn't, as on a phone
+  // with many apps hidden. Measured before paint, so it never shows in the wrong place.
+  useLayoutEffect(() => {
+    const bar = barRef.current;
+    const dot = dotRef.current;
+    const frame = bar?.offsetParent as HTMLElement | null;
+    if (!barOpen || !bar || !dot || !frame) return;
+    // The rendered width, not offsetWidth, which rounds and can leave the bar a fraction over.
+    const half = bar.getBoundingClientRect().width / 2;
+    const centre = dot.offsetLeft + dot.offsetWidth / 2;
+    setBarLeft(Math.min(Math.max(centre, half), frame.clientWidth - half));
+  });
+
   // With nothing hidden, or the setting off, there is no bar to show.
   useEffect(() => {
     if (!showsBar || !hiding || hidden.size === 0) setBarOpen(false);
@@ -197,8 +210,8 @@ export function PunktoMenuBar({ version }: { version: string }) {
   // bar instead of putting them back on the menu bar.
   function click() {
     if (showsBar && hidingSomething) {
-      const dot = dotRef.current;
-      if (dot) setBarLeft(dot.offsetLeft + dot.offsetWidth / 2);
+      // One open at a time, as with a right click.
+      setPanelOpen(false);
       setBarOpen((was) => !was);
       return;
     }

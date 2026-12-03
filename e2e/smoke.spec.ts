@@ -630,6 +630,24 @@ test('with the Punkto Bar on, Punkto’s dot lists the hidden apps below the bar
   await expect(page.locator('figure span[inert]')).toHaveCount(3);
   await bar.getByRole('button', { name: 'Open Floe' }).click();
   await expect(bar).toHaveCount(0);
+  // The dot opens the bar in the panel's place, never beside it.
+  await page.locator('figcaption button').click();
+  await expect(panel).toBeVisible();
+  await dot.click();
+  await expect(panel).toBeHidden();
+  await expect(bar).toBeVisible();
+  await page.keyboard.press('Escape');
+  // With every app hidden the bar is at its widest, and it stays inside the demo.
+  await page.locator('figcaption button').click();
+  for (const name of ['WiFi', 'Control Center', 'Clock']) {
+    await panel.getByRole('button', { name: `Hide ${name}` }).click();
+  }
+  await page.keyboard.press('Escape');
+  await dot.click();
+  await expect(bar.getByRole('button')).toHaveCount(6);
+  const frame = await page.locator('figure').boundingBox();
+  const box = await bar.boundingBox();
+  expect(box && frame && box.x >= frame.x && box.x + box.width <= frame.x + frame.width).toBe(true);
 });
 
 test('the strings follow the pattern, and the footer’s is fetched only when it is near', async ({
