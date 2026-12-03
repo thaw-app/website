@@ -36,6 +36,7 @@ import { builtWith } from './built-with.mjs';
 import { publishedReleases, writeChangelog } from './sync/changelog.mjs';
 import { contentDir, products, shared } from './sync/config.mjs';
 import { communityNumbers, contributors } from './sync/numbers.mjs';
+import { punktoReleases } from './sync/punkto.mjs';
 import { roadmapIssues, roadmapRequests } from './sync/roadmap.mjs';
 import {
   curlQuotes,
@@ -173,8 +174,15 @@ async function main() {
     (await other.catch(() => null))?.cleanup();
   }
 
-  // Last, what all of it is made with.
-  if (!contentOnly) await builtWith();
+  // Last, Punkto's changelog, from its punkto- releases in Thaw's repo, and what all of it is
+  // made with. Punkto's is optional like the numbers: it keeps its committed copy when it cannot
+  // be read.
+  if (!contentOnly) {
+    await punktoReleases().catch((error) =>
+      console.warn(`punkto: the release list was not refreshed (${error.message}).`),
+    );
+    await builtWith();
+  }
 }
 
 async function syncProduct(product, other, contentOnly) {

@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { countCountries } from '../countries.mjs';
 import { request } from '../request.mjs';
-import { cacheFile, githubHeaders, githubToken, libFile } from './config.mjs';
+import { cacheFile, githubHeaders, githubToken, isOwnRelease, libFile } from './config.mjs';
 
 /**
  * The people with commits in a repo since a given day, most commits first.
@@ -216,7 +216,7 @@ async function communityNumbers(product, published, people, root) {
         github,
       );
       if (!Array.isArray(batch)) return null;
-      total += appDownloads(batch);
+      total += appDownloads(batch.filter((release) => isOwnRelease(product, release.tag_name)));
       if (batch.length < 100) return total;
     }
   };
