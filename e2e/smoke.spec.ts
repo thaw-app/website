@@ -593,6 +593,10 @@ test('Punkto’s dot hides Thaw, Floe and Droppy, and its panel works by pointer
   else await caption.click();
   await expect(panel).toBeHidden();
   await caption.click();
+  // Settings is a page in place of the lists, as in the app.
+  const settings = panel.getByRole('button', { name: 'Settings', exact: true });
+  await settings.click();
+  await expect(panel.getByRole('region', { name: 'Visible' })).toHaveCount(0);
   const native = panel.getByRole('radio', { name: 'Native' });
   await native.focus();
   await page.keyboard.press('ArrowLeft');
@@ -600,9 +604,32 @@ test('Punkto’s dot hides Thaw, Floe and Droppy, and its panel works by pointer
   await expect(panel.getByRole('radio', { name: 'Full' })).toHaveAttribute('aria-checked', 'true');
   await panel.getByRole('button', { name: 'Check for Updates…' }).click();
   await expect(panel.getByRole('status')).toContainText('isn’t out yet');
+  // Escape goes back to the lists first, then closes.
+  await page.keyboard.press('Escape');
+  await expect(settings).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
   await expect(dot).toBeFocused();
+});
+
+test('with the Punkto Bar on, Punkto’s dot lists the hidden apps below the bar instead', async ({
+  page,
+}) => {
+  await page.goto('/punkto');
+  const dot = page.getByRole('button', { name: /^Punkto:/ });
+  await page.locator('figcaption button').click();
+  const panel = page.getByRole('dialog', { name: 'Punkto' });
+  await panel.getByRole('button', { name: 'Settings', exact: true }).click();
+  await panel.getByRole('switch', { name: 'Punkto Bar' }).click();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await dot.click();
+  const bar = page.getByRole('toolbar', { name: 'Punkto Bar' });
+  await expect(bar.getByRole('button')).toHaveCount(3);
+  // The apps stay hidden on the menu bar.
+  await expect(page.locator('figure span[inert]')).toHaveCount(3);
+  await bar.getByRole('button', { name: 'Open Floe' }).click();
+  await expect(bar).toHaveCount(0);
 });
 
 test('the strings follow the pattern, and the footer’s is fetched only when it is near', async ({

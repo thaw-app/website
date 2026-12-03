@@ -36,6 +36,9 @@ const products = [
     // Thaw began as a fork of Ice on this day. Contributors are counted from it on, so
     // the people who only ever worked on Ice are not listed as Thaw's.
     contributorsSince: '2026-01-29',
+    // Other apps released from this repo, by the start of their tags. Punkto's releases are
+    // in Thaw's repo as punkto-*; their downloads and notes are not Thaw's.
+    otherAppTags: ['punkto-'],
     // Accounts that commit but are not people.
     // lathe-agent-oa's own profile calls it a machine account run by a contributor.
     notPeople: ['claude', 'cursoragent', 'lathe-agent-oa'],
@@ -255,11 +258,16 @@ const shared = {
   dir: join(contentDir, '..', 'shared'),
 };
 
+/** Whether a release in a product's repo is the product's own, not another app's made there. */
+const isOwnRelease = (product, tag) =>
+  !(product?.otherAppTags ?? []).some((prefix) => tag.startsWith(prefix));
+
 export {
   cacheFile,
   contentDir,
   githubHeaders,
   githubToken,
+  isOwnRelease,
   libFile,
   products,
   project,

@@ -2310,6 +2310,18 @@ h1.font-display {
   color: #fff;
 }
 
+/* The Punkto Bar under the demo's menu bar: square-ish and shadowed, as PunktoBarHost draws it. */
+.punkto-bar {
+  border: 1px solid var(--punkto-rule);
+  background: var(--punkto-bar);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.14);
+  color: var(--punkto-strong);
+}
+
+.dark .punkto-bar {
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+}
+
 /* thawsucks.app (app/(punkto)/thawsucks/page.tsx): the lines arrive one after another, like a
    joke told aloud. Without motion they are simply there. */
 @media (prefers-reduced-motion: no-preference) {

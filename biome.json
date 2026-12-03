@@ -22,6 +22,7 @@
       "!lib/roadmap-requests.json",
       "!lib/world-map.json",
       "!lib/built-with.json",
+      "!lib/punkto-releases.json",
       "!scripts/data",
       "!content/docs/*/contribute",
       "!components/desktop/thaw-panes.json",

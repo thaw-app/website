@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { longDate } from '../../lib/format.mjs';
 import { request } from '../request.mjs';
-import { cacheFile, githubHeaders } from './config.mjs';
+import { cacheFile, githubHeaders, isOwnRelease, products } from './config.mjs';
 import {
   channelOf,
   countChanges,
@@ -51,7 +51,10 @@ async function publishedReleases(repo, slug) {
       everyPage(`repos/${repo}/releases`),
       everyPage(`repos/${repo}/tags`),
     ]);
-    const all = releases.filter((release) => !release.draft);
+    const product = products.find((candidate) => candidate.slug === slug);
+    const all = releases.filter(
+      (release) => !release.draft && isOwnRelease(product, release.tag_name),
+    );
     // A release names its tag, and the tag is what names the commit it was built from.
     const commits = new Map(tags.map((tag) => [tag.name, tag.commit.sha]));
     const kept = all.map(({ tag_name, name, body, published_at, html_url }) => ({
@@ -319,4 +322,4 @@ function writeChangelog(markdown, repoPath, outDir, product, rewrite, published)
   return order;
 }
 
-export { groupReleases, publishedReleases, systemOf, writeChangelog };
+export { everyPage, groupReleases, publishedReleases, systemOf, writeChangelog };

@@ -1,14 +1,27 @@
 'use client';
 
 import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
   ChevronsUpDown,
   CircleArrowDown,
+  CircleCheck,
   CircleDashed,
   Clock,
   Eye,
   EyeOff,
+  Grid3x3,
+  Hand,
+  Link,
+  List,
+  ListOrdered,
+  PanelTop,
+  PersonStanding,
   Power,
+  Settings,
   Timer,
+  ToggleLeft,
 } from 'lucide-react';
 import Image from 'next/image';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
@@ -17,15 +30,18 @@ import thawIcon from '@/assets/thaw-icon.png';
 import { ThawMark } from '@/components/thaw-mark';
 
 /**
- * Punkto in a menu bar of its own: a click on its icon hides or shows the Hidden list, and a right
- * click opens its panel, rebuilt from PunktoPanel.swift. Lucide stands in for its SF Symbols.
+ * Punkto in a menu bar of its own: a click on its icon hides or shows the Hidden list, or opens the
+ * Punkto Bar when that is on, and a right click opens its panel. The panel is rebuilt from
+ * PunktoPanel.swift and PunktoPanelSettings.swift: the lists, then Settings, Privacy, and Links and
+ * Shortcuts, each a page in place of the lists. Lucide stands in for its SF Symbols.
  */
 
 type ItemId = 'thaw' | 'floe' | 'droppy' | 'wifi' | 'control-center' | 'clock';
+type Item = { id: ItemId; name: string; file?: string; w?: number; h?: number };
 
 // The bar, left to right, without Punkto. Thaw is its cube, since its real item is a dot like
 // Punkto's; the rest are the home page's white glyphs (public/desktop), inverted on light.
-const items: { id: ItemId; name: string; file?: string; w?: number; h?: number }[] = [
+const items: Item[] = [
   { id: 'thaw', name: 'Thaw' },
   { id: 'floe', name: 'Floe', file: 'thaw/items/floe', w: 16, h: 16 },
   { id: 'droppy', name: 'Droppy', file: 'thaw/items/droppy', w: 15, h: 18 },
@@ -39,6 +55,17 @@ const punktoBefore: ItemId = 'wifi';
 const iconStyles = ['Dot', 'Puck', 'Ellipsis', 'Eye', 'Image', 'None'] as const;
 type IconStyle = (typeof iconStyles)[number];
 
+// The pages under the lists, in their order (PunktoPanelPage).
+const pages = [
+  { title: 'Settings', icon: <Settings /> },
+  { title: 'Privacy', icon: <Hand /> },
+  { title: 'Links and Shortcuts', icon: <Link /> },
+] as const;
+type Page = (typeof pages)[number]['title'];
+
+// PunktoRequest, in its order.
+const requests = ['toggle', 'show', 'hide', 'bar', 'panel'] as const;
+
 const glyph = 'max-w-none shrink-0 invert dark:invert-0';
 const ease = 'ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none';
 
@@ -48,17 +75,26 @@ export function PunktoMenuBar({ version }: { version: string }) {
   );
   const [hiding, setHiding] = useState(true);
   const [panelOpen, setPanelOpen] = useState(false);
+  const [page, setPage] = useState<Page | null>(null);
+  const [layout, setLayout] = useState<'list' | 'icons'>('list');
   const [method, setMethod] = useState<'Full' | 'Native'>('Native');
   const [login, setLogin] = useState(false);
   const [updates, setUpdates] = useState(true);
   const [rehide, setRehide] = useState(0);
+  const [showsBar, setShowsBar] = useState(false);
+  const [barOpen, setBarOpen] = useState(false);
+  const [barLeft, setBarLeft] = useState(0);
   const [icon, setIcon] = useState<IconStyle>('Dot');
   const [picture, setPicture] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const dotRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const captionRef = useRef<HTMLButtonElement>(null);
+  const backRef = useRef<HTMLButtonElement>(null);
+  // The page last opened, so going back puts focus on the row that opened it.
+  const leftPage = useRef<Page | null>(null);
   const panelId = useId();
 
   // Hide Again After.
@@ -68,30 +104,69 @@ export function PunktoMenuBar({ version }: { version: string }) {
     return () => clearTimeout(timer);
   }, [hiding, rehide]);
 
-  // Escape hands focus back to the icon.
   useEffect(() => {
     if (!picture) return;
     return () => URL.revokeObjectURL(picture);
   }, [picture]);
 
+  // The panel opens on the lists every time, and Escape goes back from a page before it closes.
   useEffect(() => {
     if (!panelOpen) {
       setNote(null);
+      setPage(null);
+      leftPage.current = null;
       return;
     }
     panelRef.current?.focus();
-    function onKey(event: KeyboardEvent) {
-      if (event.key !== 'Escape') return;
-      setPanelOpen(false);
-      dotRef.current?.focus();
-    }
     function onPointer(event: PointerEvent) {
       const target = event.target as Node;
       // The caption's button toggles the panel itself.
       const inside = [panelRef, dotRef, captionRef].some((ref) => ref.current?.contains(target));
-      if (!inside) {
-        setPanelOpen(false);
+      if (!inside) setPanelOpen(false);
+    }
+    document.addEventListener('pointerdown', onPointer);
+    return () => document.removeEventListener('pointerdown', onPointer);
+  }, [panelOpen]);
+
+  useEffect(() => {
+    if (!panelOpen) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return;
+      if (page) {
+        setPage(null);
+        return;
       }
+      setPanelOpen(false);
+      dotRef.current?.focus();
+    }
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [panelOpen, page]);
+
+  // A page takes focus on its title; back on the lists, the row that opened it does.
+  useEffect(() => {
+    if (!panelOpen) return;
+    if (page) {
+      leftPage.current = page;
+      backRef.current?.focus();
+    } else if (leftPage.current) {
+      panelRef.current?.querySelector<HTMLElement>(`[data-page="${leftPage.current}"]`)?.focus();
+    }
+    setNote(null);
+  }, [page, panelOpen]);
+
+  // The Punkto Bar closes on Escape or a click elsewhere, as an open menu does.
+  useEffect(() => {
+    if (!barOpen) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return;
+      setBarOpen(false);
+      dotRef.current?.focus();
+    }
+    function onPointer(event: PointerEvent) {
+      const target = event.target as Node;
+      const inside = [barRef, dotRef].some((ref) => ref.current?.contains(target));
+      if (!inside) setBarOpen(false);
     }
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onPointer);
@@ -99,7 +174,12 @@ export function PunktoMenuBar({ version }: { version: string }) {
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('pointerdown', onPointer);
     };
-  }, [panelOpen]);
+  }, [barOpen]);
+
+  // With nothing hidden, or the setting off, there is no bar to show.
+  useEffect(() => {
+    if (!showsBar || !hiding || hidden.size === 0) setBarOpen(false);
+  }, [showsBar, hiding, hidden]);
 
   function move(id: ItemId) {
     setHidden((was) => {
@@ -111,6 +191,19 @@ export function PunktoMenuBar({ version }: { version: string }) {
 
   const onBar = (id: ItemId) => !(hiding && hidden.has(id));
   const hidingSomething = hiding && hidden.size > 0;
+  const hiddenItems = items.filter((item) => hidden.has(item.id));
+
+  // StatusItemController: with the Punkto Bar on, a click while apps are hidden lists them in the
+  // bar instead of putting them back on the menu bar.
+  function click() {
+    if (showsBar && hidingSomething) {
+      const dot = dotRef.current;
+      if (dot) setBarLeft(dot.offsetLeft + dot.offsetWidth / 2);
+      setBarOpen((was) => !was);
+      return;
+    }
+    setHiding((was) => !was);
+  }
 
   const punkto = (
     <button
@@ -118,27 +211,198 @@ export function PunktoMenuBar({ version }: { version: string }) {
       ref={dotRef}
       type="button"
       aria-pressed={hidingSomething}
-      aria-label="Punkto: hide the apps in its Hidden list"
-      aria-expanded={panelOpen}
+      aria-label={
+        showsBar
+          ? 'Punkto: list the hidden apps in a bar'
+          : 'Punkto: hide the apps in its Hidden list'
+      }
+      aria-expanded={panelOpen || barOpen}
       aria-controls={panelOpen ? panelId : undefined}
-      onClick={() => setHiding((was) => !was)}
+      onClick={click}
       onContextMenu={(event) => {
         event.preventDefault();
+        setBarOpen(false);
         setPanelOpen((was) => !was);
       }}
       className={`grid h-7 shrink-0 place-items-center overflow-hidden rounded-md transition-[width,opacity] duration-300 ${ease} hover:bg-(--punkto-rule) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--punkto-strong) ${
         icon === 'None' ? 'pointer-events-none w-0 opacity-0' : 'w-7 opacity-100'
-      } ${panelOpen ? 'bg-(--punkto-rule)' : ''}`}
+      } ${panelOpen || barOpen ? 'bg-(--punkto-rule)' : ''}`}
       tabIndex={icon === 'None' ? -1 : 0}
     >
       <PunktoIcon style={icon} picture={picture} filled={hidingSomething} />
     </button>
   );
 
+  const lists = (
+    <>
+      <PanelList
+        items={items.filter((item) => !hidden.has(item.id))}
+        title="Visible"
+        action="Hide"
+        layout={layout}
+        onMove={move}
+        toggle={
+          <button
+            type="button"
+            onClick={() => setLayout((was) => (was === 'list' ? 'icons' : 'list'))}
+            aria-label={layout === 'list' ? 'Show as Icons' : 'Show as List'}
+            title={layout === 'list' ? 'Show as Icons' : 'Show as List'}
+            className="grid size-6 place-items-center rounded-md text-(--panel-dim) outline-none hover:text-current focus-visible:ring-2 focus-visible:ring-(--panel-accent) [&_svg]:size-3.5"
+          >
+            {layout === 'list' ? <Grid3x3 aria-hidden="true" /> : <List aria-hidden="true" />}
+          </button>
+        }
+      />
+      <PanelList items={hiddenItems} title="Hidden" action="Show" layout={layout} onMove={move} />
+    </>
+  );
+
+  const settings = (
+    <>
+      <div className="px-3 py-1">
+        <Row chip={<EyeOff />} title="Hiding">
+          <Pills
+            label="Hiding"
+            options={['Full', 'Native'] as const}
+            value={method}
+            onChange={setMethod}
+          />
+        </Row>
+        <Caption>
+          {method === 'Native'
+            ? 'Uses System Settings’ switches. Live Activities stay, but a few apps, such as Zoom, can’t be hidden.'
+            : 'Hides any app. Live Activities and the camera indicator leave the bar while apps are hidden.'}
+        </Caption>
+      </div>
+      <div className="px-3">
+        <Row chip={<Timer />} active={rehide > 0} title="Hide Again After">
+          <Pills
+            label="Hide Again After"
+            options={[0, 5, 10] as const}
+            format={(seconds) => (seconds === 0 ? 'Off' : `${seconds} s`)}
+            value={rehide}
+            onChange={setRehide}
+          />
+        </Row>
+        <Row
+          chip={<PanelTop />}
+          active={showsBar}
+          title="Punkto Bar"
+          subtitle="Shows your hidden apps in a bar below the menu bar."
+        >
+          <Switch label="Punkto Bar" on={showsBar} onChange={setShowsBar} />
+        </Row>
+        <Row chip={<CircleDashed />} title="Menu Bar Icon">
+          <span className="relative">
+            <select
+              aria-label="Menu Bar Icon"
+              value={icon}
+              onChange={(event) => setIcon(event.target.value as IconStyle)}
+              className="h-6 appearance-none rounded-full bg-(--panel-fill) py-0 pr-6 pl-2.5 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-(--panel-accent)"
+            >
+              {iconStyles.map((style) => (
+                <option key={style}>{style}</option>
+              ))}
+            </select>
+            <ChevronsUpDown
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 right-1.5 size-3 -translate-y-1/2"
+            />
+          </span>
+        </Row>
+        {icon === 'None' && (
+          <Caption>Open Punkto again from Finder or Spotlight to see this panel.</Caption>
+        )}
+      </div>
+      {icon === 'Image' && (
+        <>
+          <Action onClick={() => fileRef.current?.click()}>Choose Another Image…</Action>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) setPicture(URL.createObjectURL(file));
+              event.target.value = '';
+            }}
+          />
+        </>
+      )}
+      <div className="px-3">
+        <Row chip={<Power />} active={login} title="Launch at Login">
+          <Switch label="Launch at Login" on={login} onChange={setLogin} />
+        </Row>
+        <Row chip={<CircleArrowDown />} active={updates} title="Automatic Updates">
+          <Switch label="Automatic Updates" on={updates} onChange={setUpdates} />
+        </Row>
+      </div>
+      <Action onClick={() => setNote('Punkto isn’t out yet, so there’s nothing to update.')}>
+        Check for Updates…
+      </Action>
+    </>
+  );
+
+  // Each line holds for the app as it is: the update check is its only network use.
+  const privacy = (
+    <>
+      <div className="px-3">
+        <AccessRow chip={<PersonStanding />} title="Accessibility" />
+        <AccessRow chip={<ListOrdered />} title="Menu Bar Layout Table" />
+        {method === 'Native' && (
+          <AccessRow chip={<ToggleLeft />} title="Control Center’s App List" />
+        )}
+      </div>
+      <div className="grid gap-1 px-3 py-1">
+        <Caption>
+          Punkto reads which apps have menu bar items and where they sit, and keeps it all on this
+          Mac.
+        </Caption>
+        <Caption>
+          It goes online only to check for updates, when Automatic Updates is on or when you choose
+          Check for Updates.
+        </Caption>
+        <Caption>
+          Punkto’s links and Shortcuts let other apps show and hide your apps. They can’t change
+          Punkto’s settings.
+        </Caption>
+      </div>
+    </>
+  );
+
+  const automation = (
+    <>
+      <div className="px-3 pt-1 pb-2.5">
+        <div className="flex min-h-7 items-center gap-2">
+          <Chip>
+            <Link />
+          </Chip>
+          <span>Links</span>
+        </div>
+        <Caption>Other apps and scripts can open these. Click one to copy it.</Caption>
+        <div className="mt-1.5 flex flex-wrap gap-1 pl-8">
+          {requests.map((request) => (
+            <LinkChip key={request} request={request} />
+          ))}
+        </div>
+      </div>
+      <Action
+        onClick={() =>
+          setNote(
+            'On a Mac this opens Shortcuts, where Punkto has Show Hidden Apps, Hide Apps and Toggle Hidden Apps.',
+          )
+        }
+      >
+        Open Shortcuts
+      </Action>
+    </>
+  );
+
   return (
     <figure className="mt-14">
       <div className="relative">
-        <div className="flex h-9 items-center justify-end overflow-hidden rounded-lg border border-(--punkto-rule) bg-(--punkto-bar) px-2.5 text-[13px] text-(--punkto-strong)">
+        <div className="relative flex h-9 items-center justify-end overflow-hidden rounded-lg border border-(--punkto-rule) bg-(--punkto-bar) px-2.5 text-[13px] text-(--punkto-strong)">
           {/* Only there to place the bar; a phone shows the right side alone. */}
           <div className="mr-auto flex items-center gap-4 pl-1.5 max-sm:hidden" aria-hidden="true">
             {/* biome-ignore lint/performance/noImgElement: a glyph at its exact size */}
@@ -169,6 +433,31 @@ export function PunktoMenuBar({ version }: { version: string }) {
           ])}
         </div>
 
+        {/* The Punkto Bar (PunktoBar.swift): the hidden apps, centred under Punkto's item. A click
+            opens an app's menu, which here only closes the bar. */}
+        {barOpen && (
+          <div
+            ref={barRef}
+            role="toolbar"
+            aria-label="Punkto Bar"
+            style={{ left: barLeft }}
+            className="punkto-bar absolute top-[calc(100%+4px)] z-20 flex h-8 -translate-x-1/2 items-center gap-0.5 rounded-md px-1.5 text-[13px]"
+          >
+            {hiddenItems.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-label={`Open ${item.name}`}
+                title={item.name}
+                onClick={() => setBarOpen(false)}
+                className="grid h-6 place-items-center rounded-[5px] px-1.5 outline-none hover:bg-(--punkto-rule) focus-visible:ring-2 focus-visible:ring-(--punkto-strong)"
+              >
+                <BarItem item={item} decorative />
+              </button>
+            ))}
+          </div>
+        )}
+
         {panelOpen && (
           <div
             ref={panelRef}
@@ -178,93 +467,61 @@ export function PunktoMenuBar({ version }: { version: string }) {
             tabIndex={-1}
             className="punkto-panel absolute top-[calc(100%+6px)] right-3 z-20 w-[min(300px,calc(100%-24px))] py-2 outline-none"
           >
-            <PanelLists
-              items={items.filter((item) => !hidden.has(item.id))}
-              title="Visible"
-              action="Hide"
-              onMove={move}
-            />
-            <PanelLists
-              items={items.filter((item) => hidden.has(item.id))}
-              title="Hidden"
-              action="Show"
-              onMove={move}
-            />
-            <Divider />
-            <div className="px-3 py-1">
-              <Row chip={<EyeOff />} title="Hiding">
-                <Pills
-                  label="Hiding"
-                  options={['Full', 'Native'] as const}
-                  value={method}
-                  onChange={setMethod}
-                />
-              </Row>
-              <p className="mt-0.5 pl-8 text-[11px] leading-snug text-(--panel-dim)">
-                {method === 'Native'
-                  ? 'Uses System Settings’ switches. Live Activities stay, but a few apps, such as Zoom, can’t be hidden.'
-                  : 'Hides any app. Live Activities and the camera indicator leave the bar while apps are hidden.'}
-              </p>
-            </div>
-            <div className="px-3">
-              <Row chip={<Power />} active={login} title="Launch at Login">
-                <Switch label="Launch at Login" on={login} onChange={setLogin} />
-              </Row>
-              <Row chip={<CircleArrowDown />} active={updates} title="Automatic Updates">
-                <Switch label="Automatic Updates" on={updates} onChange={setUpdates} />
-              </Row>
-              <Row chip={<Timer />} active={rehide > 0} title="Hide Again After">
-                <Pills
-                  label="Hide Again After"
-                  options={[0, 5, 10] as const}
-                  format={(seconds) => (seconds === 0 ? 'Off' : `${seconds} s`)}
-                  value={rehide}
-                  onChange={setRehide}
-                />
-              </Row>
-              <Row chip={<CircleDashed />} title="Menu Bar Icon">
-                <span className="relative">
-                  <select
-                    aria-label="Menu Bar Icon"
-                    value={icon}
-                    onChange={(event) => setIcon(event.target.value as IconStyle)}
-                    className="h-6 appearance-none rounded-full bg-(--panel-fill) py-0 pr-6 pl-2.5 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-(--panel-accent)"
-                  >
-                    {iconStyles.map((style) => (
-                      <option key={style}>{style}</option>
-                    ))}
-                  </select>
-                  <ChevronsUpDown
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-1/2 right-1.5 size-3 -translate-y-1/2"
-                  />
-                </span>
-              </Row>
-            </div>
-            {icon === 'Image' && (
+            {page ? (
               <>
-                <Action onClick={() => fileRef.current?.click()}>Choose Another Image…</Action>
-                <input
-                  ref={fileRef}
-                  type="file"
-                  accept="image/*"
-                  hidden
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    if (file) setPicture(URL.createObjectURL(file));
-                    event.target.value = '';
-                  }}
-                />
+                <button
+                  ref={backRef}
+                  type="button"
+                  onClick={() => setPage(null)}
+                  aria-label={`Back to Apps, from ${page}`}
+                  title="Back"
+                  className="mx-1.5 flex w-[calc(100%-0.75rem)] items-center gap-2 rounded-full px-1.5 py-1 text-left font-semibold outline-none hover:bg-(--panel-hover) focus-visible:bg-(--panel-hover)"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="grid size-6 place-items-center text-(--panel-dim)"
+                  >
+                    <ChevronLeft className="size-4" strokeWidth={2.5} />
+                  </span>
+                  {page}
+                </button>
+                <Divider />
+                {page === 'Settings' ? settings : page === 'Privacy' ? privacy : automation}
+              </>
+            ) : (
+              <>
+                {lists}
+                <Divider />
+                {pages.map((entry) => (
+                  <button
+                    key={entry.title}
+                    type="button"
+                    data-page={entry.title}
+                    onClick={() => setPage(entry.title)}
+                    className="mx-1.5 flex w-[calc(100%-0.75rem)] items-center gap-2 rounded-full px-1.5 py-1 text-left outline-none hover:bg-(--panel-hover) focus-visible:bg-(--panel-hover)"
+                  >
+                    <Chip>{entry.icon}</Chip>
+                    <span className="flex-1">{entry.title}</span>
+                    <ChevronRight
+                      aria-hidden="true"
+                      className="size-3 text-(--panel-dim)"
+                      strokeWidth={2.5}
+                    />
+                  </button>
+                ))}
+                <Divider />
+                <Action
+                  onClick={() =>
+                    setNote(
+                      `Punkto ${version}. Hides the menu bar apps you choose. From the makers of Thaw.`,
+                    )
+                  }
+                >
+                  About Punkto
+                </Action>
+                <Action onClick={() => setPanelOpen(false)}>Quit Punkto</Action>
               </>
             )}
-            <Divider />
-            <Action onClick={() => setNote('Punkto isn’t out yet, so there’s nothing to update.')}>
-              Check for Updates…
-            </Action>
-            <Action onClick={() => setNote(`Punkto ${version}, from the makers of Thaw and Floe.`)}>
-              About Punkto
-            </Action>
-            <Action onClick={() => setPanelOpen(false)}>Quit Punkto</Action>
             <p
               role="status"
               className="px-3 pl-[2.875rem] text-[11px] leading-snug text-(--panel-dim) empty:hidden"
@@ -278,9 +535,11 @@ export function PunktoMenuBar({ version }: { version: string }) {
       <figcaption className="mt-3 font-mono text-[0.75rem] leading-normal text-(--punkto-muted)">
         {icon === 'None'
           ? 'No icon now. '
-          : hidingSomething
-            ? `Click the ${icon === 'Dot' || (icon === 'Image' && !picture) ? 'dot' : 'icon'}. `
-            : 'Click it again and they go. '}
+          : barOpen
+            ? 'Click it again and the bar goes. '
+            : hidingSomething
+              ? `Click the ${icon === 'Dot' || (icon === 'Image' && !picture) ? 'dot' : 'icon'}. `
+              : 'Click it again and they go. '}
         <button
           ref={captionRef}
           type="button"
@@ -295,9 +554,11 @@ export function PunktoMenuBar({ version }: { version: string }) {
   );
 }
 
-function BarItem({ item }: { item: (typeof items)[number] }) {
+function BarItem({ item, decorative = false }: { item: Item; decorative?: boolean }) {
   if (item.id === 'thaw') {
-    return (
+    return decorative ? (
+      <ThawMark className="size-4 shrink-0" />
+    ) : (
       <span role="img" aria-label={item.name} className="flex">
         <ThawMark className="size-4 shrink-0" />
       </span>
@@ -310,7 +571,7 @@ function BarItem({ item }: { item: (typeof items)[number] }) {
     // biome-ignore lint/performance/noImgElement: a glyph at its exact size
     <img
       src={`/desktop/${item.file}.webp`}
-      alt={item.name}
+      alt={decorative ? '' : item.name}
       width={item.w}
       height={item.h}
       className={glyph}
@@ -388,24 +649,49 @@ function PunktoIcon({
   );
 }
 
-function PanelLists({
+/** Visible or Hidden, one app per row or as icons (PunktoPanelLists). The Visible header holds the switch. */
+function PanelList({
   items: list,
   title,
   action,
+  layout,
   onMove,
+  toggle,
 }: {
-  items: typeof items;
+  items: Item[];
   title: string;
   action: 'Hide' | 'Show';
+  layout: 'list' | 'icons';
   onMove: (id: ItemId) => void;
+  toggle?: ReactNode;
 }) {
   return (
     <section aria-label={title} className="px-1.5 pb-1">
-      <h3 className="px-1.5 pt-1 pb-0.5 text-[13px] font-semibold text-(--panel-dim)">{title}</h3>
+      <div className="flex items-center justify-between pr-1.5">
+        <h3 className="px-1.5 pt-1 pb-0.5 text-[13px] font-semibold text-(--panel-dim)">{title}</h3>
+        {toggle}
+      </div>
       {list.length === 0 ? (
         <p className="px-1.5 py-1 text-[13px] text-(--panel-dim)">
           Drag apps here to {action === 'Hide' ? 'show' : 'hide'} their menu bar items.
         </p>
+      ) : layout === 'icons' ? (
+        // Left to right in menu bar order, like the menu bar itself; a click moves one.
+        <ul className="flex flex-wrap gap-0.5 px-1.5 py-0.5">
+          {list.map((item) => (
+            <li key={item.id}>
+              <button
+                type="button"
+                onClick={() => onMove(item.id)}
+                aria-label={`${action} ${item.name}`}
+                title={item.name}
+                className="grid size-8 place-items-center rounded-lg outline-none hover:bg-(--panel-hover) focus-visible:ring-2 focus-visible:ring-(--panel-accent)"
+              >
+                <AppIcon item={item} />
+              </button>
+            </li>
+          ))}
+        </ul>
       ) : (
         <ul>
           {list.map((item) => (
@@ -432,7 +718,7 @@ function PanelLists({
 }
 
 /** Thaw's and Floe's own icons; other apps get their glyph on a tile. */
-function AppIcon({ item }: { item: (typeof items)[number] }) {
+function AppIcon({ item }: { item: Item }) {
   if (item.id === 'floe' || item.id === 'thaw') {
     return (
       <Image
@@ -480,30 +766,94 @@ function AppIcon({ item }: { item: (typeof items)[number] }) {
   );
 }
 
+/** The round chip a row starts with (PanelIcon): the accent while its setting is on. */
+function Chip({ active = false, children }: { active?: boolean; children: ReactNode }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`grid size-6 shrink-0 place-items-center rounded-full [&_svg]:size-3 ${
+        active ? 'bg-(--panel-accent) text-white' : 'bg-(--panel-fill)'
+      }`}
+    >
+      {children}
+    </span>
+  );
+}
+
 function Row({
   chip,
   active = false,
   title,
+  subtitle,
   children,
 }: {
   chip: ReactNode;
   active?: boolean;
   title: string;
+  subtitle?: string;
   children: ReactNode;
 }) {
   return (
-    <div className="flex min-h-9 items-center gap-2">
-      <span
-        aria-hidden="true"
-        className={`grid size-6 shrink-0 place-items-center rounded-full [&_svg]:size-3 ${
-          active ? 'bg-(--panel-accent) text-white' : 'bg-(--panel-fill)'
-        }`}
-      >
-        {chip}
+    <div className="flex min-h-9 items-center gap-2 py-0.5">
+      <Chip active={active}>{chip}</Chip>
+      <span className="min-w-0 flex-1">
+        {title}
+        {subtitle && (
+          <span className="block text-[11px] leading-snug text-(--panel-dim)">{subtitle}</span>
+        )}
       </span>
-      <span className="min-w-0 flex-1">{title}</span>
       {children}
     </div>
+  );
+}
+
+/** A caption under a row, lined up with its title. */
+function Caption({ children }: { children: ReactNode }) {
+  return <p className="mt-0.5 pl-8 text-[11px] leading-snug text-(--panel-dim)">{children}</p>;
+}
+
+/** Something Punkto needs from macOS (PanelAccessRow). Here everything is granted. */
+function AccessRow({ chip, title }: { chip: ReactNode; title: string }) {
+  return (
+    <div className="flex min-h-9 items-center gap-2">
+      <Chip>{chip}</Chip>
+      <span className="min-w-0 flex-1">{title}</span>
+      <span className="flex items-center gap-1 text-[11px] text-(--panel-dim)">
+        <CircleCheck aria-hidden="true" className="size-3" />
+        Granted
+      </span>
+    </div>
+  );
+}
+
+/** One punkto:// link (PanelLinkChip). A click copies it, and the chip shows a check for a moment. */
+function LinkChip({ request }: { request: (typeof requests)[number] }) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const url = `punkto://${request}`;
+
+  return (
+    <button
+      type="button"
+      title={url}
+      aria-label={copied ? `Copied ${url}` : `Copy ${url}`}
+      onClick={async () => {
+        // The clipboard is refused when the page isn't focused; the chip says nothing then.
+        try {
+          await navigator.clipboard.writeText(url);
+        } catch {
+          return;
+        }
+        setCopied(true);
+        window.clearTimeout(timer.current);
+        timer.current = window.setTimeout(() => setCopied(false), 1200);
+      }}
+      className="flex items-center gap-0.5 rounded-full bg-(--panel-fill) px-1.5 py-[3px] font-mono text-[11px] leading-none outline-none focus-visible:ring-2 focus-visible:ring-(--panel-accent)"
+    >
+      {copied && <Check aria-hidden="true" className="size-2.5" strokeWidth={3} />}
+      {request}
+    </button>
   );
 }
 
