@@ -75,20 +75,36 @@ export default function PunktoPage() {
       {release?.cask && <PunktoInstall command={`brew install --cask ${release.cask}`} />}
 
       {release && (
-        <ul className="mt-6 grid gap-1 text-(--punkto-muted)">
-          {[
-            { href: release.download, text: 'Download Punkto for macOS 27' },
-            { href: release.source, text: 'Source' },
-            { href: links.discord, text: 'Discord' },
-          ].map((item) => (
-            <li key={item.text}>
-              <span aria-hidden="true">→ </span>
-              <a href={item.href} className={link}>
-                {item.text}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <>
+          {/* Drawn as the install line is, so the two stack as a pair once there is a cask. */}
+          <a
+            href={release.download}
+            className="group mt-6 flex w-full items-center gap-3 rounded-lg border border-(--punkto-rule) bg-(--punkto-bar) px-4 py-2.5 font-mono text-[0.8rem] leading-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--punkto-strong)"
+          >
+            <span className="text-(--punkto-muted)" aria-hidden="true">
+              ↓
+            </span>
+            <span className="min-w-0 flex-1 truncate text-(--punkto-strong)">Punkto.dmg</span>
+            <span className="shrink-0 text-(--punkto-muted) group-hover:text-(--punkto-strong)">
+              download
+            </span>
+          </a>
+          <p className="mt-4 text-[0.94rem] text-(--punkto-muted)">
+            Punkto is built from{' '}
+            <a href={release.source} className={link}>
+              Thaw’s code
+            </a>
+            , so its bugs go in{' '}
+            <a href={release.bugs} className={link}>
+              Thaw’s issues
+            </a>
+            . Attach the details and the log from About Punkto. Questions go to{' '}
+            <a href={links.discord} className={link}>
+              Discord
+            </a>
+            .
+          </p>
+        </>
       )}
 
       <PunktoMenuBar version={build.version} />
