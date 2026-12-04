@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import community from '@/lib/community.json';
 import floeCommunity from '@/lib/floe-community.json';
+import punktoReleases from '@/lib/punkto-releases.json';
 import { datedReleases } from '@/lib/releases';
 import { type ProductSlug, products, siteUrl } from '@/lib/shared';
 import { source } from '@/lib/source';
@@ -13,6 +14,8 @@ import { source } from '@/lib/source';
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const read = Object.values(community.readOn).sort().at(-1);
+  // Punkto's newest release, from the list its changelog draws.
+  const punkto = punktoReleases[0]?.date;
   const newest = Object.fromEntries(
     (Object.keys(products) as ProductSlug[]).map((slug) => [slug, datedReleases(slug)[0]?.date]),
   );
@@ -29,6 +32,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ['/generate', undefined],
     ['/roadmap', newest.thaw],
     ['/roadmap/thawui', newest.thaw],
+    ['/punkto', punkto],
+    ['/punkto/changelog', punkto],
     ['/privacy', undefined],
   ];
   const docs = source.getPages().filter((page) => page.slugs.at(-1) !== 'readme');

@@ -351,7 +351,11 @@ export function PunktoMenuBar({ version }: { version: string }) {
           <Switch label="Automatic Updates" on={updates} onChange={setUpdates} />
         </Row>
       </div>
-      <Action onClick={() => setNote('Punkto isn’t out yet, so there’s nothing to update.')}>
+      <Action
+        onClick={() =>
+          setNote(`You’re up to date. Punkto ${version} is the newest version available.`)
+        }
+      >
         Check for Updates…
       </Action>
     </>

@@ -29,7 +29,7 @@ export const papelClosedClass = 'papel-closed';
 const closed = `try{if(localStorage.getItem('${papelClosedKey}')==='true')document.documentElement.classList.add('${papelClosedClass}')}catch(e){}`;
 
 // The same for the news line (components/site-news.tsx). It stores the id closed, so new news shows.
-export const newsId = 'punkto-coming';
+export const newsId = 'punkto-out';
 export const newsClosedKey = 'news-closed';
 export const newsClosedClass = 'news-closed';
 const newsClosed = `try{if(localStorage.getItem('${newsClosedKey}')==='${newsId}')document.documentElement.classList.add('${newsClosedClass}')}catch(e){}`;

@@ -1,10 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 
-// Linked from the header, but out of the sitemap and search until release.
 export const metadata: Metadata = {
   icons: { icon: '/icons/punkto-96.png', apple: '/icons/punkto-180.png' },
-  robots: { index: false, follow: false },
   // Not Thaw's and Floe's release feeds, which the rest of the site points readers to.
   alternates: {},
 };

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Fragment } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import iconDark from '@/assets/punkto-icon-dark.png';
 import iconLight from '@/assets/punkto-icon-light.png';
 import { links } from '@/lib/shared';
@@ -17,9 +17,13 @@ export const metadata: Metadata = {
     'Punkto is Thaw at its smallest: one menu bar item that hides the apps you choose. It’s feature complete, so updates only fix things.',
 };
 
+// Its droplet's own repo: the Store has no page for it until the droplets MR is merged
+// (gitlab.com/droppyformac1/droplets, !383). After that, getdroppy.app/droplets#punkto.
+const droplet = 'https://github.com/thaw-app/punkto-droplet';
+
 // Checked against packages/Punkto in the Thaw repo. The demo above shows the rest (Punkto Bar, Hide
 // Again After, the icon styles, the links), so the list keeps to what the demo can't.
-const details = [
+const details: { title: string; text: ReactNode }[] = [
   {
     title: 'Click to show, click to hide.',
     text: 'The apps you hid come back on the menu bar, then go again.',
@@ -32,6 +36,21 @@ const details = [
   {
     title: 'Stays on your Mac.',
     text: 'What it reads about your menu bar stays there. It goes online only to check for updates.',
+  },
+  {
+    title: 'Works with Droppy.',
+    text: (
+      <>
+        <a href={droplet} className={link}>
+          Punkto’s droplet
+        </a>{' '}
+        shows and hides your apps from{' '}
+        <a href="https://getdroppy.app" className={link}>
+          Droppy
+        </a>
+        ’s shelf or a keyboard shortcut.
+      </>
+    ),
   },
 ];
 
@@ -72,23 +91,39 @@ export default function PunktoPage() {
         ))}
       </p>
 
-      {release && <PunktoInstall command={`brew install --cask ${release.cask}`} />}
+      {release?.cask && <PunktoInstall command={`brew install --cask ${release.cask}`} />}
 
       {release && (
-        <ul className="mt-6 grid gap-1 text-(--punkto-muted)">
-          {[
-            { href: release.download, text: 'Download Punkto for macOS 27' },
-            { href: release.source, text: 'Source' },
-            { href: links.discord, text: 'Discord' },
-          ].map((item) => (
-            <li key={item.text}>
-              <span aria-hidden="true">→ </span>
-              <a href={item.href} className={link}>
-                {item.text}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <>
+          {/* Drawn as the install line is, so the two stack as a pair once there is a cask. */}
+          <a
+            href={release.download}
+            className="group mt-6 flex w-full items-center gap-3 rounded-lg border border-(--punkto-rule) bg-(--punkto-bar) px-4 py-2.5 font-mono text-[0.8rem] leading-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--punkto-strong)"
+          >
+            <span className="text-(--punkto-muted)" aria-hidden="true">
+              ↓
+            </span>
+            <span className="min-w-0 flex-1 truncate text-(--punkto-strong)">Punkto.dmg</span>
+            <span className="shrink-0 text-(--punkto-muted) group-hover:text-(--punkto-strong)">
+              download
+            </span>
+          </a>
+          <p className="mt-4 text-[0.94rem] text-(--punkto-muted)">
+            Punkto is built from{' '}
+            <a href={release.source} className={link}>
+              Thaw’s code
+            </a>
+            , so its bugs go in{' '}
+            <a href={release.bugs} className={link}>
+              Thaw’s issues
+            </a>
+            . Attach the details and the log from About Punkto. Questions go to{' '}
+            <a href={links.discord} className={link}>
+              Discord
+            </a>
+            .
+          </p>
+        </>
       )}
 
       <PunktoMenuBar version={build.version} />
