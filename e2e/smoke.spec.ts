@@ -550,12 +550,12 @@ test('the short string is real paper, over a product’s own page, and stays clo
   await expect(page.locator('.papel-strip')).toBeHidden();
 });
 
-test('the news says Punkto is coming, over Thaw’s and Floe’s pages, and stays closed once closed', async ({
+test('the news says Punkto is out, over Thaw’s and Floe’s pages, and stays closed once closed', async ({
   page,
 }) => {
   for (const path of ['/', '/floe']) {
     await page.goto(path);
-    await expect(page.locator('.site-news')).toContainText('Punkto is coming.');
+    await expect(page.locator('.site-news')).toContainText('Punkto is out.');
   }
   await page.goto('/docs/thaw');
   await expect(page.locator('.site-news')).toHaveCount(0);
@@ -603,7 +603,7 @@ test('Punkto’s dot hides Thaw, Floe and Droppy, and its panel works by pointer
   await expect(panel.getByRole('radio', { name: 'Full' })).toBeFocused();
   await expect(panel.getByRole('radio', { name: 'Full' })).toHaveAttribute('aria-checked', 'true');
   await panel.getByRole('button', { name: 'Check for Updates…' }).click();
-  await expect(panel.getByRole('status')).toContainText('isn’t out yet');
+  await expect(panel.getByRole('status')).toContainText('up to date');
   // Escape goes back to the lists first, then closes.
   await page.keyboard.press('Escape');
   await expect(settings).toBeFocused();

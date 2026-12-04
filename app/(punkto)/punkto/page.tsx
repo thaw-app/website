@@ -72,7 +72,7 @@ export default function PunktoPage() {
         ))}
       </p>
 
-      {release && <PunktoInstall command={`brew install --cask ${release.cask}`} />}
+      {release?.cask && <PunktoInstall command={`brew install --cask ${release.cask}`} />}
 
       {release && (
         <ul className="mt-6 grid gap-1 text-(--punkto-muted)">

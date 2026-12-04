@@ -26,7 +26,7 @@ export function SiteNews() {
   return (
     <div className="site-news relative flex min-h-11 items-center justify-center border-b bg-fd-secondary px-12 py-2 text-center text-sm">
       <p className="text-pretty">
-        <span className="font-semibold">Punkto is coming.</span>{' '}
+        <span className="font-semibold">Punkto is out.</span>{' '}
         <span className="text-fd-muted-foreground max-sm:hidden">Just a dot in your menu bar.</span>{' '}
         <Link href="/punkto" className="link font-medium">
           See it
