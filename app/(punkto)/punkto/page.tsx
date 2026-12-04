@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Fragment } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import iconDark from '@/assets/punkto-icon-dark.png';
 import iconLight from '@/assets/punkto-icon-light.png';
 import { links } from '@/lib/shared';
@@ -17,9 +17,13 @@ export const metadata: Metadata = {
     'Punkto is Thaw at its smallest: one menu bar item that hides the apps you choose. It’s feature complete, so updates only fix things.',
 };
 
+// Its droplet's own repo: the Store has no page for it until the droplets MR is merged
+// (gitlab.com/droppyformac1/droplets, !383). After that, getdroppy.app/droplets#punkto.
+const droplet = 'https://github.com/thaw-app/punkto-droplet';
+
 // Checked against packages/Punkto in the Thaw repo. The demo above shows the rest (Punkto Bar, Hide
 // Again After, the icon styles, the links), so the list keeps to what the demo can't.
-const details = [
+const details: { title: string; text: ReactNode }[] = [
   {
     title: 'Click to show, click to hide.',
     text: 'The apps you hid come back on the menu bar, then go again.',
@@ -32,6 +36,21 @@ const details = [
   {
     title: 'Stays on your Mac.',
     text: 'What it reads about your menu bar stays there. It goes online only to check for updates.',
+  },
+  {
+    title: 'Works with Droppy.',
+    text: (
+      <>
+        <a href={droplet} className={link}>
+          Punkto’s droplet
+        </a>{' '}
+        shows and hides your apps from{' '}
+        <a href="https://getdroppy.app" className={link}>
+          Droppy
+        </a>
+        ’s shelf or a keyboard shortcut.
+      </>
+    ),
   },
 ];
 
