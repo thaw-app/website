@@ -23,6 +23,29 @@ test("only Punkto's published releases are listed, newest first", () => {
   expect(changes[0].date).toBe('2026-12-20');
 });
 
+test('releases on the same day keep their order, and each carries its DMG', () => {
+  const dmg = (tag, size) => ({
+    name: 'Punkto.dmg',
+    size,
+    browser_download_url: `https://github.com/thaw-app/Thaw/releases/download/${tag}/Punkto.dmg`,
+  });
+  const changes = punktoChanges([
+    release({ published_at: '2026-12-05T08:00:00Z', assets: [dmg('punkto-0.1.0', 1)] }),
+    release({
+      tag_name: 'punkto-0.1.1',
+      published_at: '2026-12-05T17:00:00Z',
+      assets: [{ name: 'Punkto_punkto-0.1.1.zip', size: 9 }, dmg('punkto-0.1.1', 2)],
+    }),
+    release({ tag_name: 'punkto-0.0.9', published_at: '2026-12-01T00:00:00Z' }),
+  ]);
+  expect(changes.map((change) => change.version)).toEqual(['0.1.1', '0.1.0', '0.0.9']);
+  expect(changes[0]).toMatchObject({
+    download: 'https://github.com/thaw-app/Thaw/releases/download/punkto-0.1.1/Punkto.dmg',
+    size: 2,
+  });
+  expect(changes[2].download).toBeUndefined();
+});
+
 test('the notes become sections of items, with their bold leads apart', () => {
   const sections = parseNotes(
     [

@@ -77,7 +77,7 @@ export default function PunktoPage() {
       <p className="mt-6 font-mono text-[0.8rem] leading-relaxed text-(--punkto-muted)">
         {[
           `v${build.version}`,
-          build.size,
+          ...(build.size ? [build.size] : []),
           'macOS 27',
           'free',
           'GPL-3.0',
