@@ -1,6 +1,7 @@
 // Punkto's changelog, for its page at /punkto/changelog. Punkto is released from Thaw's repo
 // under punkto- tags, and each release's notes are its section of packages/Punkto/CHANGELOG.md
 // (release-punkto.yml). Only what has a release is listed: the changelog is of releases.
+// The page's version, size and download come from the newest one too (app/(punkto)/build.ts).
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { everyPage } from './changelog.mjs';
@@ -10,6 +11,8 @@ import { splitSummary } from './text.mjs';
 const repo = project.products.thaw.repo;
 const prefix = 'punkto-';
 const file = libFile('punkto-releases.json');
+// The installer the page links to, attached to each release beside the ZIP the app updates from.
+const installer = 'Punkto.dmg';
 
 /**
  * A release's notes as sections of items. Each item keeps its bold lead apart, and its
@@ -48,17 +51,24 @@ function parseNotes(markdown) {
 
 /** Thaw's repo's releases that are Punkto's, as its changelog lists them: newest first. */
 function punktoChanges(releases) {
-  return releases
-    .filter((release) => release.tag_name.startsWith(prefix))
-    .filter((release) => !release.draft && release.published_at)
-    .map((release) => ({
-      version: release.tag_name.slice(prefix.length),
-      date: release.published_at.slice(0, 10),
-      url: release.html_url,
-      ...(release.prerelease ? { prerelease: true } : {}),
-      sections: parseNotes(release.body),
-    }))
-    .sort((a, b) => b.date.localeCompare(a.date));
+  return (
+    releases
+      .filter((release) => release.tag_name.startsWith(prefix))
+      .filter((release) => !release.draft && release.published_at)
+      // By the moment, not the day: two releases can come out on one day.
+      .sort((a, b) => b.published_at.localeCompare(a.published_at))
+      .map((release) => {
+        const dmg = (release.assets ?? []).find((asset) => asset.name === installer);
+        return {
+          version: release.tag_name.slice(prefix.length),
+          date: release.published_at.slice(0, 10),
+          url: release.html_url,
+          ...(release.prerelease ? { prerelease: true } : {}),
+          ...(dmg ? { download: dmg.browser_download_url, size: dmg.size } : {}),
+          sections: parseNotes(release.body),
+        };
+      })
+  );
 }
 
 /** Refreshes lib/punkto-releases.json; when GitHub cannot be read, the committed copy stays. */
