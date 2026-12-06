@@ -15,7 +15,7 @@
     "bestPractices": "2026-12-06",
     "baseline": "2026-12-06",
     "scorecard": "2026-12-06",
-    "coverage": "2026-12-06",
+    "coverage": "2026-11-15",
     "field": "2026-12-06"
   },
   "people": [
@@ -61,7 +61,7 @@
     "bestPractices": "silver",
     "baseline": 3,
     "scorecard": 8.1,
-    "coverage": 11.7,
+    "coverage": 87.6,
     "field": {
       "projects": 14841,
       "gold": 122,
