@@ -175,7 +175,7 @@ const products = [
     community: {
       file: 'floe-community.json',
       discordInvite: project.discordInvite,
-      team: ['diazdesandi'],
+      team: ['diazdesandi', 'lylythechosenone'],
       bestPractices: project.products.floe.bestPractices,
     },
     roadmap: {

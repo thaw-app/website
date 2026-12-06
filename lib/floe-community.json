@@ -1,38 +1,38 @@
 {
-  "stars": 199,
-  "downloads": 711,
-  "discord": 398,
+  "stars": 246,
+  "downloads": 1386,
+  "discord": 407,
   "contributors": 5,
-  "releases": 10,
-  "issuesFixed": 13,
+  "releases": 15,
+  "issuesFixed": 19,
   "readOn": {
-    "stars": "2026-11-15",
-    "downloads": "2026-11-15",
-    "discord": "2026-11-15",
-    "contributors": "2026-11-15",
-    "releases": "2026-11-15",
-    "issuesFixed": "2026-11-15",
-    "bestPractices": "2026-11-15",
-    "baseline": "2026-11-15",
-    "scorecard": "2026-11-15",
+    "stars": "2026-12-06",
+    "downloads": "2026-12-06",
+    "discord": "2026-12-06",
+    "contributors": "2026-12-06",
+    "releases": "2026-12-06",
+    "issuesFixed": "2026-12-06",
+    "bestPractices": "2026-12-06",
+    "baseline": "2026-12-06",
+    "scorecard": "2026-12-06",
     "coverage": "2026-11-15",
-    "field": "2026-11-15"
+    "field": "2026-12-06"
   },
   "people": [
     {
       "login": "diazdesandi",
       "avatar": "https://avatars.githubusercontent.com/u/17421494?v=4",
-      "commits": 217
+      "commits": 236
     },
     {
       "login": "MintCollector",
       "avatar": "https://avatars.githubusercontent.com/u/158844909?v=4",
-      "commits": 7
+      "commits": 8
     },
     {
       "login": "unsecretised",
       "avatar": "https://avatars.githubusercontent.com/u/132474703?v=4",
-      "commits": 4
+      "commits": 5
     },
     {
       "login": "lylythechosenone",
@@ -50,17 +50,22 @@
       "login": "diazdesandi",
       "name": "René",
       "avatar": "https://avatars.githubusercontent.com/u/17421494?v=4"
+    },
+    {
+      "login": "lylythechosenone",
+      "name": "Lysander Prieto-Mealy",
+      "avatar": "https://avatars.githubusercontent.com/u/19551513?v=4"
     }
   ],
   "assurance": {
     "bestPractices": "silver",
     "baseline": 3,
-    "scorecard": 8.3,
+    "scorecard": 8.1,
     "coverage": 87.6,
     "field": {
-      "projects": 14105,
+      "projects": 14841,
       "gold": 122,
-      "baseline3": 99
+      "baseline3": 105
     }
   },
   "translators": [],

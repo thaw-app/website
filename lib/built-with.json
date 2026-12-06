@@ -22,7 +22,7 @@
       "url": "https://github.com/thaw-app/prk-bin",
       "license": "PlatformRuntimeKit License 1.0",
       "users": {
-        "Thaw": "1.2.14"
+        "Thaw": "1.2.23"
       }
     },
     {
@@ -73,7 +73,7 @@
       "url": "https://github.com/apple/swift-collections",
       "license": "Apache-2.0",
       "users": {
-        "Thaw": "1.7.5",
+        "Thaw": "1.7.6",
         "Floe": "1.6.0"
       }
     },
@@ -116,7 +116,7 @@
       "url": "https://github.com/apple/swift-system",
       "license": "Apache-2.0",
       "users": {
-        "Thaw": "1.8.1",
+        "Thaw": "1.9.0",
         "Floe": "1.8.1"
       }
     },
@@ -125,7 +125,7 @@
       "url": "https://github.com/thaw-app/ThawUI",
       "license": "GPL-3.0",
       "users": {
-        "Thaw": "1.5.1",
+        "Thaw": "1.5.3",
         "Floe": "1.5.1"
       }
     }
@@ -136,7 +136,7 @@
       "url": "https://www.npmjs.com/package/@biomejs/biome",
       "license": "MIT OR Apache-2.0",
       "users": {
-        "Site": "2.6.8"
+        "Site": "2.6.9"
       }
     },
     {
@@ -160,7 +160,7 @@
       "url": "https://www.npmjs.com/package/@playwright/test",
       "license": "Apache-2.0",
       "users": {
-        "Site": "1.65.0"
+        "Site": "1.65.1"
       }
     },
     {
@@ -184,7 +184,7 @@
       "url": "https://www.npmjs.com/package/@types/node",
       "license": "MIT",
       "users": {
-        "Site": "26.6.6"
+        "Site": "26.6.11"
       }
     },
     {
@@ -192,7 +192,7 @@
       "url": "https://www.npmjs.com/package/@types/react",
       "license": "MIT",
       "users": {
-        "Site": "19.3.0"
+        "Site": "19.3.3"
       }
     },
     {
@@ -216,7 +216,7 @@
       "url": "https://www.npmjs.com/package/fumadocs-core",
       "license": "MIT",
       "users": {
-        "Site": "16.18.4"
+        "Site": "16.19.7"
       }
     },
     {
@@ -224,7 +224,7 @@
       "url": "https://www.npmjs.com/package/fumadocs-mdx",
       "license": "MIT",
       "users": {
-        "Site": "15.5.3"
+        "Site": "15.6.4"
       }
     },
     {
@@ -232,7 +232,7 @@
       "url": "https://www.npmjs.com/package/lucide-react",
       "license": "ISC",
       "users": {
-        "Site": "1.70.0"
+        "Site": "1.81.0"
       }
     },
     {
@@ -256,7 +256,7 @@
       "url": "https://www.npmjs.com/package/postcss",
       "license": "MIT",
       "users": {
-        "Site": "8.5.32"
+        "Site": "8.5.33"
       }
     },
     {
