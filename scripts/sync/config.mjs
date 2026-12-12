@@ -50,6 +50,9 @@ const products = [
       discordInvite: project.discordInvite,
       cask: 'thaw',
       updatesRepo: 'thaw-app/updates',
+      // Punkto is Thaw set out another way, released from Thaw's repo as punkto-*, so its
+      // downloads, its updates and its Homebrew installs are counted with Thaw's.
+      countedWith: { tags: ['punkto-'], cask: 'punkto', updatesRepo: 'thaw-app/punkto-updates' },
       team: ['stonerl', 'diazdesandi', 'nightah', 'alvst', 'camguillory', 'Belligerently'],
       // The project's entry on bestpractices.dev, which holds its OpenSSF badge and Baseline level.
       bestPractices: project.products.thaw.bestPractices,
@@ -170,11 +173,14 @@ const products = [
     // Floe's repo began on this day, so every commit in it counts.
     contributorsSince: '2026-10-03',
     notPeople: ['claude', 'cursoragent', 'lathe-agent-oa'],
-    // The numbers on Floe's community page (/floe/community). It has no Homebrew cask, so
-    // that is not asked for. It shares Thaw's Discord.
+    // The numbers on Floe's community page (/floe/community). It shares Thaw's Discord.
+    // Since 0.6.0 Floe's updater fetches from floe-updates, which Homebrew's cask installs
+    // from too, so its downloads count.
     community: {
       file: 'floe-community.json',
       discordInvite: project.discordInvite,
+      cask: 'floe',
+      updatesRepo: 'thaw-app/floe-updates',
       team: ['diazdesandi', 'lylythechosenone'],
       bestPractices: project.products.floe.bestPractices,
     },
@@ -262,9 +268,15 @@ const shared = {
 const isOwnRelease = (product, tag) =>
   !(product?.otherAppTags ?? []).some((prefix) => tag.startsWith(prefix));
 
+/** Whether a release's downloads count as the product's: its own, and an app's counted with it. */
+const countsDownloads = (product, tag) =>
+  isOwnRelease(product, tag) ||
+  (product?.community?.countedWith?.tags ?? []).some((prefix) => tag.startsWith(prefix));
+
 export {
   cacheFile,
   contentDir,
+  countsDownloads,
   githubHeaders,
   githubToken,
   isOwnRelease,

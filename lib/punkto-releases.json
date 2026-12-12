@@ -1,5 +1,53 @@
 [
   {
+    "version": "0.1.2",
+    "date": "2026-12-12",
+    "url": "https://github.com/thaw-app/Thaw/releases/tag/punkto-0.1.2",
+    "download": "https://github.com/thaw-app/Thaw/releases/download/punkto-0.1.2/Punkto.dmg",
+    "size": 8343273,
+    "sections": [
+      {
+        "title": "New",
+        "items": [
+          {
+            "lead": "About now looks like Thaw's, and says which Thaw version Punkto is built on.",
+            "text": ""
+          }
+        ]
+      },
+      {
+        "title": "Changed",
+        "items": [
+          {
+            "lead": "The panel's lists grow to the bottom of the screen before they scroll,",
+            "text": "so Hidden stays in reach when you have many apps. Requested by @jfexyz in [#1855](https://github.com/thaw-app/Thaw/issues/1855)."
+          },
+          {
+            "lead": "Buttons and links ease into their hover and press states, and supporting text gets darker with Increase Contrast,",
+            "text": "as in Thaw."
+          }
+        ]
+      },
+      {
+        "title": "Fixed",
+        "items": [
+          {
+            "lead": "With Full hiding, clicking the clock opens Notification Center,",
+            "text": "as in Thaw. Your hidden apps show for about a second while it opens. Reported by @philipamour in [#1837](https://github.com/thaw-app/Thaw/issues/1837)."
+          },
+          {
+            "lead": "macOS items that can't be hidden, such as Time Machine, are greyed out and say why,",
+            "text": "and dragging one into Hidden puts it back instead of doing nothing. Reported by @wlo2 in [#1791](https://github.com/thaw-app/Thaw/issues/1791)."
+          },
+          {
+            "lead": "VoiceOver can now reach the Punkto Bar.",
+            "text": "VoiceOver starts on the first app when the bar opens, and reads each app the arrow keys move to."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.1.1",
     "date": "2026-12-05",
     "url": "https://github.com/thaw-app/Thaw/releases/tag/punkto-0.1.1",

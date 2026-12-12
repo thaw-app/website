@@ -9,7 +9,8 @@ test('the install tabs work from the keyboard and give the right command', async
   const older = tabs.getByRole('tab', { name: 'macOS 15 and 26' });
   // Thaw 3 on macOS 27 is the main release, so it is chosen first.
   await expect(main).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByRole('tabpanel')).toContainText('brew install thaw@beta');
+  await expect(page.getByRole('tabpanel')).toContainText('brew install thaw');
+  await expect(page.getByRole('tabpanel')).not.toContainText('thaw@beta');
 
   // One stop in the tab order, and the arrows move within it.
   await main.focus();
@@ -550,20 +551,20 @@ test('the short string is real paper, over a product’s own page, and stays clo
   await expect(page.locator('.papel-strip')).toBeHidden();
 });
 
-test('the news says Punkto is out, over Thaw’s and Floe’s pages, and stays closed once closed', async ({
+test('the news says Thaw 3 is out, over Thaw’s and Floe’s pages, and stays closed once closed', async ({
   page,
 }) => {
   for (const path of ['/', '/floe']) {
     await page.goto(path);
-    await expect(page.locator('.site-news')).toContainText('Punkto is out.');
+    await expect(page.locator('.site-news')).toContainText('Thaw 3 is out.');
   }
   await page.goto('/docs/thaw');
   await expect(page.locator('.site-news')).toHaveCount(0);
   await page.goto('/');
-  await page.locator('.site-news').getByRole('link', { name: 'See it' }).click();
-  await expect(page).toHaveURL(/\/punkto$/);
+  await page.locator('.site-news').getByRole('link', { name: 'What’s new' }).click();
+  await expect(page).toHaveURL(/\/changelog\/3\.0\.0$/);
   await page.goto('/');
-  await page.getByRole('button', { name: 'Close the news about Punkto' }).click();
+  await page.getByRole('button', { name: 'Close the news about Thaw 3' }).click();
   await expect(page.locator('.site-news')).toHaveCount(0);
   // Floe's pages are another layout, reached without a reload.
   await page.locator('a[href="/floe"]:visible').first().click();

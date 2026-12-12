@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { countCountries } from '../countries.mjs';
 import { request } from '../request.mjs';
-import { cacheFile, githubHeaders, githubToken, isOwnRelease, libFile } from './config.mjs';
+import { cacheFile, countsDownloads, githubHeaders, githubToken, libFile } from './config.mjs';
 
 /**
  * The people with commits in a repo since a given day, most commits first.
@@ -206,7 +206,16 @@ async function communityNumbers(product, published, people, root) {
       return null;
     }
   };
-  const { discordInvite, cask, updatesRepo, team = [], bestPractices } = product.community;
+  const {
+    discordInvite,
+    cask,
+    updatesRepo,
+    countedWith,
+    team = [],
+    bestPractices,
+  } = product.community;
+  const caskOf = (name) => read(`https://formulae.brew.sh/api/cask/${name}.json`);
+  const installsOf = (json, name) => json?.analytics?.install?.['365d']?.[name];
   // Every release of a repo, however many pages that takes.
   const downloadsOf = async (name) => {
     let total = 0;
@@ -216,25 +225,33 @@ async function communityNumbers(product, published, people, root) {
         github,
       );
       if (!Array.isArray(batch)) return null;
-      total += appDownloads(batch.filter((release) => isOwnRelease(product, release.tag_name)));
+      total += appDownloads(batch.filter((release) => countsDownloads(product, release.tag_name)));
       if (batch.length < 100) return total;
     }
   };
-  const [repo, fromReleases, fromUpdates, discord, brew, fixed] = await Promise.all([
-    read(`https://api.github.com/repos/${product.repo}`, github),
-    downloadsOf(product.repo),
-    updatesRepo ? downloadsOf(updatesRepo) : 0,
-    read(`https://discord.com/api/v9/invites/${discordInvite}?with_counts=true`),
-    cask ? read(`https://formulae.brew.sh/api/cask/${cask}.json`) : null,
-    // Closed as done, so an issue closed as a duplicate or as not planned is not counted.
-    read(
-      `https://api.github.com/search/issues?q=${encodeURIComponent(`repo:${product.repo} is:issue is:closed reason:completed`)}&per_page=1`,
-      github,
-    ),
-  ]);
+  const [repo, fromReleases, fromUpdates, fromItsUpdates, discord, brew, itsBrew, fixed] =
+    await Promise.all([
+      read(`https://api.github.com/repos/${product.repo}`, github),
+      downloadsOf(product.repo),
+      updatesRepo ? downloadsOf(updatesRepo) : 0,
+      countedWith?.updatesRepo ? downloadsOf(countedWith.updatesRepo) : 0,
+      read(`https://discord.com/api/v9/invites/${discordInvite}?with_counts=true`),
+      cask ? caskOf(cask) : null,
+      countedWith?.cask ? caskOf(countedWith.cask) : null,
+      // Closed as done, so an issue closed as a duplicate or as not planned is not counted.
+      read(
+        `https://api.github.com/search/issues?q=${encodeURIComponent(`repo:${product.repo} is:issue is:closed reason:completed`)}&per_page=1`,
+        github,
+      ),
+    ]);
   // Only a full count replaces the last one: half of it would read as a drop.
-  const downloads =
-    fromReleases === null || fromUpdates === null ? null : fromReleases + fromUpdates;
+  const downloads = [fromReleases, fromUpdates, fromItsUpdates].includes(null)
+    ? null
+    : fromReleases + fromUpdates + fromItsUpdates;
+  const installs = installsOf(brew, cask);
+  const itsInstalls = countedWith?.cask ? installsOf(itsBrew, countedWith.cask) : 0;
+  const homebrewYear =
+    installs === undefined || itsInstalls === undefined ? null : installs + itsInstalls;
   // Each team member as their GitHub profile shows them; one that cannot be read keeps
   // the last copy, or falls back to the bare login.
   const profiles = await Promise.all(
@@ -278,7 +295,7 @@ async function communityNumbers(product, published, people, root) {
     {
       stars: repo?.stargazers_count,
       downloads: downloads || null,
-      homebrewYear: brew?.analytics?.install?.['365d']?.[cask],
+      homebrewYear,
       discord: discord?.approximate_member_count,
       // A list from .cache is the last one read, not today's.
       contributors: people.stale ? null : people.length || null,

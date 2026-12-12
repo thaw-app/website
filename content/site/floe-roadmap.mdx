@@ -1,20 +1,24 @@
 {/* Floe's roadmap, drawn by app/(floe)/floe/roadmap/page.tsx under its title. The plan
     moved here from Floe's README; what shipped is from its changelog. */}
 
-Floe is early: its latest release is 0.3.0, and 0.4.0 is a release candidate. This is the plan as it stands, not a promise, and the order can change. [What Floe does not do yet](/docs/floe/limitations) lists the gaps as they are today, and [ThawUI’s roadmap](/roadmap/thawui) has the design Floe shares with Thaw.
+Floe is early: its latest release is 0.7.0, and you can install it with Homebrew. This is the plan as it stands, not a promise, and the order can change. [What Floe does not do yet](/docs/floe/limitations) lists the gaps as they are today, and [ThawUI’s roadmap](/roadmap/thawui) has the design Floe shares with Thaw.
 
 <Roadmap>
 
 <RoadmapList title="Up next" count={3} state="now" here note="What comes next, in this order.">
+<RoadmapGroup name="In the next release" count={1}>
+
+- **Run a result with ⌘1 to ⌘9.** Any of the first nine results, in the search, Clipboard History, Search Files and the menu bar search, or with keys of your own. It is merged and comes with the next release.
+
+</RoadmapGroup>
 <RoadmapGroup name="Documentation" count={1}>
 
 - **A guide for extension authors.** How to run a local extension in Floe, what works and what does not.
 
 </RoadmapGroup>
-<RoadmapGroup name="Extensions" count={2}>
+<RoadmapGroup name="Extensions" count={1}>
 
 - **Floe’s own sign-in service.** Extensions sign in through Raycast’s service today, which is temporary. Floe’s own takes its place.
-- **Deeplinks from outside Floe.** A `raycast://extensions/…` link opened in a browser or another app goes to Raycast today. Opened by an extension, it already runs in Floe.
 
 </RoadmapGroup>
 </RoadmapList>
@@ -39,7 +43,39 @@ Floe is early: its latest release is 0.3.0, and 0.4.0 is a release candidate. Th
 
 <RoadmapRequests product="floe" />
 
-<RoadmapList title="Shipped" count={61} state="done" note="Everything that has shipped, by release, newest first. The changelog has the detail.">
+<RoadmapList title="Shipped" count={81} state="done" note="Everything that has shipped, by release, newest first. The changelog has the detail.">
+<RoadmapGroup name="0.7.0" count={11}>
+
+- Search your screenshots by name or by the text in them, and paste one <Issue n={126} product="floe" />
+- Paste your newest screenshot without opening the launcher
+- Choose where macOS saves screenshots, and add the folders other screenshot apps use
+- Snippets can say where the cursor goes, with `{cursor}` <Issue n={124} product="floe" />
+- Clipboard History finds an image by the text in it
+- Quick Look in Clipboard History
+- Emoji search knows the words people use, and every emoji made of several characters
+- Move the selection with keys of your own
+- Search finds apps in folders of your own <Issue n={125} product="floe" />
+- A Raycast link from a web page or another app runs its command in Floe
+- Apps you use often rank higher, wherever you open them from
+
+</RoadmapGroup>
+<RoadmapGroup name="0.6.0" count={4}>
+
+- The Extension Store shows extensions as a list or as icons
+- The Extension Store shows only installed extensions, or only those with an update, and updates them all at once
+- Switch AI off
+- Switch off any built-in command, and it leaves the search
+
+</RoadmapGroup>
+<RoadmapGroup name="0.5.0" count={5}>
+
+- Show or hide Punkto’s apps from the launcher
+- Apps answer to a typo or two <Issue n={112} product="floe" />
+- Apps answer to their names in your Mac’s language, and to a Latin spelling <Issue n={109} product="floe" />
+- A shorter welcome, with every permission in one list
+- Esc goes back to the view you came from
+
+</RoadmapGroup>
 <RoadmapGroup name="0.4.0-rc.3" count={7}>
 
 - Import your Raycast quicklinks, from an export or a full Raycast backup
@@ -147,4 +183,4 @@ Floe is early: its latest release is 0.3.0, and 0.4.0 is a release candidate. Th
 
 To ask for something, [open an issue](https://github.com/thaw-app/Floe/issues). Every request is considered during the early releases.
 
-<RoadmapUpdated on="17 November 2026" />
+<RoadmapUpdated on="11 December 2026" />

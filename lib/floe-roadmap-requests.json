@@ -1,27 +1,17 @@
 [
   {
-    "number": 124,
-    "title": "{Cursor Placeholder} in Snippets",
+    "number": 145,
+    "title": "Add Adjustable Font Sizes to Appearance Settings",
     "votes": 0
   },
   {
-    "number": 42,
-    "title": "Homebrew Installation",
-    "votes": 0
-  },
-  {
-    "number": 125,
-    "title": "Allow adding custom folders to application indexing",
+    "number": 140,
+    "title": "Add \"Move Window to Next/Previous Display\" commands",
     "votes": 0
   },
   {
     "number": 123,
     "title": "Add your own folders to file search, and search inside files",
-    "votes": 0
-  },
-  {
-    "number": 43,
-    "title": "Selection hotkey: open Floe with the current selection as the subject",
     "votes": 0
   }
 ]

@@ -45,7 +45,9 @@ export default function CommunityPage() {
         <p className="max-w-3xl text-sm text-fd-muted-foreground text-pretty">
           {counted.day && `Counted on ${longDate(counted.day)}. `}
           {counted.older.map((entry) => `${entry.name} are from ${longDate(entry.day)}. `)}
-          Downloads count each time the app or an update was fetched, not how many people use it.{' '}
+          Downloads count each time the app or an update was fetched, not how many people use it.
+          Punkto is Thaw set out another way, so its downloads and Homebrew installs are counted
+          here too.{' '}
           <a href="https://trendshift.io/repositories/21173" className="tap link">
             Trendshift
           </a>{' '}

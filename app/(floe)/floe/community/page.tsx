@@ -50,7 +50,6 @@ export default function FloeCommunityPage() {
         <p className="max-w-3xl text-sm text-fd-muted-foreground text-pretty">
           {floeCounted.day && `Counted on ${longDate(floeCounted.day)}. `}
           {floeCounted.older.map((entry) => `${entry.name} are from ${longDate(entry.day)}. `)}
-          Homebrew installs are added once Floe has a cask.
         </p>
       </Section>
 

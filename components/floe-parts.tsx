@@ -1,6 +1,7 @@
 import { Download } from 'lucide-react';
 import Link from 'next/link';
 import { countsFrom, VerifiedBlock } from '@/components/assurance';
+import { CopyCommand } from '@/components/copy-command';
 import { FeatureCells, MarkRow, NameGroups, WorksWith } from '@/components/feature-list';
 import { InstallFacts } from '@/components/install-facts';
 import { SectionLabel } from '@/components/section-label';
@@ -10,6 +11,7 @@ import {
   floeAskAi,
   floeDownload,
   floeFeatures,
+  floeInstallCommand,
   floeInstallFacts,
   floeWorksWith,
 } from '@/lib/floe-features';
@@ -17,7 +19,10 @@ import { latestStable } from '@/lib/releases';
 import { docsRoute } from '@/lib/shared';
 import { verifiedFrom } from '@/lib/verified';
 
-/** How to get Floe: one download, set out as Thaw's install box is (install-tabs.tsx). */
+/**
+ * How to get Floe: Homebrew's cask, or the disk image, set out as Thaw's install box is
+ * (install-tabs.tsx). One way each, so no tabs.
+ */
 export function FloeInstall() {
   const stable = latestStable('floe');
   return (
@@ -25,7 +30,11 @@ export function FloeInstall() {
       <div className="border">
         <div className="flex flex-col gap-2.5 px-4 py-4">
           <p className="text-sm text-fd-muted-foreground">
-            {stable ? `Floe ${stable.tag}. ` : ''}Open the disk image and move Floe to Applications.
+            {stable ? `Floe ${stable.tag}. ` : ''}Paste this into Terminal:
+          </p>
+          <CopyCommand commands={[floeInstallCommand]} />
+          <p className="mt-1.5 text-sm text-fd-muted-foreground">
+            Or open the disk image and move Floe to Applications.
           </p>
           <a
             href={floeDownload}

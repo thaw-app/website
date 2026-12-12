@@ -5,7 +5,6 @@
       "url": "https://github.com/buh/CompactSlider",
       "license": "MIT",
       "users": {
-        "Thaw": "2.1.0",
         "Floe": "2.1.0"
       }
     },
@@ -125,8 +124,8 @@
       "url": "https://github.com/thaw-app/ThawUI",
       "license": "GPL-3.0",
       "users": {
-        "Thaw": "1.5.3",
-        "Floe": "1.5.1"
+        "Thaw": "2.2.1",
+        "Floe": "2.0.0"
       }
     }
   ],

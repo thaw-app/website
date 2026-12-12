@@ -1,8 +1,8 @@
 import { repoUrl } from './shared';
 
 /**
- * What Floe's page leads with, in this order. Each is in Floe's README, worded
- * there at more length. What is planned and not built is on Floe's roadmap, not here.
+ * What Floe's page leads with, in this order, taken from Floe's README and release notes
+ * (through 0.7.0). What is planned and not built is on Floe's roadmap, not here.
  */
 export const floeFeatures = [
   {
@@ -18,7 +18,7 @@ export const floeFeatures = [
   {
     title: 'The basics, built in',
     detail:
-      'Snippets, emoji, a clipboard history, file search, window tiling, calendar, a calculator that converts units, system commands and the menu bar’s items. Turn it on and your Apple Shortcuts run by name too.',
+      'Snippets, emoji, a clipboard history, file and screenshot search, window tiling, calendar, a calculator that converts units, system commands and the menu bar’s items. Turn it on and your Apple Shortcuts run by name too.',
   },
   {
     title: 'Your own apps',
@@ -38,11 +38,10 @@ export const floeFeatures = [
 ];
 
 /**
- * Everything else, by name, filed under what it is for: taken from the full feature list
- * folded away in Floe's README, which the page leaves out as Thaw's does. Six groups, so
- * two or three to a row leaves no cell empty. Each says what it is in a sentence, in the
- * words of Floe's README and release notes, which opens under its name
- * (components/hover-lines.tsx).
+ * Everything else, by name, filed under what it is for: begun from the full feature list
+ * Floe's README once folded away, and kept up from its release notes. Six groups, so two or
+ * three to a row leaves no cell empty. Each says what it is in a sentence, in the words of
+ * Floe's release notes, which opens under its name (components/hover-lines.tsx).
  */
 export const floeAlso = [
   {
@@ -55,6 +54,20 @@ export const floeAlso = [
       {
         name: 'Favorites',
         about: 'Mark the apps and commands you use most and they stay at the top.',
+      },
+      {
+        name: 'Typos and other names',
+        about:
+          'Apps answer to a typo or two, to their names in your Mac’s language, and to a Latin spelling such as weixin for 微信.',
+      },
+      {
+        name: 'Apps in your own folders',
+        about: 'Add folders in Settings, and the apps in them show up in the search.',
+      },
+      {
+        name: 'Keys of your own',
+        about:
+          'Move the selection with keys such as Control-J and Control-K, beside the arrow keys or in their place.',
       },
       {
         name: 'Scopes',
@@ -216,17 +229,28 @@ export const floeAlso = [
       },
       {
         name: 'Snippets',
-        about: 'Keep pieces of text you type often, and Floe expands them for you.',
+        about:
+          'Keep pieces of text you type often, and Floe expands them for you. {cursor} says where the cursor goes.',
       },
-      { name: 'Quicklinks', about: 'Links you keep in Floe show up in the search.' },
+      {
+        name: 'Quicklinks',
+        about:
+          'Links you keep in Floe show up in the search, and can fill in the selected text or the clipboard. Bring yours over from Raycast.',
+      },
       {
         name: 'Emoji and symbols',
-        about: 'Find an emoji or a symbol by typing, in the skin tone you choose.',
+        about:
+          'Find an emoji or a symbol by the words people use, so lol finds 😂, in the skin tone you choose.',
       },
       {
         name: 'Clipboard history',
         about:
-          'Floe keeps what you copy: text with its formatting, links, images and files. Return pastes one, and anything a password manager marks private is left out.',
+          'Floe keeps what you copy: text with its formatting, links, images and files, and finds an image by the text in it. Return pastes one, and anything a password manager marks private is left out.',
+      },
+      {
+        name: 'Screenshots',
+        about:
+          'Find a screenshot by its name or the text in it and paste it, or paste your newest one without opening Floe.',
       },
       {
         name: 'Translate',
@@ -250,6 +274,10 @@ export const floeAlso = [
       {
         name: 'Menu bar items',
         about: 'Search the menu bar’s items and open their menus from the keyboard.',
+      },
+      {
+        name: 'Punkto',
+        about: 'Type punkto to show the menu bar apps Punkto hides, or hide them again.',
       },
       {
         name: 'Apple Shortcuts',
@@ -305,7 +333,12 @@ export const floeAlso = [
       {
         name: 'Extension Store',
         about:
-          'Browse, install and update extensions from a page inside Floe, or find it by typing store.',
+          'Browse, install and update extensions from a page inside Floe, as a list or as icons, and update them all at once. Type store to find it.',
+      },
+      {
+        name: 'Raycast links',
+        about:
+          'A Raycast link from a web page or another app runs its command in Floe, once you agree, when Raycast isn’t installed.',
       },
       {
         name: 'Extensions that move windows',
@@ -341,6 +374,11 @@ export const floeAlso = [
         about: 'Let Apple Intelligence on your Mac answer what you ask.',
       },
       { name: 'All AI on your Mac', about: 'One switch keeps every AI answer on your Mac.' },
+      {
+        name: 'Switch off what you don’t use',
+        about:
+          'Turn off AI, or a built-in command such as File Search or Clipboard History, and it leaves the search.',
+      },
     ],
   },
 ];
@@ -386,6 +424,9 @@ export const floeAskAi = [
 ];
 
 export const floeDownload = `${repoUrl('floe')}/releases/latest`;
+
+// Homebrew's own cask (Casks/f/floe.rb), which follows Floe's stable releases.
+export const floeInstallCommand = 'brew install floe';
 
 // What a person weighs before installing a launcher that runs other people's extensions.
 export const floeInstallFacts = [
