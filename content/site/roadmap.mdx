@@ -1,34 +1,35 @@
 {/* The roadmap, drawn by app/(home)/roadmap/page.tsx under its title. */}
 
-Thaw 3.0 for macOS 27 is in beta, with [a new design](/roadmap/thawui), and Thaw 2.1 for macOS 26 is out. Thaw 2.2, also in beta, brings back macOS 15. Thaw 2 gets no more new features, only bug fixes, performance work and security updates. Thaw is getting smaller: the larger features are becoming modules you add only if you want them. That plan came from the [discussion in #1353](https://github.com/thaw-app/Thaw/issues/1353). This is the plan as it stands, not a promise, and your reports decide the order.
+Thaw 3 for macOS 27 is out, with [a new design](/roadmap/thawui). Thaw 2 stays on macOS 26, and Thaw 2.2, now a release candidate, brings back macOS 15. Thaw 2 gets no more new features, only bug fixes, performance work and security updates. Thaw is getting smaller: the larger features are becoming modules you add only if you want them, and the first three came with Thaw 3. That plan came from the [discussion in #1353](https://github.com/thaw-app/Thaw/issues/1353). This is the plan as it stands, not a promise, and your reports decide the order.
 
 <Roadmap>
 
-<RoadmapList title="Now" count={3} state="now" here note="What is being built, for the next releases of Thaw 3 and Thaw 2.">
-<RoadmapGroup name="macOS 27" count={2}>
+<RoadmapList title="Now" count={4} state="now" here note="What is being built, for the next releases of Thaw 3 and Thaw 2.">
+<RoadmapGroup name="macOS 27" count={3}>
 
-- **Thaw 3.0.0.** In beta. It is a rebuilt menu bar core for macOS 27. The latest beta is 3.0.0-beta.7, which brings everything from 3.0.0-alpha.13 and 3.0.0-alpha.14 to the beta. The latest alpha is 3.0.0-alpha.14.
-- **Modules.** Optional parts of Thaw that run only if you use them. The first three came in 3.0.0-alpha.13 and reached the beta in 3.0.0-beta.7: Settings › Modules switches Scripts, Triggers and Widgets on and off, and one that is off doesn’t run or show in the sidebar.
+- **Thaw 3.0.x.** Fixes for what you report on 3.0.0, and the translations that aren’t finished yet. Text that isn’t translated shows in English until an update brings it, starting with 3.0.1.
+- **A new Simple Mode, in 3.1.0.** Settings with only the everyday pages in its sidebar, close to what early Thaw and Ice had, in place of today’s one-page Simple Mode. [A draft is in #1855](https://github.com/thaw-app/Thaw/issues/1855#issuecomment-7619862636). The feature requests on GitHub help decide the rest of 3.1.0, and the most wanted are [under Asked for](#asked-for).
+- **Punkto in place of Reduced mode.** For Thaw at its smallest there is [Punkto](/punkto): one menu bar item that hides the apps you choose, in about half of Thaw’s memory. Reduced mode is on its way out in its favour.
 
 </RoadmapGroup>
 <RoadmapGroup name="macOS 15 and 26" count={1}>
 
-- **Thaw 2.2.0.** In beta. Since 2.2.0-beta.1, Thaw 2 runs on macOS 15 Sequoia again. From here the Thaw 2 line gets only bug fixes, performance work and security updates.
+- **Thaw 2.2.0.** A release candidate since 2.2.0-rc, with fixes and nothing new. Since 2.2.0-beta.1, Thaw 2 runs on macOS 15 Sequoia again. From here the Thaw 2 line gets only bug fixes, performance work and security updates.
 
 </RoadmapGroup>
 </RoadmapList>
 
-<RoadmapList title="Up next" count={3} state="next" note="These follow Modules.">
+<RoadmapList title="Up next" count={3} state="next" note="These come after 3.0, each to the module it belongs to.">
 <RoadmapGroup name="From 2.1, as modules" count={3}>
 
-- **Scripts.** Scripts that make their own menu bar items, tested by macOS 26 users on 2.1.0, come to 3.0 as a module you can add.
-- **The full trigger engine.** In 2.1 an item can move on battery level, the frontmost app, a network, a Focus and more. 3.0 has part of it: 3.0.0-beta.2 added showing items while an app runs. The rest comes as a module.
-- **Widgets.** One is in 3.0 so far: a custom status icon with three slots for meters, added in 3.0.0-alpha.3. Since 3.0.0-alpha.13 it is the Widgets module, and since 3.0.0-alpha.14 it shows real readings and Bluetooth audio.
+- **Scripts that make menu bar items.** macOS 26 users tested them on 2.1.0. In Thaw 3 the Scripts module runs your scripts when a profile switches, and items made by scripts are coming to it.
+- **The full trigger engine.** In 2.1 an item can move on battery level, the frontmost app, a network, a Focus and more. In Thaw 3 the Triggers module does one of these so far: it shows items while an app runs. The rest comes to that module.
+- **More widgets.** Thaw 3 has one: the Widgets module’s status icon, with live readings for battery, Wi-Fi, volume, CPU and Bluetooth audio.
 
 </RoadmapGroup>
 </RoadmapList>
 
-<RoadmapList title="Blocked by macOS 27" count={3} state="blocked" note="These run into limits in macOS 27 itself. The team is looking for ways around them and can’t promise them for the beta.">
+<RoadmapList title="Blocked by macOS 27" count={3} state="blocked" note="These run into limits in macOS 27 itself. The team is looking for ways around them and can’t promise them for any release.">
 <RoadmapGroup name="Hiding" count={1}>
 
 - **Separate items from the same app.** macOS 27 hides and shows an app’s items together, so one of an app’s items can’t yet go in Hidden while another stays in Visible.
@@ -47,7 +48,7 @@ Thaw 3.0 for macOS 27 is in beta, with [a new design](/roadmap/thawui), and Thaw
 
 - **An Alfred workflow.** One you can install, on top of the `thaw://` links that [already work with Alfred](/docs/thaw/uri-schemes).
 - **Import from another menu bar manager.** Bring your setup with you, so switching to Thaw doesn’t mean starting over.
-- **More with Droppy and Floe.** Both already drive Thaw through `thaw://` links: they open menu bar items and apply profiles. The plan is to take that further. <Marks of="droppy floe" />
+- **More with Floe.** Floe already drives Thaw through `thaw://` links: it opens menu bar items and applies profiles, and Thaw’s search is Floe’s launcher. The plan is to take that further. <Marks of="floe" />
 - **OmniWM.** Work alongside the OmniWM window manager on macOS 26 and 27, so Thaw stays out of the way of its workspaces. It came up on [OmniWM’s issue tracker](https://github.com/OmniNull/OmniWM/issues/752). <Marks of="omniwm" />
 - **MCP support.** A server for AI assistants, so one you already use can read your menu bar and rearrange it when you ask.
 
@@ -59,7 +60,7 @@ Thaw 3.0 for macOS 27 is in beta, with [a new design](/roadmap/thawui), and Thaw
 </RoadmapGroup>
 <RoadmapGroup name="Across your Macs" count={1}>
 
-- **iCloud backups.** For profiles, appearance and preferences, as a few options in the panes they belong to, not a new pane. Anything tied to one Mac’s displays stays local. <Marks of="icloud" />
+- **iCloud backups.** For profiles, appearance and preferences, as a few options in the panes they belong to, not a new pane. Anything tied to one Mac’s displays stays local. A backup you can export and import is asked for too. <Issue n={1590} /> <Marks of="icloud" />
 
 </RoadmapGroup>
 <RoadmapGroup name="Menu bar items" count={2}>
@@ -86,7 +87,44 @@ Thaw 3.0 for macOS 27 is in beta, with [a new design](/roadmap/thawui), and Thaw
 
 <RoadmapRequests />
 
-<RoadmapList title="Shipped" count={149} state="done" note="Everything that has shipped, by release, newest first. The changelog has the detail.">
+<RoadmapList title="Shipped" count={170} state="done" note="Everything that has shipped, by release, newest first. The changelog has the detail.">
+<RoadmapGroup name="3.0.0" count={5}>
+
+- Thaw 3, the first stable release for macOS 27
+- A click on Thaw’s icon can open search <Issue n={1833} />
+- The menu bar’s look can stay on the built-in display <Issue n={1830} />
+- VoiceOver can open and follow the Thaw Bar, and names Thaw’s icon and its dividers
+- Your hidden items on Droppy’s shelf and in the notch, with the Thaw droplet 1.1.0
+
+</RoadmapGroup>
+<RoadmapGroup name="3.0.0-alpha.17" count={10}>
+
+- Pop Out Editor is finished, with its own shortcut and `thaw://` link
+- The Layout window shows Layout’s warnings, and each item’s position and width
+- Move all of an app’s items together from the Layout window
+- A “Show name and details on hover” switch for every item <Issue n={1727} />
+- Layout warns when macOS leaves a Visible item off a menu bar that has room
+- Item spacing and Trim space around items in the Thaw Bar
+- Wi-Fi, Bluetooth and Sound panels like Control Center’s
+- The Sound item sets a monitor’s own volume over HDMI or DisplayPort
+- Moving a Control Center item no longer restarts Control Center
+- Other apps can capture hidden items and open the Thaw Bar’s items through `thaw://` links
+
+</RoadmapGroup>
+<RoadmapGroup name="3.0.0-alpha.16" count={1}>
+
+- Replace Wi-Fi, Bluetooth and Sound with Thaw’s own items
+
+</RoadmapGroup>
+<RoadmapGroup name="3.0.0-alpha.15" count={5}>
+
+- Thaw uses less memory and power
+- A shorter welcome, and a first launch starts in Simple Mode
+- Every permission in one list
+- Simple Mode can capture hidden items
+- Pictures of hidden items are taken only when you ask
+
+</RoadmapGroup>
 <RoadmapGroup name="3.0.0-alpha.14" count={11}>
 
 - Undo for every Layout edit, drags included
@@ -320,4 +358,4 @@ Thaw 3.0 for macOS 27 is in beta, with [a new design](/roadmap/thawui), and Thaw
 
 </Roadmap>
 
-<RoadmapUpdated on="17 November 2026" />
+<RoadmapUpdated on="11 December 2026" />

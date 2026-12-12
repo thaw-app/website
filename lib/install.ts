@@ -6,15 +6,16 @@ import { repoUrl } from './shared';
 // Named by the macOS a visitor is on, which they know, not by the version of Thaw, which
 // they would have to work out. Thaw 3 on macOS 27 is the main release, so it comes first.
 //
-// Thaw 2 is in Thaw's own tap (github.com/thaw-app/homebrew-tap): Homebrew's casks follow the
-// newest macOS, where Thaw 3 runs. A cask from a tap is trusted before Homebrew installs it,
-// so those are three lines, run in order.
+// Homebrew's `thaw` cask is Thaw 3 from 3.0.0 on (`thaw@beta` adds its betas). Thaw 2 is in
+// Thaw's own tap (github.com/thaw-app/homebrew-tap), since Homebrew's casks follow the newest
+// macOS. A cask from a tap is trusted before Homebrew installs it, so those are three lines,
+// run in order.
 export const installWays = [
   {
     id: 'macos-27',
     label: 'macOS 27',
-    commands: ['brew install thaw@beta'],
-    about: 'Thaw 3, rebuilt for macOS 27. In beta.',
+    commands: ['brew install thaw'],
+    about: 'Thaw 3, rebuilt for macOS 27.',
   },
   {
     id: 'thaw-2',

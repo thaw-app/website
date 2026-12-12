@@ -23,6 +23,7 @@ import {
   floeAskAi,
   floeDownload,
   floeFeatures,
+  floeInstallCommand,
   floeInstallFacts,
   floeWorksWith,
 } from '@/lib/floe-features';
@@ -112,7 +113,7 @@ function floe() {
     'Floe',
     `${sitePages.floe.title} ${sitePages.floe.shared}`,
     '## Install',
-    `${stable ? `Floe ${stable.tag}. ` : ''}Open the disk image and move Floe to Applications: ${link('Download Floe', floeDownload)}.`,
+    `${stable ? `Floe ${stable.tag}. ` : ''}Run \`${floeInstallCommand}\`, or open the disk image and move Floe to Applications: ${link('Download Floe', floeDownload)}.`,
     facts(floeInstallFacts),
     '## Features',
     floeFeatures.map((feature) => `- **${feature.title}.** ${feature.detail}`),
@@ -219,7 +220,7 @@ function communityPage() {
         (number) => `- ${number.label}: ${number.value.toLocaleString('en')} (${number.unit})`,
       ),
       '',
-      `${counted.day ? `Counted on ${counted.day}. ` : ''}${counted.older.map((entry) => `${entry.name} are from ${entry.day}. `).join('')}Downloads count each time the app or an update was fetched, not how many people use it.`,
+      `${counted.day ? `Counted on ${counted.day}. ` : ''}${counted.older.map((entry) => `${entry.name} are from ${entry.day}. `).join('')}Downloads count each time the app or an update was fetched, not how many people use it. Punkto is Thaw set out another way, so its downloads and Homebrew installs are counted here too.`,
     ],
     '## The team',
     community.team.map(
@@ -254,7 +255,7 @@ function floeCommunityPage() {
         (number) => `- ${number.label}: ${number.value.toLocaleString('en')} (${number.unit})`,
       ),
       '',
-      `${floeCounted.day ? `Counted on ${floeCounted.day}. ` : ''}${floeCounted.older.map((entry) => `${entry.name} are from ${entry.day}. `).join('')}Homebrew installs are added once Floe has a cask.`,
+      `${floeCounted.day ? `Counted on ${floeCounted.day}. ` : ''}${floeCounted.older.map((entry) => `${entry.name} are from ${entry.day}. `).join('')}`.trim(),
     ],
     '## The team',
     floeCommunity.team.map(

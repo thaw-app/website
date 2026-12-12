@@ -1,24 +1,24 @@
 {
-  "stars": 13032,
-  "downloads": 601400,
-  "homebrewYear": 33174,
-  "discord": 407,
-  "contributors": 77,
-  "releases": 96,
-  "issuesFixed": 615,
+  "stars": 13135,
+  "downloads": 630981,
+  "homebrewYear": 33506,
+  "discord": 408,
+  "contributors": 80,
+  "releases": 98,
+  "issuesFixed": 628,
   "readOn": {
-    "stars": "2026-12-06",
-    "downloads": "2026-12-06",
-    "homebrewYear": "2026-12-06",
-    "discord": "2026-12-06",
-    "contributors": "2026-12-06",
-    "releases": "2026-12-06",
-    "issuesFixed": "2026-12-06",
-    "bestPractices": "2026-12-06",
-    "baseline": "2026-12-06",
-    "scorecard": "2026-12-06",
-    "coverage": "2026-12-06",
-    "field": "2026-12-06"
+    "stars": "2026-12-12",
+    "downloads": "2026-12-12",
+    "homebrewYear": "2026-12-12",
+    "discord": "2026-12-12",
+    "contributors": "2026-12-12",
+    "releases": "2026-12-12",
+    "issuesFixed": "2026-12-12",
+    "bestPractices": "2026-12-12",
+    "baseline": "2026-12-12",
+    "scorecard": "2026-12-12",
+    "coverage": "2026-12-12",
+    "field": "2026-12-12"
   },
   "people": [
     {
@@ -29,7 +29,7 @@
     {
       "login": "diazdesandi",
       "avatar": "https://avatars.githubusercontent.com/u/17421494?v=4",
-      "commits": 539
+      "commits": 589
     },
     {
       "login": "7a6163",
@@ -47,13 +47,13 @@
       "commits": 64
     },
     {
-      "login": "Belligerently",
-      "avatar": "https://avatars.githubusercontent.com/u/167713978?v=4",
-      "commits": 29
-    },
-    {
       "login": "elior-esh",
       "avatar": "https://avatars.githubusercontent.com/u/135965755?v=4",
+      "commits": 32
+    },
+    {
+      "login": "Belligerently",
+      "avatar": "https://avatars.githubusercontent.com/u/167713978?v=4",
       "commits": 29
     },
     {
@@ -167,6 +167,11 @@
       "commits": 2
     },
     {
+      "login": "alox92",
+      "avatar": "https://avatars.githubusercontent.com/u/144065367?v=4",
+      "commits": 2
+    },
+    {
       "login": "doxncwfn",
       "avatar": "https://avatars.githubusercontent.com/u/154512997?v=4",
       "commits": 2
@@ -197,6 +202,11 @@
       "commits": 2
     },
     {
+      "login": "NginxL",
+      "avatar": "https://avatars.githubusercontent.com/u/8777777?v=4",
+      "commits": 2
+    },
+    {
       "login": "picpo",
       "avatar": "https://avatars.githubusercontent.com/u/33993624?v=4",
       "commits": 2
@@ -212,13 +222,13 @@
       "commits": 2
     },
     {
-      "login": "a35hie",
-      "avatar": "https://avatars.githubusercontent.com/u/144263603?v=4",
-      "commits": 1
+      "login": "xandev641",
+      "avatar": "https://avatars.githubusercontent.com/u/143331243?v=4",
+      "commits": 2
     },
     {
-      "login": "alox92",
-      "avatar": "https://avatars.githubusercontent.com/u/144065367?v=4",
+      "login": "a35hie",
+      "avatar": "https://avatars.githubusercontent.com/u/144263603?v=4",
       "commits": 1
     },
     {
@@ -232,17 +242,12 @@
       "commits": 1
     },
     {
-      "login": "BillChirico",
-      "avatar": "https://avatars.githubusercontent.com/u/13951316?v=4",
-      "commits": 1
-    },
-    {
       "login": "cbguder",
       "avatar": "https://avatars.githubusercontent.com/u/13085?v=4",
       "commits": 1
     },
     {
-      "login": "chai-in",
+      "login": "chaitanya-mutyala-git",
       "avatar": "https://avatars.githubusercontent.com/u/160207361?v=4",
       "commits": 1
     },
@@ -287,6 +292,11 @@
       "commits": 1
     },
     {
+      "login": "EncodeTS",
+      "avatar": "https://avatars.githubusercontent.com/u/16507370?v=4",
+      "commits": 1
+    },
+    {
       "login": "EvanProgramming",
       "avatar": "https://avatars.githubusercontent.com/u/170803900?v=4",
       "commits": 1
@@ -312,8 +322,8 @@
       "commits": 1
     },
     {
-      "login": "kylewhirl",
-      "avatar": "https://avatars.githubusercontent.com/u/65330257?v=4",
+      "login": "jon-hotaisle",
+      "avatar": "https://avatars.githubusercontent.com/u/159235294?v=4",
       "commits": 1
     },
     {
@@ -342,13 +352,13 @@
       "commits": 1
     },
     {
-      "login": "NginxL",
-      "avatar": "https://avatars.githubusercontent.com/u/8777777?v=4",
+      "login": "nk-tedo-001",
+      "avatar": "https://avatars.githubusercontent.com/u/144455088?v=4",
       "commits": 1
     },
     {
-      "login": "nk-tedo-001",
-      "avatar": "https://avatars.githubusercontent.com/u/144455088?v=4",
+      "login": "oops-ai",
+      "avatar": "https://avatars.githubusercontent.com/u/255440804?v=4",
       "commits": 1
     },
     {
@@ -357,18 +367,23 @@
       "commits": 1
     },
     {
+      "login": "rafabittt",
+      "avatar": "https://avatars.githubusercontent.com/u/269232982?v=4",
+      "commits": 1
+    },
+    {
       "login": "SakuraWang6",
       "avatar": "https://avatars.githubusercontent.com/u/131519206?v=4",
       "commits": 1
     },
     {
-      "login": "SAY-5",
-      "avatar": "https://avatars.githubusercontent.com/u/240962040?v=4",
+      "login": "ShiroKSH",
+      "avatar": "https://avatars.githubusercontent.com/u/218489957?v=4",
       "commits": 1
     },
     {
-      "login": "ShiroKSH",
-      "avatar": "https://avatars.githubusercontent.com/u/218489957?v=4",
+      "login": "stanleyswiss",
+      "avatar": "https://avatars.githubusercontent.com/u/173272585?v=4",
       "commits": 1
     },
     {
@@ -387,13 +402,13 @@
       "commits": 1
     },
     {
-      "login": "weihaog1",
-      "avatar": "https://avatars.githubusercontent.com/u/183901302?v=4",
+      "login": "william-laverty",
+      "avatar": "https://avatars.githubusercontent.com/u/67033980?v=4",
       "commits": 1
     },
     {
-      "login": "william-laverty",
-      "avatar": "https://avatars.githubusercontent.com/u/67033980?v=4",
+      "login": "yatping",
+      "avatar": "https://avatars.githubusercontent.com/u/15101928?v=4",
       "commits": 1
     },
     {
@@ -443,11 +458,11 @@
     "bestPractices": "gold",
     "baseline": 3,
     "scorecard": 9.2,
-    "coverage": 89.7,
+    "coverage": 88.9,
     "field": {
-      "projects": 14841,
-      "gold": 122,
-      "baseline3": 105
+      "projects": 15337,
+      "gold": 123,
+      "baseline3": 108
     }
   },
   "translators": [
@@ -484,6 +499,14 @@
           "username": "tantefred"
         },
         {
+          "name": "J0KER2J0KER",
+          "username": "J0KER2J0KER"
+        },
+        {
+          "name": "Leonard Nürnberg",
+          "username": "LennyN95"
+        },
+        {
           "name": "Michael Kalmutzki",
           "username": "Mutzki13"
         },
@@ -492,11 +515,23 @@
           "username": "ni-kan"
         },
         {
+          "name": "Roland Schütz",
+          "username": "RobMcRob24"
+        },
+        {
           "name": "steppeBow",
           "username": "steppeBow"
         },
         {
-          "name": "Toni Forster",
+          "name": "timpiglowski",
+          "username": "timpiglowski"
+        },
+        {
+          "name": "tom",
+          "username": "tomqtom"
+        },
+        {
+          "name": "Toni Förster",
           "username": "stonerl"
         },
         {
@@ -514,6 +549,10 @@
       "flags": "🇪🇸 🇲🇽",
       "people": [
         {
+          "name": "Fabian Montoya",
+          "username": "fmontoya"
+        },
+        {
           "name": "OvercaffeinatedDev",
           "username": "OvercaffeinatedDev"
         },
@@ -524,6 +563,10 @@
         {
           "name": "René",
           "username": "diazdesandi"
+        },
+        {
+          "name": "Tomás Pérez",
+          "username": "tomy.perez"
         }
       ]
     },
@@ -532,12 +575,32 @@
       "flags": "🇫🇷",
       "people": [
         {
+          "name": "Alox",
+          "username": "alox92"
+        },
+        {
+          "name": "baguettepowered",
+          "username": "baguettepowered"
+        },
+        {
           "name": "Cor",
           "username": "corwrt"
         },
         {
+          "name": "fxmallen74",
+          "username": "fxmallen74"
+        },
+        {
           "name": "Jeyh",
           "username": "Jeyh"
+        },
+        {
+          "name": "Mathieu Dubart",
+          "username": "MathieuDubart"
+        },
+        {
+          "name": "Nixuge",
+          "username": "Nixuge"
         },
         {
           "name": "Reinhard Köppl",
@@ -577,6 +640,10 @@
           "username": "jeffry"
         },
         {
+          "name": "Marco Gallas",
+          "username": "marcoggg"
+        },
+        {
           "name": "nisby",
           "username": "nisby"
         }
@@ -587,8 +654,16 @@
       "flags": "🇭🇺",
       "people": [
         {
+          "name": "Jonatan Mark Bakucz",
+          "username": "johnnybakucz"
+        },
+        {
           "name": "Reinhard Köppl",
           "username": "reinhardkoeppl"
+        },
+        {
+          "name": "subzonal-involutes",
+          "username": "subzonal-involutes"
         }
       ]
     },
@@ -619,12 +694,20 @@
       "flags": "🇵🇱",
       "people": [
         {
+          "name": "Grzegorz Marciniak",
+          "username": "UserGrzegorz"
+        },
+        {
           "name": "Maciej Chojnacki",
           "username": "bytepl"
         },
         {
           "name": "Michał Lamorski",
           "username": "mlamorski"
+        },
+        {
+          "name": "Robert “Jędrula” Jędryszczak",
+          "username": "ep09043"
         }
       ]
     },
@@ -641,6 +724,10 @@
           "username": "josericardo2"
         },
         {
+          "name": "Silvio Ferreira",
+          "username": "SilvioFerreira"
+        },
+        {
           "name": "Victor Souza",
           "username": "vhbsouza"
         }
@@ -650,6 +737,10 @@
       "language": "Türkçe",
       "flags": "🇹🇷",
       "people": [
+        {
+          "name": "Arca Artem",
+          "username": "arcaartem"
+        },
         {
           "name": "Ata",
           "username": "atates"
@@ -681,12 +772,20 @@
           "username": "jentor"
         },
         {
+          "name": "Kinlayo",
+          "username": "Kinlayo"
+        },
+        {
           "name": "Mikhail",
           "username": "0x3654"
         },
         {
           "name": "Sergey Petrushin",
           "username": "str1k3r"
+        },
+        {
+          "name": "Snowman833",
+          "username": "Snowman833"
         },
         {
           "name": "wlo2",
@@ -709,6 +808,10 @@
         {
           "name": "Sergey Bobrov",
           "username": "sergey.bobrov83"
+        },
+        {
+          "name": "Slava Leleka",
+          "username": "slava.leleka"
         },
         {
           "name": "Євген",
@@ -753,8 +856,24 @@
           "username": "alinco8"
         },
         {
+          "name": "Asher",
+          "username": "looseboy"
+        },
+        {
+          "name": "KodoOjiP",
+          "username": "KodoOjiP"
+        },
+        {
           "name": "Noella",
           "username": "nonocut"
+        },
+        {
+          "name": "Takeshi Nishimura",
+          "username": "takeshinishimura"
+        },
+        {
+          "name": "volcbs",
+          "username": "volcbs"
         }
       ]
     },
@@ -765,6 +884,18 @@
         {
           "name": "Applekr",
           "username": "Applekr"
+        },
+        {
+          "name": "Clazsci",
+          "username": "Clazsci"
+        },
+        {
+          "name": "DongHyeonDev",
+          "username": "DongHyeonDev"
+        },
+        {
+          "name": "Jonghyeon Park",
+          "username": "ShapeLayer"
         },
         {
           "name": "pybsh",
@@ -785,8 +916,16 @@
           "username": "aslindon"
         },
         {
+          "name": "David",
+          "username": "lanssd"
+        },
+        {
           "name": "Howard",
           "username": "howardhey"
+        },
+        {
+          "name": "hyhcrh",
+          "username": "hyhcrh"
         },
         {
           "name": "jerrys",
@@ -809,6 +948,14 @@
           "username": "pengcai6"
         },
         {
+          "name": "shiQi",
+          "username": "smile7pc"
+        },
+        {
+          "name": "Shiroki Satsuki",
+          "username": "shirok1"
+        },
+        {
           "name": "Stan Lee",
           "username": "stannotstanley"
         },
@@ -821,8 +968,20 @@
           "username": "wayne0926"
         },
         {
+          "name": "Xihong Xie",
+          "username": "Timmy140"
+        },
+        {
           "name": "ybw0014",
           "username": "ybw0014"
+        },
+        {
+          "name": "李坤严",
+          "username": "likunyan"
+        },
+        {
+          "name": "杨成锴",
+          "username": "homeboyc"
         }
       ]
     },
@@ -835,6 +994,18 @@
           "username": "7a6163"
         },
         {
+          "name": "Cheng Chien",
+          "username": "JamesQian1999"
+        },
+        {
+          "name": "hyhcrh",
+          "username": "hyhcrh"
+        },
+        {
+          "name": "James Lu",
+          "username": "b159732000"
+        },
+        {
           "name": "Kay Xue學昀楷",
           "username": "s0990"
         },
@@ -843,91 +1014,103 @@
           "username": "nonocut"
         },
         {
+          "name": "shiQi",
+          "username": "smile7pc"
+        },
+        {
           "name": "Vail",
           "username": "VailElla"
         },
         {
           "name": "Waynexxxx",
           "username": "wayne0926"
+        },
+        {
+          "name": "Zhu",
+          "username": "zhulameow"
+        },
+        {
+          "name": "阿子",
+          "username": "zivalin"
         }
       ]
     }
   ],
   "world": {
-    "checked": "2026-11-02",
+    "checked": "2026-12-12",
     "stargazers": {
-      "people": 12477,
-      "placed": 5207,
+      "people": 13133,
+      "placed": 5445,
       "list": [
         {
           "code": "CN",
           "name": "China",
-          "people": 1080
+          "people": 1109
         },
         {
           "code": "US",
           "name": "United States",
-          "people": 944
+          "people": 990
         },
         {
           "code": "DE",
           "name": "Germany",
-          "people": 437
+          "people": 455
         },
         {
           "code": "FR",
           "name": "France",
-          "people": 218
+          "people": 226
         },
         {
           "code": "TW",
           "name": "Taiwan",
-          "people": 209
+          "people": 217
         },
         {
           "code": "JP",
           "name": "Japan",
-          "people": 198
+          "people": 207
         },
         {
           "code": "GB",
           "name": "United Kingdom",
-          "people": 191
+          "people": 204
         },
         {
           "code": "CA",
           "name": "Canada",
-          "people": 142
-        },
-        {
-          "code": "KR",
-          "name": "South Korea",
-          "people": 132
+          "people": 146
         },
         {
           "code": "AU",
           "name": "Australia",
-          "people": 131
+          "people": 141
         },
         {
-          "code": "CH",
-          "name": "Switzerland",
-          "people": 91
-        },
-        {
-          "code": "IN",
-          "name": "India",
-          "people": 88
-        },
-        {
-          "code": "NL",
-          "name": "Netherlands",
-          "people": 86
+          "code": "KR",
+          "name": "South Korea",
+          "people": 141
         },
         {
           "code": "BR",
           "name": "Brazil",
-          "people": 83
+          "people": 94
+        },
+        {
+          "code": "IN",
+          "name": "India",
+          "people": 94
+        },
+        {
+          "code": "CH",
+          "name": "Switzerland",
+          "people": 94
+        },
+        {
+          "code": "NL",
+          "name": "Netherlands",
+          "people": 89
         },
         {
           "code": "ES",
@@ -937,77 +1120,77 @@
         {
           "code": "PL",
           "name": "Poland",
-          "people": 80
+          "people": 81
         },
         {
           "code": "SG",
           "name": "Singapore",
-          "people": 65
+          "people": 68
         },
         {
           "code": "IT",
           "name": "Italy",
-          "people": 60
+          "people": 64
         },
         {
           "code": "RU",
           "name": "Russia",
-          "people": 55
+          "people": 57
         },
         {
           "code": "HK",
           "name": "Hong Kong SAR China",
-          "people": 52
+          "people": 55
         },
         {
           "code": "VN",
           "name": "Vietnam",
-          "people": 47
+          "people": 49
         },
         {
           "code": "UA",
           "name": "Ukraine",
-          "people": 45
+          "people": 47
         },
         {
           "code": "TH",
           "name": "Thailand",
-          "people": 37
+          "people": 42
         },
         {
           "code": "TR",
           "name": "Türkiye",
-          "people": 37
+          "people": 42
         },
         {
           "code": "SE",
           "name": "Sweden",
-          "people": 36
+          "people": 41
         },
         {
           "code": "AT",
           "name": "Austria",
-          "people": 35
+          "people": 38
         },
         {
           "code": "DK",
           "name": "Denmark",
-          "people": 32
+          "people": 33
         },
         {
           "code": "BE",
           "name": "Belgium",
-          "people": 31
-        },
-        {
-          "code": "CZ",
-          "name": "Czechia",
-          "people": 29
+          "people": 32
         },
         {
           "code": "ID",
           "name": "Indonesia",
-          "people": 27
+          "people": 32
+        },
+        {
+          "code": "CZ",
+          "name": "Czechia",
+          "people": 31
         },
         {
           "code": "NO",
@@ -1015,48 +1198,48 @@
           "people": 25
         },
         {
-          "code": "NZ",
-          "name": "New Zealand",
-          "people": 22
-        },
-        {
           "code": "MX",
           "name": "Mexico",
-          "people": 21
-        },
-        {
-          "code": "MY",
-          "name": "Malaysia",
-          "people": 20
-        },
-        {
-          "code": "AE",
-          "name": "United Arab Emirates",
-          "people": 20
+          "people": 24
         },
         {
           "code": "PT",
           "name": "Portugal",
-          "people": 19
+          "people": 22
+        },
+        {
+          "code": "MY",
+          "name": "Malaysia",
+          "people": 21
+        },
+        {
+          "code": "AE",
+          "name": "United Arab Emirates",
+          "people": 21
+        },
+        {
+          "code": "NZ",
+          "name": "New Zealand",
+          "people": 20
         },
         {
           "code": "FI",
           "name": "Finland",
-          "people": 15
-        },
-        {
-          "code": "HU",
-          "name": "Hungary",
-          "people": 15
+          "people": 16
         },
         {
           "code": "IE",
           "name": "Ireland",
-          "people": 15
+          "people": 16
         },
         {
           "code": "RO",
           "name": "Romania",
+          "people": 16
+        },
+        {
+          "code": "HU",
+          "name": "Hungary",
           "people": 15
         },
         {
@@ -1080,18 +1263,13 @@
           "people": 12
         },
         {
-          "code": "AR",
-          "name": "Argentina",
-          "people": 10
-        },
-        {
           "code": "BD",
           "name": "Bangladesh",
-          "people": 10
+          "people": 11
         },
         {
-          "code": "EG",
-          "name": "Egypt",
+          "code": "AR",
+          "name": "Argentina",
           "people": 10
         },
         {
@@ -1105,6 +1283,11 @@
           "people": 10
         },
         {
+          "code": "EG",
+          "name": "Egypt",
+          "people": 9
+        },
+        {
           "code": "CL",
           "name": "Chile",
           "people": 8
@@ -1115,13 +1298,23 @@
           "people": 8
         },
         {
+          "code": "CY",
+          "name": "Cyprus",
+          "people": 7
+        },
+        {
           "code": "PH",
           "name": "Philippines",
           "people": 7
         },
         {
-          "code": "CY",
-          "name": "Cyprus",
+          "code": "IR",
+          "name": "Iran",
+          "people": 6
+        },
+        {
+          "code": "MO",
+          "name": "Macao SAR China",
           "people": 6
         },
         {
@@ -1150,13 +1343,8 @@
           "people": 5
         },
         {
-          "code": "IR",
-          "name": "Iran",
-          "people": 5
-        },
-        {
-          "code": "MO",
-          "name": "Macao SAR China",
+          "code": "PE",
+          "name": "Peru",
           "people": 5
         },
         {
@@ -1165,8 +1353,8 @@
           "people": 4
         },
         {
-          "code": "PE",
-          "name": "Peru",
+          "code": "KZ",
+          "name": "Kazakhstan",
           "people": 4
         },
         {
@@ -1175,8 +1363,8 @@
           "people": 3
         },
         {
-          "code": "KZ",
-          "name": "Kazakhstan",
+          "code": "GE",
+          "name": "Georgia",
           "people": 3
         },
         {
@@ -1200,11 +1388,6 @@
           "people": 2
         },
         {
-          "code": "GE",
-          "name": "Georgia",
-          "people": 2
-        },
-        {
           "code": "KG",
           "name": "Kyrgyzstan",
           "people": 2
@@ -1212,6 +1395,11 @@
         {
           "code": "LT",
           "name": "Lithuania",
+          "people": 2
+        },
+        {
+          "code": "MT",
+          "name": "Malta",
           "people": 2
         },
         {
@@ -1392,28 +1580,33 @@
       ]
     },
     "issues": {
-      "people": 686,
-      "placed": 242,
+      "people": 749,
+      "placed": 268,
       "list": [
         {
           "code": "US",
           "name": "United States",
-          "people": 76
+          "people": 84
         },
         {
           "code": "DE",
           "name": "Germany",
-          "people": 20
+          "people": 21
         },
         {
           "code": "CN",
           "name": "China",
-          "people": 18
+          "people": 19
+        },
+        {
+          "code": "MX",
+          "name": "Mexico",
+          "people": 17
         },
         {
           "code": "GB",
           "name": "United Kingdom",
-          "people": 16
+          "people": 17
         },
         {
           "code": "CA",
@@ -1421,14 +1614,9 @@
           "people": 15
         },
         {
-          "code": "MX",
-          "name": "Mexico",
-          "people": 15
-        },
-        {
           "code": "FR",
           "name": "France",
-          "people": 9
+          "people": 10
         },
         {
           "code": "PT",
@@ -1439,6 +1627,11 @@
           "code": "IT",
           "name": "Italy",
           "people": 8
+        },
+        {
+          "code": "AU",
+          "name": "Australia",
+          "people": 6
         },
         {
           "code": "NL",
@@ -1456,19 +1649,29 @@
           "people": 6
         },
         {
-          "code": "AU",
-          "name": "Australia",
-          "people": 5
-        },
-        {
           "code": "AT",
           "name": "Austria",
+          "people": 4
+        },
+        {
+          "code": "BR",
+          "name": "Brazil",
+          "people": 4
+        },
+        {
+          "code": "IL",
+          "name": "Israel",
           "people": 4
         },
         {
           "code": "SG",
           "name": "Singapore",
           "people": 4
+        },
+        {
+          "code": "ES",
+          "name": "Spain",
+          "people": 3
         },
         {
           "code": "BE",
@@ -1501,19 +1704,19 @@
           "people": 2
         },
         {
+          "code": "RU",
+          "name": "Russia",
+          "people": 2
+        },
+        {
           "code": "KR",
           "name": "South Korea",
           "people": 2
         },
         {
-          "code": "ES",
-          "name": "Spain",
+          "code": "UA",
+          "name": "Ukraine",
           "people": 2
-        },
-        {
-          "code": "BR",
-          "name": "Brazil",
-          "people": 1
         },
         {
           "code": "CO",
@@ -1528,11 +1731,6 @@
         {
           "code": "IN",
           "name": "India",
-          "people": 1
-        },
-        {
-          "code": "IL",
-          "name": "Israel",
           "people": 1
         },
         {
@@ -1551,30 +1749,30 @@
           "people": 1
         },
         {
-          "code": "UA",
-          "name": "Ukraine",
+          "code": "RO",
+          "name": "Romania",
           "people": 1
         }
       ]
     },
     "pulls": {
-      "people": 686,
-      "placed": 485,
+      "people": 1013,
+      "placed": 743,
       "list": [
-        {
-          "code": "DE",
-          "name": "Germany",
-          "people": 132
-        },
         {
           "code": "MX",
           "name": "Mexico",
-          "people": 126
+          "people": 322
+        },
+        {
+          "code": "DE",
+          "name": "Germany",
+          "people": 136
         },
         {
           "code": "FR",
           "name": "France",
-          "people": 70
+          "people": 72
         },
         {
           "code": "TW",
@@ -1587,9 +1785,24 @@
           "people": 45
         },
         {
+          "code": "CA",
+          "name": "Canada",
+          "people": 35
+        },
+        {
+          "code": "US",
+          "name": "United States",
+          "people": 17
+        },
+        {
           "code": "CN",
           "name": "China",
-          "people": 15
+          "people": 16
+        },
+        {
+          "code": "BR",
+          "name": "Brazil",
+          "people": 10
         },
         {
           "code": "PL",
@@ -1597,24 +1810,24 @@
           "people": 10
         },
         {
-          "code": "US",
-          "name": "United States",
-          "people": 7
-        },
-        {
-          "code": "BR",
-          "name": "Brazil",
-          "people": 6
-        },
-        {
           "code": "KR",
           "name": "South Korea",
           "people": 5
         },
         {
-          "code": "CA",
-          "name": "Canada",
+          "code": "TR",
+          "name": "Türkiye",
           "people": 4
+        },
+        {
+          "code": "VN",
+          "name": "Vietnam",
+          "people": 4
+        },
+        {
+          "code": "GB",
+          "name": "United Kingdom",
+          "people": 3
         },
         {
           "code": "JP",
@@ -1622,13 +1835,18 @@
           "people": 2
         },
         {
-          "code": "TR",
-          "name": "Türkiye",
-          "people": 2
+          "code": "AR",
+          "name": "Argentina",
+          "people": 1
         },
         {
           "code": "HU",
           "name": "Hungary",
+          "people": 1
+        },
+        {
+          "code": "IN",
+          "name": "India",
           "people": 1
         },
         {
@@ -1654,11 +1872,6 @@
         {
           "code": "CH",
           "name": "Switzerland",
-          "people": 1
-        },
-        {
-          "code": "GB",
-          "name": "United Kingdom",
           "people": 1
         }
       ]

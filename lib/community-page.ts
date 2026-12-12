@@ -37,8 +37,9 @@ const counts = (list: { label: string; value?: number; unit: string }[]) =>
 
 export const numbers = counts([
   { label: 'GitHub stars', value: community.stars, unit: 'on thaw\u2011app/Thaw' },
-  // Every fetch of the app or of an update to it: one person on ten releases is ten.
-  { label: 'Downloads', value: community.downloads, unit: 'of the app and its updates' },
+  // Every fetch of the app or of an update to it: one person on ten releases is ten. Punkto's
+  // are counted with Thaw's (countedWith in scripts/sync/config.mjs).
+  { label: 'Downloads', value: community.downloads, unit: 'of Thaw and Punkto, and their updates' },
   { label: 'Homebrew installs', value: community.homebrewYear, unit: 'in the last year' },
 ]);
 

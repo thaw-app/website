@@ -3,7 +3,7 @@ import { links } from './shared';
 /**
  * What the home page leads with, most important first.
  * Everything here is something Thaw 3 does, taken from its release notes (3.0.0-alpha.1 through
- * beta.2) and its own settings panes, and worded as what a person can do
+ * 3.0.0) and its own settings panes, and worded as what a person can do
  * with it. Maintenance tools, diagnostics and the individual conditions of a
  * trigger are not features and are left out.
  *
@@ -24,7 +24,7 @@ export const thawFeatures = [
   {
     title: 'Search from the keyboard',
     detail:
-      'Find any menu bar item, hidden ones included, and open it. Recent items come first, and a shortcut opens an item by its letter.',
+      'Find any menu bar item, hidden ones included, and open, rename or move it. Recent items come first, and a shortcut opens an item by its letter.',
   },
   {
     title: 'Groups and folders',
@@ -58,7 +58,7 @@ export const thawFeatures = [
   {
     title: 'Layout editor',
     detail:
-      'Arrange every item in one window, with the keyboard if you like. Rest on a tile and the item lights up in the real bar.',
+      'Arrange every item in one window, with the keyboard if you like, and undo any edit with Command-Z. Rest on a tile and the item lights up in the real bar.',
   },
 ];
 
@@ -72,6 +72,11 @@ export const thawAlso: { group: string; names: (string | { name: string; about: 
   {
     group: 'Revealing',
     names: [
+      {
+        name: 'Two ways to hide',
+        about:
+          'Native hides apps the way System Settings does. Full hides everything in a hidden section, the Clock and Control Center included.',
+      },
       {
         name: 'Reveal on click',
         about: 'Click an empty part of the menu bar to show hidden items.',
@@ -128,11 +133,21 @@ export const thawAlso: { group: string; names: (string | { name: string; about: 
       {
         name: 'Stand-ins for Apple’s items',
         about:
-          'Thaw swaps Apple items it can’t hide, like Time Machine, for icons you can move or hide.',
+          'Thaw swaps Apple items it can’t hide, like Wi-Fi, Bluetooth, Sound and Time Machine, for icons you can move or hide.',
       },
       {
         name: 'Choose any item’s icon',
         about: 'Pick the picture Thaw shows for an item when it has none of its own to show.',
+      },
+      {
+        name: 'Move several at once',
+        about:
+          'Command-click or Shift-click items in Layout, then drag them or move them together.',
+      },
+      {
+        name: 'Wi-Fi, Bluetooth and Sound panels',
+        about:
+          'Thaw’s own Wi-Fi, Bluetooth and Sound items open panels like Control Center’s, and Sound sets a monitor’s own volume.',
       },
     ],
   },
@@ -157,6 +172,11 @@ export const thawAlso: { group: string; names: (string | { name: string; about: 
       {
         name: 'Light and dark looks',
         about: 'Set one look for Light Mode and another for Dark Mode.',
+      },
+      {
+        name: 'Built-in display only',
+        about:
+          'Keep the look on your MacBook’s own display, and other displays keep the standard bar.',
       },
     ],
   },
@@ -186,6 +206,15 @@ export const thawAlso: { group: string; names: (string | { name: string; about: 
     group: 'Automation',
     names: [
       {
+        name: 'Modules',
+        about: 'Switch Scripts, Triggers and Widgets on or off, and one that is off doesn’t run.',
+      },
+      {
+        name: 'Widgets',
+        about:
+          'Build a menu bar icon of your own, with live readings for battery, Wi-Fi, volume, CPU and Bluetooth audio.',
+      },
+      {
         name: 'Triggers for running apps',
         about: 'Chosen items show while an app is running and go back when it quits.',
       },
@@ -197,6 +226,7 @@ export const thawAlso: { group: string; names: (string | { name: string; about: 
         name: 'Controls in Control Center',
         about: 'Add controls to Control Center that show hidden items or turn Zen Mode on and off.',
       },
+      { name: 'thawctl', about: 'A command-line tool that drives Thaw from Terminal.' },
     ],
   },
   {
@@ -217,6 +247,15 @@ export const thawAlso: { group: string; names: (string | { name: string; about: 
       },
       { name: 'Settings search', about: 'Type in the Settings toolbar to find any setting.' },
       { name: 'Tooltips', about: 'Rest the pointer on a menu bar item to see its name.' },
+      {
+        name: 'Pictures only when you ask',
+        about: 'Thaw takes pictures of your hidden items only when you press Capture Hidden Items.',
+      },
+      {
+        name: 'The Thaw Bar from the keyboard',
+        about:
+          'Open it with its shortcut, move with the arrow keys, and press Return to click. VoiceOver reads each item.',
+      },
     ],
   },
 ];

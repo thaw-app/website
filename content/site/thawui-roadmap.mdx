@@ -1,24 +1,54 @@
 {/* ThawUI's roadmap, drawn by app/(home)/roadmap/thawui/page.tsx under its title. */}
 
-ThawUI is the set of controls, colours, type and motion that Thaw and Floe are built from. Its code is moving to [its own repository](https://github.com/thaw-app/ThawUI) from [Thaw’s](https://github.com/thaw-app/Thaw/tree/development/ThawUI), and Floe keeps a copy of it for now. This is the plan as it stands, not a promise.
+ThawUI is the set of controls, colours, type and motion that Thaw and Floe are built from. Its code is in [its own repository](https://github.com/thaw-app/ThawUI), and Thaw 3.0.0 and Floe 0.7.0 both use it from there in place of copies of their own. This is the plan as it stands, not a promise.
 
 <Roadmap>
 
 <RoadmapList title="Now" count={3} state="now" here note="What is being built, for the next releases of Thaw and Floe.">
 <RoadmapGroup name="Thaw" count={2}>
 
-- **A new design.** Settings is being made more like macOS’s own apps. It is built on ThawUI since 3.0.0-alpha.13, and in the beta since 3.0.0-beta.7. A sidebar puts the everyday pages first, and long pages show one tab at a time. <Marks of="thaw" />
-- **Fewer switches.** Every setting is being gone through: some become default behaviour and some go away, and panes are merged. Experiments either graduate or get removed. It began in 3.0.0-alpha.4, which removed the Advanced pane. 3.0.0-beta.3 removed Thaw Bar Only and two Troubleshooting buttons, 3.0.0-alpha.11 turned two switches into one Hidden items picker, 3.0.0-alpha.13 retired the Experiments pane, putting its features on their own pages with a badge, and 3.0.0-alpha.14 removed the experimental reorder editor. 2.2.0-beta.1 and 2.2.0-beta.2 merged pages and settings in Thaw 2. <Marks of="thaw" />
+- **A new design.** Settings is being made more like macOS’s own apps. It is built on ThawUI since 3.0.0-alpha.13, and came out with Thaw 3.0.0. A sidebar puts the everyday pages first, and long pages show one tab at a time. In 3.1.0, Simple Mode becomes the same window with fewer pages. <Marks of="thaw" />
+- **Fewer switches.** Every setting is being gone through: some become default behaviour and some go away, and panes are merged. Experiments either graduate or get removed. It began in 3.0.0-alpha.4, which removed the Advanced pane. 3.0.0-beta.3 removed Thaw Bar Only and two Troubleshooting buttons, 3.0.0-alpha.11 turned two switches into one Hidden items picker, 3.0.0-alpha.13 retired the Experiments pane, putting its features on their own pages with a badge, 3.0.0-alpha.14 removed the experimental reorder editor, and 3.0.0-alpha.17 took the Alpha and Beta tags off the last settings that had them. 2.2.0-beta.1 and 2.2.0-beta.2 merged pages and settings in Thaw 2. <Marks of="thaw" />
 
 </RoadmapGroup>
 <RoadmapGroup name="Thaw and Floe" count={1}>
 
-- **One look across both apps.** Their interfaces are being brought together on the same shared components, so a control looks and works the same in each. Since Thaw 3.0.0-alpha.14 and Floe 0.4.0-rc.2, both use the system’s own tabs, with the same glass selection. <Marks of="thaw floe" />
+- **One look across both apps.** Their interfaces are being brought together on the same shared components, so a control looks and works the same in each. Since Thaw 3.0.0-alpha.14 and Floe 0.4.0-rc.2, both use the system’s own tabs, with the same glass selection. Since Thaw 3.0.0 and Floe 0.7.0, both take their permission lists, welcome pages, settings search and panel motion from ThawUI 2 instead of copies of their own. <Marks of="thaw floe" />
 
 </RoadmapGroup>
 </RoadmapList>
 
-<RoadmapList title="Shipped" count={24} state="done" note="What has shipped, by release, newest first. The changelogs have the detail.">
+<RoadmapList title="Shipped" count={34} state="done" note="What has shipped, by release, newest first. The changelogs have the detail.">
+<RoadmapGroup name="Thaw 3.0.0" count={6}>
+
+- Sliders are the system’s own, with tick marks when there are only a few steps <Marks of="thaw" />
+- Checkboxes are the system’s own, and Privacy lists the apps you approved in a system table <Marks of="thaw" />
+- Sidebar rows and form cards are the size System Settings gives them <Marks of="thaw" />
+- Buttons and links answer the pointer, and rows slide into place instead of jumping <Marks of="thaw" />
+- VoiceOver is told what changes out of sight, and supporting text is darker with Increase Contrast <Marks of="thaw" />
+- Thaw uses ThawUI 2, and its own copies of ThawUI’s pieces are gone <Marks of="thaw" />
+
+</RoadmapGroup>
+<RoadmapGroup name="Floe 0.7.0" count={1}>
+
+- Floe uses ThawUI 2, and its own copies of ThawUI’s pieces are gone <Marks of="floe" />
+
+</RoadmapGroup>
+<RoadmapGroup name="Floe 0.5.0" count={1}>
+
+- A shorter welcome, with every permission in one list <Marks of="floe" />
+
+</RoadmapGroup>
+<RoadmapGroup name="Thaw 3.0.0-alpha.16" count={1}>
+
+- Modules is a list like the other pages, with its cards a toolbar button away <Marks of="thaw" />
+
+</RoadmapGroup>
+<RoadmapGroup name="Thaw 3.0.0-alpha.15" count={1}>
+
+- A shorter welcome, with every permission in one list <Marks of="thaw" />
+
+</RoadmapGroup>
 <RoadmapGroup name="Floe 0.4.0-rc.3" count={1}>
 
 - Floe’s buttons and tabs in Settings line up <Marks of="floe" />
@@ -83,4 +113,4 @@ ThawUI is the set of controls, colours, type and motion that Thaw and Floe are b
 
 </Roadmap>
 
-<RoadmapUpdated on="17 November 2026" />
+<RoadmapUpdated on="11 December 2026" />

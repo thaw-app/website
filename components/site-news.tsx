@@ -26,15 +26,15 @@ export function SiteNews() {
   return (
     <div className="site-news relative flex min-h-11 items-center justify-center border-b bg-fd-secondary px-12 py-2 text-center text-sm">
       <p className="text-pretty">
-        <span className="font-semibold">Punkto is out.</span>{' '}
-        <span className="text-fd-muted-foreground max-sm:hidden">Just a dot in your menu bar.</span>{' '}
-        <Link href="/punkto" className="link font-medium">
-          See it
+        <span className="font-semibold">Thaw 3 is out.</span>{' '}
+        <span className="text-fd-muted-foreground max-sm:hidden">Rebuilt for macOS 27.</span>{' '}
+        <Link href="/changelog/3.0.0" className="link font-medium">
+          What’s new
         </Link>
       </p>
       <button
         type="button"
-        aria-label="Close the news about Punkto"
+        aria-label="Close the news about Thaw 3"
         onClick={close}
         className="tap absolute inset-e-2 top-1/2 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-fd-muted-foreground transition-colors duration-100 hover:bg-fd-accent hover:text-fd-accent-foreground [&_svg]:size-4"
       >

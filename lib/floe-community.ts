@@ -18,7 +18,7 @@ export const floeCounted = readDays(community.readOn, {
 });
 
 // The same numbers as Thaw's page, each shown once it can be counted: Floe has no
-// Homebrew cask and no translation yet.
+// translation yet.
 const counts = community as Partial<Record<'downloads' | 'homebrewYear' | 'issuesFixed', number>>;
 const counted = (list: ({ label: string; value?: number; unit: string } | false)[]) =>
   list.filter(
