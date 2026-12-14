@@ -617,6 +617,27 @@ test('Christmas runs from December 12 to January 6, with snow round each icon th
   expect(hit).toBe(true);
 });
 
+test('at Christmas Punkto’s page keeps its own bars, opened directly or reached from Thaw’s', async ({
+  page,
+  isMobile,
+}) => {
+  const bars = () =>
+    page
+      .locator('meta[name="theme-color"]')
+      .evaluateAll((metas) => metas.map((meta) => meta.getAttribute('content')).sort());
+  await page.goto('/punkto?season=christmas');
+  await expect(page.locator('html')).toHaveAttribute('data-christmas', '');
+  await expect.poll(bars).toEqual(['#08090a', '#f7f7f4']);
+  test.skip(isMobile, 'the header folds its links away on a phone');
+  await page.goto('/?season=christmas');
+  await expect.poll(bars).toContain('#fcfaf5');
+  await page.locator('header').first().getByRole('link', { name: 'Punkto', exact: true }).click();
+  await expect(page).toHaveURL(/\/punkto$/);
+  await expect.poll(bars).toEqual(['#08090a', '#f7f7f4']);
+  await page.goBack();
+  await expect.poll(bars).toContain('#fcfaf5');
+});
+
 test('Punkto’s dot hides Thaw, Floe and Droppy, and its panel works by pointer and keyboard', async ({
   page,
   isMobile,
