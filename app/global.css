@@ -242,6 +242,70 @@ kbd,
   --release-2: #41b7d1;
 }
 
+/*
+ * Christmas (lib/season.ts): a Christmas card. The light page is warm snow-white paper with pine
+ * ink; the dark one is a pine night, its text and rules a little green. Thaw's accent is holly
+ * red with pine for a release's number, gold at night; Floe's is the pine, with red, gold at
+ * night. Every text colour here reads at 5:1 or more on its ground.
+ */
+:root[data-christmas] {
+  --color-fd-background: #fcfaf5;
+  --color-fd-foreground: #14231b;
+  --color-fd-card: #fcfaf5;
+  --color-fd-card-foreground: #14231b;
+  --color-fd-popover: #fffdf9;
+  --color-fd-popover-foreground: #14231b;
+  --color-fd-muted: #f5f1e8;
+  --color-fd-muted-foreground: #56655b;
+  --color-fd-secondary: #f1ece1;
+  --color-fd-secondary-foreground: #14231b;
+  --color-fd-accent: rgb(20 80 50 / 0.06);
+  --color-fd-accent-foreground: #14231b;
+  --color-fd-border: rgb(20 60 40 / 0.12);
+  --world-lit: #c0262d;
+  --release-2: #17663b;
+  --product-tone: #c0262d;
+  --product-ink: #a81f26;
+}
+:root[data-christmas].dark {
+  --color-fd-background: #0a120e;
+  --color-fd-foreground: #ecf3ee;
+  --color-fd-card: #0e1712;
+  --color-fd-card-foreground: #ecf3ee;
+  --color-fd-popover: #111c16;
+  --color-fd-popover-foreground: #ecf3ee;
+  --color-fd-muted: #101a14;
+  --color-fd-muted-foreground: #9db2a5;
+  --color-fd-secondary: #101a14;
+  --color-fd-secondary-foreground: #ecf3ee;
+  --color-fd-accent: rgb(200 235 215 / 0.07);
+  --color-fd-accent-foreground: #ecf3ee;
+  --color-fd-border: rgb(200 235 215 / 0.12);
+  --world-lit: #ff6b6b;
+  --release-2: #f2c14e;
+  --product-tone: #ff6b6b;
+  --product-ink: #ff6b6b;
+}
+:root[data-christmas].dark #nd-sidebar {
+  --color-fd-muted: #121e17;
+  --color-fd-secondary: #14211a;
+  --color-fd-muted-foreground: #9db2a5;
+}
+:root[data-christmas] [data-tone="floe"],
+:root[data-christmas] #nd-notebook-layout:has([data-product="floe"]) {
+  --product-tone: #17723f;
+  --product-ink: #14653a;
+  --world-lit: #17723f;
+  --release-2: #a81f26;
+}
+:root[data-christmas].dark [data-tone="floe"],
+:root[data-christmas].dark #nd-notebook-layout:has([data-product="floe"]) {
+  --product-tone: #5cc98a;
+  --product-ink: #5cc98a;
+  --world-lit: #5cc98a;
+  --release-2: #f2c14e;
+}
+
 .ascii-cube {
   --cube-1: #f08a1c;
   --cube-2: #d96c0c;
@@ -322,6 +386,53 @@ kbd,
   --cube-4: #d4edf9;
 }
 
+/* Christmas (lib/season.ts): Thaw's cube a red bauble, filled on a light page and on a dark one
+   deep red up to gold where its lines catch the light; Floe's floe a pine, with snow on it at
+   night. */
+:root[data-christmas] .ascii-cube {
+  --cube-1: #f05a5f;
+  --cube-2: #d23a40;
+  --cube-3: #a8232a;
+  --cube-4: #6e1016;
+  --cube-fill-top: #e5484d;
+  --cube-fill-bottom: #8e1418;
+}
+:root[data-christmas].dark .ascii-cube {
+  --cube-fill-top: initial;
+  --cube-fill-bottom: initial;
+  --cube-1: #b8262e;
+  --cube-2: #d9343b;
+  --cube-3: #ff6b6b;
+  --cube-4: #ffd98a;
+}
+:root[data-christmas] .ascii-cube.ascii-floe {
+  --cube-1: #3fae6a;
+  --cube-2: #1f8a4c;
+  --cube-3: #146536;
+  --cube-4: #0b3d22;
+  --cube-fill-top: #2f9e5e;
+  --cube-fill-bottom: #0c4a2a;
+}
+:root[data-christmas].dark .ascii-cube.ascii-floe {
+  --cube-fill-top: initial;
+  --cube-fill-bottom: initial;
+  --cube-1: #0b3d22;
+  --cube-2: #1f8a4c;
+  --cube-3: #5cc98a;
+  --cube-4: #e6f7ec;
+}
+
+/* The snow over either icon (components/snowfall.tsx): a deep blue-grey and a little heavier on
+   the light paper, where white would not show, and near-white at night. */
+.snowfall {
+  --snow: #5d7a99;
+  --snow-alpha: 1.2;
+}
+.dark .snowfall {
+  --snow: #eef4ff;
+  --snow-alpha: 1;
+}
+
 html {
   scrollbar-gutter: stable;
 }
@@ -351,6 +462,25 @@ html {
 
 .dark #nd-notebook-layout:has([data-product="floe"]) ::selection {
   background-color: rgb(79 147 255 / 0.34);
+}
+
+/* Christmas (lib/season.ts): holly red under Thaw, pine under Floe. */
+:root[data-christmas] ::selection {
+  background-color: rgb(192 38 45 / 0.2);
+}
+
+:root[data-christmas].dark ::selection {
+  background-color: rgb(255 107 107 / 0.3);
+}
+
+:root[data-christmas] [data-tone="floe"] ::selection,
+:root[data-christmas] #nd-notebook-layout:has([data-product="floe"]) ::selection {
+  background-color: rgb(23 114 63 / 0.22);
+}
+
+:root[data-christmas].dark [data-tone="floe"] ::selection,
+:root[data-christmas].dark #nd-notebook-layout:has([data-product="floe"]) ::selection {
+  background-color: rgb(92 201 138 / 0.3);
 }
 
 /* A dialog's scroll lock writes its own margin onto the body, inline and marked important,

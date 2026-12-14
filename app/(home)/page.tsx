@@ -11,6 +11,7 @@ import { getMDXComponents } from '@/components/mdx';
 import { PapelPicado } from '@/components/papel-picado';
 import { ProductHuntMark } from '@/components/product-hunt-mark';
 import { ProductLanding, TryIt } from '@/components/product-landing';
+import { Snowfall } from '@/components/snowfall';
 import { latestStable, pageAlternates } from '@/lib/releases';
 import { links, products, repoUrl, siteName, siteUrl } from '@/lib/shared';
 import { sitePages } from '@/lib/site-pages';
@@ -82,7 +83,9 @@ export default function HomePage() {
               <PapelPicado product="thaw" />
             </div>
             <div className="off-season">
-              <AsciiCube />
+              <Snowfall>
+                <AsciiCube />
+              </Snowfall>
             </div>
           </>
         }

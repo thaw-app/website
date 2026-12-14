@@ -5,6 +5,7 @@ import { JsonLd } from '@/components/json-ld';
 import { getMDXComponents } from '@/components/mdx';
 import { PapelPicado } from '@/components/papel-picado';
 import { ProductLanding, TryIt } from '@/components/product-landing';
+import { Snowfall } from '@/components/snowfall';
 import { latestStable, pageAlternates } from '@/lib/releases';
 import { products, repoUrl, siteUrl } from '@/lib/shared';
 import { sitePages } from '@/lib/site-pages';
@@ -59,12 +60,14 @@ export default function FloePage() {
               <PapelPicado product="floe" />
             </div>
             <div className="off-season">
-              <AsciiCube
-                mask={floeMask}
-                label="Floe’s icon, a floe of ice, drawn in text characters"
-                className="ascii-floe"
-                drift
-              />
+              <Snowfall>
+                <AsciiCube
+                  mask={floeMask}
+                  label="Floe’s icon, a floe of ice, drawn in text characters"
+                  className="ascii-floe"
+                  drift
+                />
+              </Snowfall>
             </div>
           </>
         }
