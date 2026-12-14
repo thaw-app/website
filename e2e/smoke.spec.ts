@@ -575,6 +575,69 @@ test('the news says Thaw 3 is out, over Thaw’s and Floe’s pages, and stays c
   await expect(page.locator('.site-news')).toBeHidden();
 });
 
+test('Christmas runs from December 12 to January 6, with snow round each icon that takes no clicks', async ({
+  page,
+}) => {
+  const root = page.locator('html');
+  const snow = page.locator('canvas.snowfall');
+  // The last minute before it, the first of it, the last of it and the first after.
+  for (const [at, on] of [
+    [new Date(2026, 11, 11, 23, 59), false],
+    [new Date(2026, 11, 12, 0, 1), true],
+    [new Date(2027, 0, 6, 23, 59), true],
+    [new Date(2027, 0, 7, 0, 1), false],
+  ] as const) {
+    await page.clock.setFixedTime(at);
+    await page.goto('/');
+    await expect(page.locator('canvas.ascii-cube')).toBeVisible();
+    if (on) {
+      await expect(root).toHaveAttribute('data-christmas', '');
+      await expect(snow).toBeVisible();
+    } else {
+      await expect(root).not.toHaveAttribute('data-christmas');
+      await expect(snow).toHaveCount(0);
+    }
+  }
+  // Any day, when asked for, and on Floe's page as on Thaw's.
+  await page.goto('/floe?season=christmas');
+  await expect(root).toHaveAttribute('data-christmas', '');
+  await expect(snow).toBeVisible();
+  // The browser's bars match the page.
+  const bars = await page
+    .locator('meta[name="theme-color"]')
+    .evaluateAll((metas) => metas.map((meta) => meta.getAttribute('content')));
+  expect(bars.slice(0, 2).sort()).toEqual(['#0a120e', '#fcfaf5']);
+  // The snow lies over the icon, and a point on the icon is still the icon's.
+  const box = await page.locator('canvas.ascii-cube').boundingBox();
+  if (!box) throw new Error('no icon');
+  const hit = await page.evaluate(
+    ([x, y]) => document.elementFromPoint(x, y)?.classList.contains('ascii-cube'),
+    [box.x + box.width / 2, box.y + box.height / 2],
+  );
+  expect(hit).toBe(true);
+});
+
+test('at Christmas Punkto’s page keeps its own bars, opened directly or reached from Thaw’s', async ({
+  page,
+  isMobile,
+}) => {
+  const bars = () =>
+    page
+      .locator('meta[name="theme-color"]')
+      .evaluateAll((metas) => metas.map((meta) => meta.getAttribute('content')).sort());
+  await page.goto('/punkto?season=christmas');
+  await expect(page.locator('html')).toHaveAttribute('data-christmas', '');
+  await expect.poll(bars).toEqual(['#08090a', '#f7f7f4']);
+  test.skip(isMobile, 'the header folds its links away on a phone');
+  await page.goto('/?season=christmas');
+  await expect.poll(bars).toContain('#fcfaf5');
+  await page.locator('header').first().getByRole('link', { name: 'Punkto', exact: true }).click();
+  await expect(page).toHaveURL(/\/punkto$/);
+  await expect.poll(bars).toEqual(['#08090a', '#f7f7f4']);
+  await page.goBack();
+  await expect.poll(bars).toContain('#fcfaf5');
+});
+
 test('Punkto’s dot hides Thaw, Floe and Droppy, and its panel works by pointer and keyboard', async ({
   page,
   isMobile,

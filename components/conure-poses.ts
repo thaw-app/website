@@ -443,12 +443,14 @@ const palettes = {
 
 // On some visits it wears a hat, one picked when the page loads: a sheriff's with a star
 // on its chest, an outlaw's with a bandana over its throat, or a bolero with a red bow at
-// the throat. Each hat is three rows, its brim on the crown,
-// and the letters are its own colours: h the crown, n the band, s the brim.
+// the throat. At Christmas it is a Santa hat, its tip flopped over with the bobble on the end.
+// Each hat is three rows, its brim on the crown, and the letters are its own colours: h the
+// crown, n the band, s the brim, w the bobble.
 const hats: Record<Hat, string[]> = {
   sheriff: ['..hhh..', 'h.nnn.h', '.sssss.'],
   outlaw: ['..hhh..', 'h.nnn.h', '.sssss.'],
   bolero: ['....hhh....', '...hhhhh...', 'sssssssssss'],
+  santa: ['whh...', '.hhhh.', 'ssssss'],
 };
 // Y the sheriff's star, R the red of a bandana or a bow and r its knot. The outlaw's
 // black hat is charcoal on a dark page, so it does not vanish into it.
@@ -464,6 +466,11 @@ const wear: Record<Hat, Record<'dark' | 'light', Record<string, string>>> = {
   bolero: {
     dark: { h: '#c8955a', s: '#a87840', R: '#c8323a' },
     light: { h: '#c8955a', s: '#a87840', R: '#c8323a' },
+  },
+  // The white fur a little grey on a light page, so the brim does not vanish into it.
+  santa: {
+    dark: { h: '#e0323a', s: '#f4f1ea', w: '#f4f1ea' },
+    light: { h: '#c8232c', s: '#e4ddd0', w: '#e4ddd0' },
   },
 };
 // In the sunset week (lib/season.ts) it wears shades as well, with or without a hat: V the dark
@@ -531,7 +538,7 @@ function put(grid: string[][], on: Hat) {
     const along = throat.filter(({ row }) => row === low).map(({ column }) => column);
     const middle = Math.round(along.reduce((sum, each) => sum + each, 0) / along.length);
     if (throat.length && grid[low + 1][middle] !== '.') grid[low + 1][middle] = 'r';
-  } else if (throat.length) {
+  } else if (on === 'bolero' && throat.length) {
     // The bow at the bottom of the throat, two pixels wide.
     const { column, row } = throat.reduce((last, each) =>
       each.row > last.row || (each.row === last.row && each.column < last.column) ? each : last,

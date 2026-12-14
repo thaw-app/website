@@ -75,6 +75,13 @@ Every page but the home page and the docs shares one frame and one width.
   floe the sea's teal, the type at the foot of the page takes the same colours, and the conure
   wears shades. It borrows the game's colours and nothing of Rockstar's own: no logo, lettering,
   art or characters. The same file decides it, and `?season=vice` shows it on any day.
+- December 12, 2026 to January 6, 2027, Guadalupe to Reyes, is Christmas. Light mode goes to warm
+  snow-white paper with pine ink and dark mode to a pine night, Thaw's accent holly red and
+  Floe's pine, with gold at night for a release's number. The cube is a red bauble, gold where its
+  lines catch the light at night, and the floe a pine. Snow falls round each icon in the cube's
+  own characters and melts where the pointer goes, the type at the foot of the page takes red,
+  green and gold, and the conure wears a Santa hat. The same file decides it, and
+  `?season=christmas` shows it on any day.
 - In light mode the cube is drawn solid, in the logo's oranges: faint
   characters on a light page read as white.
 
