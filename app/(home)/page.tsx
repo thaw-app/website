@@ -55,10 +55,10 @@ function structuredData() {
   };
 }
 
-export default function HomePage() {
+export default async function HomePage() {
   const readme = source.getPage(['thaw', 'readme']);
   if (!readme) throw new Error('The Thaw README was not synced; run scripts/sync-docs.mjs.');
-  const Readme = readme.data.body;
+  const { body: Readme } = await readme.data.load();
 
   return (
     <main id="content" className="flex flex-1 flex-col">

@@ -228,12 +228,17 @@ function ReleaseNumbers({ pages, since }: { pages: ReleasePage[]; since?: string
  * date, macOS, build and channel on the left, and what changed on the right. The newest few
  * have their notes written out; older ones are a line each, linked to their own page.
  */
-export function ReleaseList({ product }: { product: ProductSlug }) {
+export async function ReleaseList({ product }: { product: ProductSlug }) {
   const pages = byDate(releasesOf(product));
   const systems = [...new Set(pages.flatMap((page) => macosVersions(page.data.release.os)))].sort(
     (a, b) => b - a,
   );
   const dated = pages.flatMap((page) => page.data.release.date ?? []).sort();
+  const latest = await Promise.all(
+    pages
+      .slice(0, writtenOut)
+      .map(async (page) => ({ page, Notes: (await page.data.load()).body })),
+  );
 
   return (
     <>
@@ -245,9 +250,8 @@ export function ReleaseList({ product }: { product: ProductSlug }) {
           channel: release.channel,
         }))}
       >
-        {pages.slice(0, writtenOut).map((page) => {
+        {latest.map(({ page, Notes }) => {
           const release = page.data.release;
-          const Notes = page.data.body;
           // Only a name heads the notes: particulars ("macOS 26 only · Build 63") are on the
           // release's own page, with what it was built from.
           const { name: title } = summaryOf(release);

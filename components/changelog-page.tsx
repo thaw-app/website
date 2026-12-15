@@ -130,9 +130,9 @@ type ChangelogPage = ReturnType<typeof pageAt>;
  * A page's notes as its page draws them. A release's are also drawn alone, at an address
  * of their own (app/release-notes), for the changelog to open under the release's line.
  */
-function PageNotes({ page }: { page: ChangelogPage }) {
+async function PageNotes({ page }: { page: ChangelogPage }) {
   const slug = page.slugs[0] as ProductSlug;
-  const Notes = page.data.body;
+  const { body: Notes } = await page.data.load();
   const release = page.data.release;
   return (
     <div className={`prose max-w-none ${release ? 'release-notes' : ''}`}>
