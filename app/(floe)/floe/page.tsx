@@ -43,10 +43,10 @@ function structuredData() {
   };
 }
 
-export default function FloePage() {
+export default async function FloePage() {
   const readme = source.getPage(['floe', 'readme']);
   if (!readme) throw new Error('The Floe README was not synced; run scripts/sync-docs.mjs.');
-  const Readme = readme.data.body;
+  const { body: Readme } = await readme.data.load();
 
   return (
     <main id="content" data-tone="floe" className="flex flex-1 flex-col">

@@ -32,7 +32,7 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
   // The changelog is the site's own page (app/(home)/changelog), not a docs page.
   if (!page || page.slugs[1] === 'changelog') notFound();
 
-  const MDX = page.data.body;
+  const { body: MDX, toc } = await page.data.load();
   const markdownUrl = getPageMarkdownUrl(page).url;
   const product = productOf(page.slugs);
   const next = (nextSteps[page.slugs.join('/')] ?? []).flatMap(
@@ -45,10 +45,10 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
           characters at most, and room beside them. */}
       <DocsPage
         // Headings to the third level: a fourth makes the list longer than the window.
-        toc={page.data.toc.filter((heading) => heading.depth <= 3)}
+        toc={toc.filter((heading) => heading.depth <= 3)}
         full={page.data.full}
         // A page with no headings to list gives that column back to its text.
-        tableOfContent={{ enabled: page.data.toc.some((heading) => heading.depth <= 3) }}
+        tableOfContent={{ enabled: toc.some((heading) => heading.depth <= 3) }}
         className="max-w-[52rem]"
       >
         {/* global.css reads this to give the page its product's colour. */}
