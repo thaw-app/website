@@ -11,6 +11,8 @@ export type TrustPart = {
   rows?: TrustRow[];
   items?: string[];
   paragraphs?: string[];
+  /** The last copy, kept when the docs could not be read: its anchor may be gone. */
+  stale?: boolean;
 };
 type TrustParts = Partial<Record<'permissions' | 'grant' | 'network' | 'risks', TrustPart>>;
 
@@ -19,9 +21,9 @@ export const trustFor = (product: ProductSlug): TrustParts => trust[product];
 /** The services on thaw.run, from thaw-app/backend's README. */
 export const trustServices: { address: string; does: string; code: string }[] = trust.services;
 
-/** Where a part is in full: its section of the docs page it came from. */
+/** Where a part is in full: its section of the docs page, or the page alone for a stale copy. */
 export const partHref = (product: ProductSlug, part: TrustPart) =>
-  `${docsRoute}/${product}/${part.page}#${part.anchor}`;
+  `${docsRoute}/${product}/${part.page}${part.stale ? '' : `#${part.anchor}`}`;
 
 /** A detail's label before its value: "Goes to: …", but "Do you need it? Yes". */
 export const labelled = (label: string) => (/[?:]$/.test(label) ? label : `${label}:`);

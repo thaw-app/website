@@ -9,20 +9,24 @@ import { contentDir, githubHeaders, libFile } from './config.mjs';
 
 const backend = { repo: 'thaw-app/backend', ref: 'main' };
 
-// Where each part of the page is in the docs. `term` is the table column a row is named by.
+// Where each part of the page is in the docs. `term` is the table column a row is named by,
+// and `needs` is what the page draws the part from: a section without it is not used.
 const sources = {
   thaw: {
-    permissions: { page: 'permissions', heading: 'What Thaw asks for' },
-    grant: { page: 'permissions', heading: 'macOS 27.3 and later' },
-    network: { page: 'network', heading: 'What each call is' },
-    risks: { page: 'assurance-case', heading: 'Residual risks' },
+    permissions: { page: 'permissions', heading: 'What Thaw asks for', needs: 'rows' },
+    grant: { page: 'permissions', heading: 'macOS 27.3 and later', needs: 'paragraphs' },
+    network: { page: 'network', heading: 'What each call is', needs: 'rows' },
+    risks: { page: 'assurance-case', heading: 'Residual risks', needs: 'items' },
   },
   floe: {
-    permissions: { page: 'interfaces', heading: 'macOS permissions' },
-    network: { page: 'interfaces', heading: 'Network', term: 1 },
-    risks: { page: 'assurance-case', heading: 'Residual risks' },
+    permissions: { page: 'interfaces', heading: 'macOS permissions', needs: 'paragraphs' },
+    network: { page: 'interfaces', heading: 'Network', term: 1, needs: 'rows' },
+    risks: { page: 'assurance-case', heading: 'Residual risks', needs: 'items' },
   },
 };
+
+// The table in thaw-app/backend's README the services are read from, by its columns.
+const serviceColumns = ['Folder', 'Address', 'What it does'];
 
 /** A heading as the docs give it an id: "6. Residual risks" is #6-residual-risks. */
 function anchorOf(heading) {
@@ -76,9 +80,27 @@ function cellsOf(line) {
   return [...cells, cell.trim()];
 }
 
+/** A text's tables, each as its lines. */
+function tablesIn(body) {
+  const tables = [];
+  let table = null;
+  for (const line of body.split('\n')) {
+    if (line.trim().startsWith('|')) {
+      if (!table) {
+        table = [];
+        tables.push(table);
+      }
+      table.push(line);
+    } else {
+      table = null;
+    }
+  }
+  return tables;
+}
+
 /** The first table in a section, each row named by one column, the others under their headers. */
 function tableOf(body, term = 0) {
-  const lines = body.split('\n').filter((line) => line.trim().startsWith('|'));
+  const lines = tablesIn(body)[0] ?? [];
   if (lines.length < 3) return [];
   const header = cellsOf(lines[0]);
   return lines.slice(2).map((line) => {
@@ -138,6 +160,31 @@ function partOf(markdown, { heading, term }) {
   };
 }
 
+/**
+ * The services from the README's table with the service columns, which must give each row
+ * an address, what it does and its folder. Anything else throws, so the last list stays.
+ */
+function servicesFrom(markdown) {
+  const table = tablesIn(markdown).find(
+    (lines) => cellsOf(lines[0]).join('|') === serviceColumns.join('|'),
+  );
+  if (!table) throw new Error(`no table with the columns ${serviceColumns.join(', ')}`);
+  const rows = tableOf(table.join('\n'), 1);
+  if (!rows.length) throw new Error('the table of services is empty');
+  return rows.map(({ term, details }) => {
+    const value = (label) => details.find((detail) => detail.label === label)?.value ?? '';
+    const folder = /\[`?([^`\]]+)`?\]/.exec(value('Folder'))?.[1];
+    const does = value('What it does');
+    if (!term || !does || !folder)
+      throw new Error('a service is missing its address, use or folder');
+    return {
+      address: term,
+      does,
+      code: `https://github.com/${backend.repo}/tree/${backend.ref}/${folder}`,
+    };
+  });
+}
+
 /** The services on thaw.run, from the table in thaw-app/backend's README. */
 async function servicesOf() {
   const response = await request(
@@ -145,16 +192,22 @@ async function servicesOf() {
     { headers: githubHeaders() },
   );
   if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
-  const rows = tableOf(await response.text(), 1);
-  if (!rows.length) throw new Error('the README has no table of services');
-  return rows.map(({ term, details }) => {
-    const folder = /\[`?([^`\]]+)`?\]/.exec(details[0]?.value ?? '')?.[1];
-    return {
-      address: term,
-      does: details[1]?.value ?? '',
-      code: `https://github.com/${backend.repo}/tree/${backend.ref}/${folder}`,
-    };
-  });
+  return servicesFrom(await response.text());
+}
+
+/**
+ * A part read now if it has what the page draws it from, or else the last copy, marked
+ * stale: its anchor may no longer be in the docs, so the page links to the docs page alone.
+ * The warning says which of the two went wrong.
+ */
+function chosenPart(part, before, where, product) {
+  if (part?.[where.needs]?.length) return part;
+  console.warn(
+    part
+      ? `trust: “${where.heading}” in ${product}’s ${where.page}.md has no ${where.needs} any more; the last copy stays.`
+      : `trust: “${where.heading}” is not in ${product}’s ${where.page}.md; the last copy stays.`,
+  );
+  return before?.[where.needs]?.length ? { ...before, stale: true } : undefined;
 }
 
 /**
@@ -170,12 +223,7 @@ async function trustFacts() {
     for (const [name, where] of Object.entries(parts)) {
       const path = join(contentDir, product, `${where.page}.md`);
       const part = existsSync(path) ? partOf(readFileSync(path, 'utf8'), where) : null;
-      if (!part) {
-        console.warn(
-          `trust: “${where.heading}” is not in ${product}’s ${where.page}.md; the last copy stays.`,
-        );
-      }
-      const kept = part ?? before[product]?.[name];
+      const kept = chosenPart(part, before[product]?.[name], where, product);
       if (kept) facts[product][name] = { page: where.page, ...kept };
     }
   }
@@ -188,4 +236,14 @@ async function trustFacts() {
   writeFileSync(file, `${JSON.stringify(facts, null, 2)}\n`);
 }
 
-export { anchorOf, cellsOf, itemsOf, paragraphsOf, sectionOf, tableOf, trustFacts };
+export {
+  anchorOf,
+  cellsOf,
+  chosenPart,
+  itemsOf,
+  paragraphsOf,
+  sectionOf,
+  servicesFrom,
+  tableOf,
+  trustFacts,
+};

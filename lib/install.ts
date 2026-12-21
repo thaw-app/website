@@ -47,7 +47,7 @@ const accessibility = {
 const accessibility27 = {
   ...accessibility,
   detail:
-    'Thaw asks on first launch. It needs it to move menu bar items. From macOS 27.3, System Settings lists it under System & App Protection Override.',
+    'Thaw asks on first launch. It needs it to move menu bar items. From macOS 27.3, System Settings lists it under System & App Protection Override, where it has to cover your entire Mac, not only chosen apps.',
 };
 // Thaw 3 only. macOS 27 keeps the menu bar's order in one protected file, and has no
 // smaller permission for it than picking that file in a panel (Full Disk Access is the

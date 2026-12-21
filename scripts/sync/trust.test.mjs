@@ -1,7 +1,16 @@
 // The trust page reads the docs by their headings, so how a section is found and cut up is
 // pinned here against Markdown shaped like the docs'.
 import { expect, test } from 'bun:test';
-import { anchorOf, cellsOf, itemsOf, paragraphsOf, sectionOf, tableOf } from './trust.mjs';
+import {
+  anchorOf,
+  cellsOf,
+  chosenPart,
+  itemsOf,
+  paragraphsOf,
+  sectionOf,
+  servicesFrom,
+  tableOf,
+} from './trust.mjs';
 
 const doc = `## Accessibility
 
@@ -70,4 +79,54 @@ test('a table row is named by the column asked for, the others kept under their 
     { term: 'Updates', details: [{ label: 'Address', value: '`a.example`, `b|c`' }] },
   ]);
   expect(tableOf('no table here')).toEqual([]);
+});
+
+test('a table is the first one in its section, not every table run together', () => {
+  const two =
+    '| A | B |\n| --- | --- |\n| one | 1 |\n\ntext\n\n| C | D |\n| --- | --- |\n| two | 2 |';
+  expect(tableOf(two).map((row) => row.term)).toEqual(['one']);
+});
+
+test('a section without what the page draws from keeps the last copy, marked stale', () => {
+  const where = { page: 'assurance-case', heading: 'Residual risks', needs: 'items' };
+  const before = { anchor: '6-residual-risks', items: ['An old risk.'] };
+  const warn = console.warn;
+  console.warn = () => {};
+  try {
+    expect(chosenPart({ anchor: 'x', items: ['New.'] }, before, where, 'thaw')).toEqual({
+      anchor: 'x',
+      items: ['New.'],
+    });
+    expect(chosenPart({ anchor: 'x', paragraphs: ['Prose now.'] }, before, where, 'thaw')).toEqual({
+      ...before,
+      stale: true,
+    });
+    expect(chosenPart(null, before, where, 'thaw')).toEqual({ ...before, stale: true });
+    expect(chosenPart(null, { anchor: 'y', paragraphs: ['p'] }, where, 'thaw')).toBeUndefined();
+  } finally {
+    console.warn = warn;
+  }
+});
+
+test('the services come only from the table with their columns, and every row whole', () => {
+  const readme = `| Other | Table |
+| --- | --- |
+| a | b |
+
+| Folder | Address | What it does |
+| --- | --- | --- |
+| [\`updates\`](updates) | \`updates.thaw.run\` | Redirects update checks |`;
+  expect(servicesFrom(readme)).toEqual([
+    {
+      address: '`updates.thaw.run`',
+      does: 'Redirects update checks',
+      code: 'https://github.com/thaw-app/backend/tree/main/updates',
+    },
+  ]);
+  expect(() => servicesFrom('| Other | Table |\n| --- | --- |\n| a | b |')).toThrow();
+  expect(() =>
+    servicesFrom(
+      '| Folder | Address | What it does |\n| --- | --- | --- |\n| [`x`](x) | `x.run` |  |',
+    ),
+  ).toThrow();
 });
