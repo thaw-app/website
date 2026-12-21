@@ -1,14 +1,6 @@
 {
   "swift": [
     {
-      "name": "CompactSlider",
-      "url": "https://github.com/buh/CompactSlider",
-      "license": "MIT",
-      "users": {
-        "Floe": "2.1.0"
-      }
-    },
-    {
       "name": "Ifrit",
       "url": "https://github.com/ukushu/Ifrit",
       "license": "MIT",
@@ -21,7 +13,7 @@
       "url": "https://github.com/thaw-app/prk-bin",
       "license": "PlatformRuntimeKit License 1.0",
       "users": {
-        "Thaw": "1.2.23"
+        "Thaw": "1.2.26"
       }
     },
     {
@@ -29,7 +21,7 @@
       "url": "https://github.com/sparkle-project/Sparkle",
       "license": "MIT, with others for bundled code",
       "users": {
-        "Thaw": "2.10.1",
+        "Thaw": "2.11.0",
         "Floe": "2.10.0"
       }
     },
@@ -106,7 +98,7 @@
       "url": "https://github.com/swiftlang/swift-subprocess",
       "license": "Apache-2.0",
       "users": {
-        "Thaw": "1.0.2",
+        "Thaw": "1.0.3",
         "Floe": "1.0.0"
       }
     },
@@ -115,7 +107,7 @@
       "url": "https://github.com/apple/swift-system",
       "license": "Apache-2.0",
       "users": {
-        "Thaw": "1.9.0",
+        "Thaw": "1.9.1",
         "Floe": "1.8.1"
       }
     },
@@ -124,8 +116,8 @@
       "url": "https://github.com/thaw-app/ThawUI",
       "license": "GPL-3.0",
       "users": {
-        "Thaw": "2.2.1",
-        "Floe": "2.0.0"
+        "Thaw": "2.3.2",
+        "Floe": "2.3.2"
       }
     }
   ],
@@ -135,7 +127,7 @@
       "url": "https://www.npmjs.com/package/@biomejs/biome",
       "license": "MIT OR Apache-2.0",
       "users": {
-        "Site": "2.6.9"
+        "Site": "2.6.11"
       }
     },
     {
@@ -151,7 +143,7 @@
       "url": "https://www.npmjs.com/package/@paper-design/shaders-react",
       "license": "Apache-2.0",
       "users": {
-        "Site": "0.0.82"
+        "Site": "0.0.84"
       }
     },
     {
@@ -159,7 +151,7 @@
       "url": "https://www.npmjs.com/package/@playwright/test",
       "license": "Apache-2.0",
       "users": {
-        "Site": "1.65.1"
+        "Site": "1.66.1"
       }
     },
     {
@@ -183,7 +175,7 @@
       "url": "https://www.npmjs.com/package/@types/node",
       "license": "MIT",
       "users": {
-        "Site": "26.6.11"
+        "Site": "26.6.12"
       }
     },
     {
@@ -191,7 +183,7 @@
       "url": "https://www.npmjs.com/package/@types/react",
       "license": "MIT",
       "users": {
-        "Site": "19.3.3"
+        "Site": "19.3.4"
       }
     },
     {
@@ -207,7 +199,7 @@
       "url": "https://www.npmjs.com/package/cobe",
       "license": "MIT",
       "users": {
-        "Site": "2.0.1"
+        "Site": "2.2.1"
       }
     },
     {
@@ -215,7 +207,7 @@
       "url": "https://www.npmjs.com/package/fumadocs-core",
       "license": "MIT",
       "users": {
-        "Site": "16.19.7"
+        "Site": "16.20.4"
       }
     },
     {
@@ -223,7 +215,7 @@
       "url": "https://www.npmjs.com/package/fumadocs-mdx",
       "license": "MIT",
       "users": {
-        "Site": "15.6.4"
+        "Site": "16.1.4"
       }
     },
     {
@@ -231,7 +223,7 @@
       "url": "https://www.npmjs.com/package/lucide-react",
       "license": "ISC",
       "users": {
-        "Site": "1.81.0"
+        "Site": "1.94.0"
       }
     },
     {
@@ -239,7 +231,7 @@
       "url": "https://www.npmjs.com/package/next",
       "license": "MIT",
       "users": {
-        "Site": "16.4.6"
+        "Site": "16.5.3"
       }
     },
     {
@@ -255,7 +247,7 @@
       "url": "https://www.npmjs.com/package/postcss",
       "license": "MIT",
       "users": {
-        "Site": "8.5.33"
+        "Site": "8.5.35"
       }
     },
     {
@@ -296,7 +288,7 @@
       "url": "https://www.npmjs.com/package/typescript",
       "license": "Apache-2.0",
       "users": {
-        "Site": "7.0.2"
+        "Site": "7.1.2"
       }
     },
     {
