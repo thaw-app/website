@@ -88,6 +88,7 @@ const feet: Record<ProductSlug, Foot> = {
           { text: 'URL schemes', href: `${thawDocs}/uri-schemes` },
           { text: 'Verifying releases', href: `${thawDocs}/verifying-releases` },
           { text: 'What Verified means', href: '/verified' },
+          { text: 'What Thaw can reach', href: '/trust' },
           { text: 'Architecture', href: `${thawDocs}/architecture` },
         ],
       },
@@ -138,6 +139,7 @@ const feet: Record<ProductSlug, Foot> = {
           { text: 'Security policy', href: `${floeDocs}/security` },
           { text: 'Verifying releases', href: `${floeDocs}/verifying-releases` },
           { text: 'What Verified means', href: '/floe/verified' },
+          { text: 'What Floe can reach', href: '/trust#floe' },
         ],
       },
       {

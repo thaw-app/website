@@ -42,6 +42,13 @@ const accessibility = {
   value: 'Accessibility',
   detail: 'Thaw asks on first launch. It needs it to move menu bar items.',
 };
+// From macOS 27.3, System Settings keeps it in another list (docs/PERMISSIONS.md), so the
+// tabs that can run on macOS 27 say where to look.
+const accessibility27 = {
+  ...accessibility,
+  detail:
+    'Thaw asks on first launch. It needs it to move menu bar items. From macOS 27.3, System Settings lists it under System & App Protection Override.',
+};
 // Thaw 3 only. macOS 27 keeps the menu bar's order in one protected file, and has no
 // smaller permission for it than picking that file in a panel (Full Disk Access is the
 // fallback Thaw offers if that is declined, never the first ask).
@@ -58,8 +65,8 @@ const screenRecording = {
     'It gives you live previews and a tint from your wallpaper. Without it, items show as their app’s icon.',
 };
 export const installFacts = {
-  'macos-27': [accessibility, layoutAccess, screenRecording],
+  'macos-27': [accessibility27, layoutAccess, screenRecording],
   'thaw-2': [accessibility, screenRecording],
   // Either release may be the one downloaded, so the one that is not always asked says when.
-  download: [accessibility, { ...layoutAccess, label: 'Needs, on macOS 27' }, screenRecording],
+  download: [accessibility27, { ...layoutAccess, label: 'Needs, on macOS 27' }, screenRecording],
 };

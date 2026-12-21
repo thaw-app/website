@@ -62,6 +62,11 @@ const optional: Link[] = [
     'What SLSA, the OpenSSF badges, the Scorecard and test coverage are, who vouches for each, and where Thaw stands.',
   ],
   [
+    'What Thaw, Punkto and Floe can reach',
+    '/trust',
+    'What each app asks macOS for, what it sends over the network, the risks that remain, and the services on thaw.run, from their docs.',
+  ],
+  [
     'Built with',
     '/built-with',
     'What Thaw, Floe and this site are built with, the services the project runs on, the licences everything is under, and who it owes.',

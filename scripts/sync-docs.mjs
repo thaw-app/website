@@ -46,6 +46,7 @@ import {
   roadmapBody,
   splitTitle,
 } from './sync/text.mjs';
+import { trustFacts } from './sync/trust.mjs';
 
 function checkout({ slug, repo }, ref) {
   const variable = `${slug.toUpperCase()}_DOCS_DIR`;
@@ -182,6 +183,8 @@ async function main() {
       console.warn(`punkto: the release list was not refreshed (${error.message}).`),
     );
     await builtWith();
+    // What /trust summarizes, read from the docs just written.
+    await trustFacts();
   }
 }
 

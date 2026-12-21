@@ -39,7 +39,7 @@ const skills: Skill[] = [
 ${commands}
 - macOS 14: Thaw 1. The versions page below says where to get it.
 
-3. Open Thaw. It asks for Accessibility, which it needs to move menu bar items. On macOS 27 it also asks for Menu Bar Layout Access. Screen Recording is optional.
+3. Open Thaw. It asks for Accessibility, which it needs to move menu bar items. From macOS 27.3, System Settings lists it under Privacy & Security › System & App Protection Override, and it has to cover the entire Mac, not only chosen apps. On macOS 27 it also asks for Menu Bar Layout Access. Screen Recording is optional.
 4. Updates come by themselves. The update channel is in Thaw’s Settings, under About.
 
 Someone who has never opened Terminal can use the disk image from the releases page instead of Homebrew. Run a Terminal command for someone only after they say yes to it.`,

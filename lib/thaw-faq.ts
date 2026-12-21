@@ -34,7 +34,7 @@ export const thawFaq: {
   {
     question: 'Why does Thaw ask for Accessibility?',
     answer:
-      'To move menu bar items. That is how it hides and shows them, so without it nothing can be hidden.',
+      'To move menu bar items. That is how it hides and shows them, so without it nothing can be hidden. From macOS 27.3, System Settings lists it under Privacy & Security › System & App Protection Override.',
     more: { label: 'Permissions', href: `${docsRoute}/thaw/permissions` },
   },
   {
