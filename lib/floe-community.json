@@ -1,30 +1,30 @@
 {
-  "stars": 271,
-  "downloads": 2278,
-  "homebrewYear": 39,
-  "discord": 408,
-  "contributors": 7,
+  "stars": 319,
+  "downloads": 2984,
+  "homebrewYear": 88,
+  "discord": 421,
+  "contributors": 8,
   "releases": 16,
-  "issuesFixed": 24,
+  "issuesFixed": 26,
   "readOn": {
-    "stars": "2026-12-12",
-    "downloads": "2026-12-12",
-    "homebrewYear": "2026-12-12",
-    "discord": "2026-12-12",
-    "contributors": "2026-12-12",
-    "releases": "2026-12-12",
-    "issuesFixed": "2026-12-12",
-    "bestPractices": "2026-12-12",
-    "baseline": "2026-12-12",
-    "scorecard": "2026-12-12",
-    "coverage": "2026-12-12",
-    "field": "2026-12-12"
+    "stars": "2026-12-21",
+    "downloads": "2026-12-21",
+    "homebrewYear": "2026-12-21",
+    "discord": "2026-12-21",
+    "contributors": "2026-12-21",
+    "releases": "2026-12-21",
+    "issuesFixed": "2026-12-21",
+    "bestPractices": "2026-12-21",
+    "baseline": "2026-12-21",
+    "scorecard": "2026-12-21",
+    "coverage": "2026-12-21",
+    "field": "2026-12-21"
   },
   "people": [
     {
       "login": "diazdesandi",
       "avatar": "https://avatars.githubusercontent.com/u/17421494?v=4",
-      "commits": 247
+      "commits": 251
     },
     {
       "login": "MintCollector",
@@ -32,9 +32,14 @@
       "commits": 8
     },
     {
+      "login": "milch",
+      "avatar": "https://avatars.githubusercontent.com/u/279407?v=4",
+      "commits": 6
+    },
+    {
       "login": "unsecretised",
       "avatar": "https://avatars.githubusercontent.com/u/132474703?v=4",
-      "commits": 5
+      "commits": 6
     },
     {
       "login": "lylythechosenone",
@@ -42,8 +47,8 @@
       "commits": 2
     },
     {
-      "login": "milch",
-      "avatar": "https://avatars.githubusercontent.com/u/279407?v=4",
+      "login": "poife",
+      "avatar": "https://avatars.githubusercontent.com/u/211335356?v=4",
       "commits": 2
     },
     {
@@ -72,12 +77,12 @@
   "assurance": {
     "bestPractices": "silver",
     "baseline": 3,
-    "scorecard": 8.1,
-    "coverage": 88.7,
+    "scorecard": 8.2,
+    "coverage": 88.9,
     "field": {
-      "projects": 15337,
-      "gold": 123,
-      "baseline3": 108
+      "projects": 15724,
+      "gold": 125,
+      "baseline3": 111
     }
   },
   "translators": [],

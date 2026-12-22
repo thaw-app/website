@@ -27,6 +27,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ['/floe/verified', Object.values(floeCommunity.readOn).sort().at(-1)],
     ['/community', read],
     ['/verified', read],
+    ['/trust', undefined],
     ['/faq', undefined],
     ['/built-with', undefined],
     ['/generate', undefined],

@@ -45,6 +45,16 @@ import { sitePages } from '@/lib/site-pages';
 import { docsLlms, source } from '@/lib/source';
 import { thawFaq } from '@/lib/thaw-faq';
 import { thawAlso, thawFeatures, thawWorksWith } from '@/lib/thaw-features';
+import {
+  labelled,
+  partHref,
+  platformTrust,
+  punktoTrust,
+  type TrustRow,
+  trustChecks,
+  trustFor,
+  trustServices,
+} from '@/lib/trust';
 import { meaningsFor, standing, verifiedFrom } from '@/lib/verified';
 
 // The site's own pages as Markdown, for AI tools: what each page says, read from the same
@@ -297,6 +307,66 @@ function verifiedPage(slug: ProductSlug) {
   );
 }
 
+function trustParts(slug: ProductSlug) {
+  const { name } = products[slug];
+  const { permissions, grant, network, risks } = trustFor(slug);
+  const rows = (list: TrustRow[]) =>
+    list.map(
+      (row) =>
+        `- **${row.term}.** ${row.details
+          .filter((detail) => detail.value)
+          .map((detail) => `${labelled(detail.label)} ${detail.value.replace(/([^.!?])$/, '$1.')}`)
+          .join(' ')}`,
+    );
+  return [
+    `## ${name}`,
+    ...(permissions
+      ? [
+          '### What it asks macOS for',
+          permissions.rows ? rows(permissions.rows) : (permissions.paragraphs?.slice(0, 1) ?? []),
+          grant?.paragraphs?.slice(0, 2).join('\n\n') ?? [],
+          `In the docs: ${link(`${name}’s permissions`, partHref(slug, grant ?? permissions))}.`,
+        ]
+      : []),
+    ...(network?.rows
+      ? [
+          '### What it sends over the network',
+          rows(network.rows),
+          network.paragraphs?.slice(0, 1) ?? [],
+          `In the docs: ${link(`${name}’s network use`, partHref(slug, network))}.`,
+        ]
+      : []),
+    ...(risks?.items
+      ? [
+          '### Risks that remain',
+          risks.items.map((item) => `- ${item}`),
+          `Each explained: ${link(`${name}’s assurance case`, partHref(slug, risks))}.`,
+        ]
+      : []),
+    '### Check it yourself',
+    trustChecks(slug).map((check) => `- ${link(check.text, check.href)}`),
+  ];
+}
+
+function trustPage() {
+  return page(
+    sitePages.trust.title.replace(/\.$/, ''),
+    'What each app’s documentation says about what it can reach, in short. Every part links to the section it comes from.',
+    ...trustParts('thaw'),
+    '## Punkto',
+    punktoTrust.join('\n\n'),
+    ...trustParts('floe'),
+    '## Services',
+    'The services behind the apps, which run on Vercel. Each one’s code is in `thaw-app/backend`.',
+    trustServices.map(
+      (service) => `- **${service.address}.** ${service.does} ${link('Its code', service.code)}`,
+    ),
+    `### ${platformTrust.name} (${platformTrust.when.toLowerCase()})`,
+    [...platformTrust.lines, platformTrust.status].join('\n\n'),
+    link('Its code', platformTrust.code),
+  );
+}
+
 function builtWith() {
   const tools = (list: typeof made) =>
     list.map(
@@ -339,6 +409,7 @@ const pages: Record<string, () => string | Promise<string>> = {
   '/floe/community': floeCommunityPage,
   '/verified': () => verifiedPage('thaw'),
   '/floe/verified': () => verifiedPage('floe'),
+  '/trust': trustPage,
   '/built-with': builtWith,
   [changelogUrl('thaw')]: () => changelog('thaw'),
   [changelogUrl('floe')]: () => changelog('floe'),

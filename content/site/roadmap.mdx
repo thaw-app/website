@@ -7,9 +7,9 @@ Thaw 3 for macOS 27 is out, with [a new design](/roadmap/thawui). Thaw 2 stays o
 <RoadmapList title="Now" count={4} state="now" here note="What is being built, for the next releases of Thaw 3 and Thaw 2.">
 <RoadmapGroup name="macOS 27" count={3}>
 
-- **Thaw 3.0.x.** Fixes for what you report on 3.0.0, and the translations that aren’t finished yet. Text that isn’t translated shows in English until an update brings it, starting with 3.0.1.
-- **A new Simple Mode, in 3.1.0.** Settings with only the everyday pages in its sidebar, close to what early Thaw and Ice had, in place of today’s one-page Simple Mode. [A draft is in #1855](https://github.com/thaw-app/Thaw/issues/1855#issuecomment-7619862636). The feature requests on GitHub help decide the rest of 3.1.0, and the most wanted are [under Asked for](#asked-for).
-- **Punkto in place of Reduced mode.** For Thaw at its smallest there is [Punkto](/punkto): one menu bar item that hides the apps you choose, in about half of Thaw’s memory. Reduced mode is on its way out in its favour.
+- **Thaw 3.0.x.** Fixes for what you report on 3.0.0, and the translations that aren’t finished yet. Text that isn’t translated shows in English until an update brings it. 3.0.1 is out, and 3.0.2, in beta since 3.0.2-beta, reworks Layout and Profiles and fixes more of what you reported.
+- **Thaw 3.1.0, in alpha since 3.1.0-alpha.1.** It brings the new Simple Mode, with only the everyday pages in the sidebar, close to what early Thaw and Ice had, in place of the one-page Simple Mode. [The draft was in #1855](https://github.com/thaw-app/Thaw/issues/1855#issuecomment-7619862636). With it come a pane for a right-click on Thaw’s icon, menu bar items of your own, and settings you can export and import. The feature requests on GitHub help decide the rest of 3.1.0, and the most wanted are [under Asked for](#asked-for).
+- **Punkto in place of Reduced mode.** For Thaw at its smallest there is [Punkto](/punkto): one menu bar item that hides the apps you choose, in about half of Thaw’s memory. Reduced mode is deprecated in 3.1.0-alpha.1 and goes in a later release.
 
 </RoadmapGroup>
 <RoadmapGroup name="macOS 15 and 26" count={1}>
@@ -43,7 +43,7 @@ Thaw 3 for macOS 27 is out, with [a new design](/roadmap/thawui). Thaw 2 stays o
 </RoadmapGroup>
 </RoadmapList>
 
-<RoadmapList title="Further out" count={9} state="later" note="These come after the move to modules. The team intends to build them, and none has a date.">
+<RoadmapList title="Further out" count={8} state="later" note="These come after the move to modules. The team intends to build them, and none has a date.">
 <RoadmapGroup name="Integrations" count={5}>
 
 - **An Alfred workflow.** One you can install, on top of the `thaw://` links that [already work with Alfred](/docs/thaw/uri-schemes).
@@ -60,12 +60,11 @@ Thaw 3 for macOS 27 is out, with [a new design](/roadmap/thawui). Thaw 2 stays o
 </RoadmapGroup>
 <RoadmapGroup name="Across your Macs" count={1}>
 
-- **iCloud backups.** For profiles, appearance and preferences, as a few options in the panes they belong to, not a new pane. Anything tied to one Mac’s displays stays local. A backup you can export and import is asked for too. <Issue n={1590} /> <Marks of="icloud" />
+- **iCloud backups.** For profiles, appearance and preferences, as a few options in the panes they belong to, not a new pane. Anything tied to one Mac’s displays stays local. The other half of the request, a backup you can export and import, came in 3.1.0-alpha.1. <Issue n={1590} /> <Marks of="icloud" />
 
 </RoadmapGroup>
-<RoadmapGroup name="Menu bar items" count={2}>
+<RoadmapGroup name="Menu bar items" count={1}>
 
-- **Your own menus in the menu bar.** Make an item yourself and fill its menu with actions: open a link, run a Shortcut, run a script. Thaw puts it in the menu bar and treats it like any other item.
 - **Isolation mode.** Show just one item for a while, with everything else out of the way. <Issue n={970} />
 
 </RoadmapGroup>
@@ -87,7 +86,37 @@ Thaw 3 for macOS 27 is out, with [a new design](/roadmap/thawui). Thaw 2 stays o
 
 <RoadmapRequests />
 
-<RoadmapList title="Shipped" count={170} state="done" note="Everything that has shipped, by release, newest first. The changelog has the detail.">
+<RoadmapList title="Shipped" count={192} state="done" note="Everything that has shipped, by release, newest first. The changelog has the detail.">
+<RoadmapGroup name="3.1.0-alpha.1" count={16}>
+
+- The new Simple Mode: hiding, Layout, Appearance, the Thaw Bar and shortcuts in the sidebar <Issue n={1855} />
+- Punkto takes the place of Reduced mode
+- A right-click on Thaw’s icon can open a pane of your menu bar’s apps by section, or a sidebar you can pin
+- Up to four menu bar items of your own, that open an app, a file, a link or a Shortcut, or a menu of them
+- A dot on Thaw’s icon when a hidden app has a badge, such as unread mail
+- Hidden items thaw under a quick frost, and a beam of light can circle the Thaw Bar and search
+- The Thaw Bar’s items up to 200% <Issue n={1887} />
+- A group folder’s icon can be one of Thaw’s or a picture of your own <Issue n={1880} />
+- Spacers can show a line, dot, slash, star, diamond or heart
+- Hide the System & App Protection Override indicator
+- Export your settings and profiles, and import them on this Mac or another <Issue n={1590} />
+- Troubleshooting starts from what you see and offers the fix that fits
+- Shortcuts can be filtered by name or keys, and two that clash are marked
+- Profiles says which profile is active and why
+- Displays can be compared, and one’s settings copied to another
+- Text size from Small to Extra Large, for every Thaw window
+
+</RoadmapGroup>
+<RoadmapGroup name="3.0.2-beta" count={6}>
+
+- Layout’s sections show how many items they hold, and take drops on their names
+- Layout’s Visible section shows about how many more items fit
+- Click an item in Layout for its details, and why macOS keeps it where it is
+- Show, hide or group several selected items at once
+- Profiles shows a profile’s menu bar over your desktop picture
+- Update a profile from the menu bar, from its right-click menu
+
+</RoadmapGroup>
 <RoadmapGroup name="3.0.0" count={5}>
 
 - Thaw 3, the first stable release for macOS 27
@@ -358,4 +387,4 @@ Thaw 3 for macOS 27 is out, with [a new design](/roadmap/thawui). Thaw 2 stays o
 
 </Roadmap>
 
-<RoadmapUpdated on="11 December 2026" />
+<RoadmapUpdated on="21 December 2026" />

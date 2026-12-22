@@ -8,8 +8,8 @@
     "reason": "completed"
   },
   "1590": {
-    "state": "open",
-    "reason": null
+    "state": "closed",
+    "reason": "completed"
   },
   "1727": {
     "state": "closed",
@@ -20,6 +20,18 @@
     "reason": "completed"
   },
   "1833": {
+    "state": "closed",
+    "reason": "completed"
+  },
+  "1855": {
+    "state": "closed",
+    "reason": "completed"
+  },
+  "1880": {
+    "state": "closed",
+    "reason": "completed"
+  },
+  "1887": {
     "state": "closed",
     "reason": "completed"
   }

@@ -1,0 +1,283 @@
+{
+  "thaw": {
+    "permissions": {
+      "page": "permissions",
+      "anchor": "what-thaw-asks-for",
+      "rows": [
+        {
+          "term": "Accessibility",
+          "details": [
+            {
+              "label": "Do you need it?",
+              "value": "Yes"
+            },
+            {
+              "label": "What Thaw does with it",
+              "value": "Moves menu bar items. Without it, nothing can be hidden."
+            }
+          ]
+        },
+        {
+          "term": "Menu Bar Layout Access",
+          "details": [
+            {
+              "label": "Do you need it?",
+              "value": "Only with Thaw 3 on macOS 27"
+            },
+            {
+              "label": "What Thaw does with it",
+              "value": "Reads the one file where macOS 27 keeps the menu bar’s order."
+            }
+          ]
+        },
+        {
+          "term": "Screen Recording",
+          "details": [
+            {
+              "label": "Do you need it?",
+              "value": "No"
+            },
+            {
+              "label": "What Thaw does with it",
+              "value": "Draws live previews of items and takes a tint from your wallpaper."
+            }
+          ]
+        }
+      ],
+      "paragraphs": [
+        "Thaw asks for the ones it needs the first time it opens. Some optional features ask for more when you switch them on."
+      ]
+    },
+    "grant": {
+      "page": "permissions",
+      "anchor": "macos-273-and-later",
+      "items": [
+        "In the warning, click **OK** on each item, then **Allow System & App Protection Override**. Enter your password if macOS asks.",
+        "If you closed the warning, open **System Settings → Privacy & Security → System & App Protection Override**, click **+**, choose Thaw, then choose **Override System Protections**."
+      ],
+      "paragraphs": [
+        "From macOS 27.3, the **Accessibility** list in System Settings is only for assistive apps, such as screen readers. Thaw is granted in **Privacy & Security → System & App Protection Override** instead.",
+        "When Thaw asks, macOS shows a warning with what any app in that list could do, such as **Read and Monitor Everything**. macOS shows the same warning for every app that asks. Thaw uses the access only for your menu bar: to read its items and the app menus beside them, hide and move items, open the one you click, and check whether the desktop is in front.",
+        "Don’t choose **Choose Apps**. It lets Thaw control only the apps you pick, and Thaw needs every app in the menu bar. If Thaw was added that way, click **ⓘ** next to it and turn on **Control Your Entire Mac and All Apps**. From Thaw 3.0.2, the permissions window tells you when this is needed.",
+        "To reset it and be asked again, run this in Terminal:",
+        "Then open Thaw and grant it when the prompt appears."
+      ]
+    },
+    "network": {
+      "page": "network",
+      "anchor": "what-each-call-is",
+      "rows": [
+        {
+          "term": "Update check",
+          "details": [
+            {
+              "label": "Goes to",
+              "value": "`thaw-app.github.io`"
+            },
+            {
+              "label": "Thaw 3",
+              "value": "**Automatic updates** in Privacy: Off, Check only, or Check and download"
+            },
+            {
+              "label": "Thaw 2",
+              "value": "**Automatically check for updates** in About"
+            }
+          ]
+        },
+        {
+          "term": "Update download",
+          "details": [
+            {
+              "label": "Goes to",
+              "value": "GitHub, from the address the update check returns"
+            },
+            {
+              "label": "Thaw 3",
+              "value": "The same setting"
+            },
+            {
+              "label": "Thaw 2",
+              "value": "**Automatically download updates** in About"
+            }
+          ]
+        },
+        {
+          "term": "Release notes shown with an update",
+          "details": [
+            {
+              "label": "Goes to",
+              "value": "`thaw-app.github.io`"
+            },
+            {
+              "label": "Thaw 3",
+              "value": "Follows the **Automatic updates** setting. It has no switch of its own."
+            },
+            {
+              "label": "Thaw 2",
+              "value": "Part of the update check"
+            }
+          ]
+        },
+        {
+          "term": "What’s New notes",
+          "details": [
+            {
+              "label": "Goes to",
+              "value": "`raw.githubusercontent.com`"
+            },
+            {
+              "label": "Thaw 3",
+              "value": "**What’s New notes** in Privacy"
+            },
+            {
+              "label": "Thaw 2",
+              "value": "Not in Thaw 2"
+            }
+          ]
+        }
+      ],
+      "paragraphs": [
+        "Thaw 2 asks whether to check for updates the first time it opens. Thaw 3 asks during setup.",
+        "When **What’s New notes** is off, Thaw 3 shows the last copy it fetched, if it has one."
+      ]
+    },
+    "risks": {
+      "page": "assurance-case",
+      "anchor": "6-residual-risks",
+      "items": [
+        "Accessibility by design can manipulate other apps’ menu bar items, so users must trust Thaw similarly to other AX utilities.",
+        "Private/undocumented WindowServer interactions increase compatibility and maintenance risk across macOS versions.",
+        "Update delivery depends on a GitHub Pages path.",
+        "Statement coverage (`test_statement_coverage80`) is Met against a documented exclusion set."
+      ]
+    }
+  },
+  "floe": {
+    "permissions": {
+      "page": "interfaces",
+      "anchor": "macos-permissions",
+      "paragraphs": [
+        "Floe asks for each of these when a feature needs it: Accessibility, Screen Recording, Automation (Apple Events), Contacts, Calendars, Reminders, folders and notifications. Passwords and tokens go in the Keychain."
+      ]
+    },
+    "network": {
+      "page": "interfaces",
+      "anchor": "network",
+      "rows": [
+        {
+          "term": "Updates, checked with Sparkle’s EdDSA key",
+          "details": [
+            {
+              "label": "Address",
+              "value": "`updates.thaw.run/floe/appcast.xml`, which redirects to `thaw-app.github.io/floe-updates`, and GitHub Releases"
+            }
+          ]
+        },
+        {
+          "term": "The changelog in Settings",
+          "details": [
+            {
+              "label": "Address",
+              "value": "`raw.githubusercontent.com/thaw-app/Floe`"
+            }
+          ]
+        },
+        {
+          "term": "The extension store and installs",
+          "details": [
+            {
+              "label": "Address",
+              "value": "`api.github.com/repos/raycast/extensions`, `raw.githubusercontent.com/raycast/extensions`, `github.com`"
+            }
+          ]
+        },
+        {
+          "term": "An installed extension’s dependencies, with install scripts off",
+          "details": [
+            {
+              "label": "Address",
+              "value": "Bun’s package registry"
+            }
+          ]
+        },
+        {
+          "term": "Exchange rates",
+          "details": [
+            {
+              "label": "Address",
+              "value": "`www.ecb.europa.eu`"
+            }
+          ]
+        },
+        {
+          "term": "AI services you choose",
+          "details": [
+            {
+              "label": "Address",
+              "value": "`api.openai.com`, `openrouter.ai`, `api.z.ai`, or an address you type"
+            }
+          ]
+        },
+        {
+          "term": "Ollama and LM Studio on this Mac",
+          "details": [
+            {
+              "label": "Address",
+              "value": "`localhost:11434`, `localhost:1234`"
+            }
+          ]
+        },
+        {
+          "term": "The page a browser sign-in returns through",
+          "details": [
+            {
+              "label": "Address",
+              "value": "`raycast.com`"
+            }
+          ]
+        },
+        {
+          "term": "Settings sync, in a release signed with the provisioning profile, when you switch it on",
+          "details": [
+            {
+              "label": "Address",
+              "value": "iCloud"
+            }
+          ]
+        },
+        {
+          "term": "Remote icons named by an extension",
+          "details": [
+            {
+              "label": "Address",
+              "value": "An image’s address"
+            }
+          ]
+        }
+      ],
+      "paragraphs": [
+        "Quicklinks open in your browser. Floe’s own code opens no listening socket, and App Transport Security allows plain HTTP only to local addresses."
+      ]
+    },
+    "risks": {
+      "page": "assurance-case",
+      "anchor": "residual-risks",
+      "items": [
+        "Extensions aren’t contained.",
+        "Store extensions aren’t pinned.",
+        "Bun runs with loosened code signing.",
+        "Sign-in goes through raycast.com for now.",
+        "Local apps can see process notifications.",
+        "Fuzzing covers one parser.",
+        "Coverage has limits."
+      ]
+    }
+  },
+  "services": [
+    {
+      "address": "`updates.thaw.run`, `thaw.run`",
+      "does": "Redirects the apps' update checks to their updates repos, and `thaw.run` to `getthaw.app`",
+      "code": "https://github.com/thaw-app/backend/tree/main/updates"
+    }
+  ]
+}

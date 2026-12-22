@@ -65,6 +65,12 @@ export const sitePages = {
     shared: 'What SLSA, the OpenSSF badges and the Scorecard are, and where Floe stands.',
     product: 'floe' as const,
   },
+  trust: {
+    label: 'Trust',
+    title: 'What Thaw, Punkto and Floe can reach.',
+    shared:
+      'What each app asks macOS for, what it sends over the network, and the risks that remain.',
+  },
 };
 
 export type SitePage = keyof typeof sitePages;

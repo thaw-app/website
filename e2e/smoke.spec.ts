@@ -110,6 +110,32 @@ test('the Verified page has one page for each product, and the way to the other'
   ).toBeVisible();
 });
 
+test('the trust page sums up each app from its docs, and links to them', async ({ page }) => {
+  await page.goto('/trust');
+  for (const name of ['Thaw', 'Punkto', 'Floe', 'Services']) {
+    await expect(
+      page.getByRole('main').getByRole('heading', { level: 2, name, exact: true }),
+    ).toBeVisible();
+  }
+  await expect(page.locator('dl > div').filter({ hasText: 'Screen Recording' })).toBeVisible();
+  await expect(page.getByText('System & App Protection Override').first()).toBeVisible();
+  await expect(page.locator('dl > div').filter({ hasText: 'Thaw platform' })).toContainText(
+    'Live in a future release',
+  );
+  await expect(page.getByRole('link', { name: 'Thaw’s permissions in the docs' })).toHaveAttribute(
+    'href',
+    /^\/docs\/thaw\/permissions#/,
+  );
+  await expect(
+    page.getByRole('link', { name: 'Each risk in Floe’s assurance case' }),
+  ).toHaveAttribute('href', /^\/docs\/floe\/assurance-case#/);
+  await page
+    .getByRole('navigation', { name: 'On this page' })
+    .getByRole('link', { name: 'Floe' })
+    .click();
+  await expect(page).toHaveURL(/\/trust#floe$/);
+});
+
 test('the pages a visitor moves between all answer', async ({ page }) => {
   for (const path of [
     '/',
@@ -117,6 +143,7 @@ test('the pages a visitor moves between all answer', async ({ page }) => {
     '/floe/roadmap',
     '/floe/community',
     '/floe/verified',
+    '/trust',
     '/community',
     '/verified',
     '/roadmap',
@@ -850,6 +877,7 @@ test('AI tools get each page as Markdown, a Markdown not-found, and a skill', as
     '/floe/community',
     '/floe/verified',
     '/verified',
+    '/trust',
     '/built-with',
     '/changelog/2.1.0',
   ]) {
