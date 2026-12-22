@@ -3,11 +3,13 @@ import { notFound } from 'next/navigation';
 import { Fragment, type ReactNode } from 'react';
 import { longDate } from '@/lib/format.mjs';
 import releases from '@/lib/punkto-releases.json';
+import { pageAlternates } from '@/lib/releases';
 import { hasChangelog, link, PunktoFrame } from '../frame';
 
 export const metadata: Metadata = {
   title: { absolute: 'Punkto changelog' },
   description: 'What changed in each Punkto release.',
+  alternates: pageAlternates('/punkto/changelog'),
 };
 
 // Its punkto- releases in Thaw's repo, newest first, kept by the sync (scripts/sync/punkto.mjs).
