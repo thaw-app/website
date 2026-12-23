@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Fragment, type ReactNode } from 'react';
 import iconDark from '@/assets/punkto-icon-dark.png';
 import iconLight from '@/assets/punkto-icon-light.png';
+import { pageAlternates } from '@/lib/releases';
 import { links } from '@/lib/shared';
 import { build, release } from '../build';
 import { link, PunktoFrame } from './frame';
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
   title: { absolute: 'Punkto' },
   description:
     'Punkto is Thaw at its smallest: one menu bar item that hides the apps you choose. It’s feature complete, so updates only fix things.',
+  alternates: pageAlternates('/punkto'),
 };
 
 // Its droplet's own repo: the Store has no page for it until the droplets MR is merged

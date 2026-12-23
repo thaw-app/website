@@ -276,8 +276,13 @@ test('search engines and feed readers are told what they need', async ({ page, r
   expect(described.operatingSystem).toBe('macOS');
   expect(described.offers.price).toBe('0');
   await expect(page.locator('link[type="application/atom+xml"]')).toHaveCount(2);
-  await page.goto('/community');
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/community$/);
+  for (const path of ['/community', '/punkto', '/punkto/changelog']) {
+    await page.goto(path);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      new RegExp(`${path}$`),
+    );
+  }
 
   const feed = await request.get('/feed/thaw.xml');
   expect(feed.headers()['content-type']).toContain('application/atom+xml');

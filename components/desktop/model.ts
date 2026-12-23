@@ -37,10 +37,7 @@ export const tints = [
 
 /** What a launcher command can do to the desktop around it. */
 export type DesktopAction =
-  | 'toggle-menu-bar'
-  | 'open-settings'
-  | 'open-floe-settings'
-  | 'open-floe-about';
+  'toggle-menu-bar' | 'open-settings' | 'open-floe-settings' | 'open-floe-about';
 
 /**
  * Floe's settings, by id. The launcher reads `layout`, `fieldShape`, `border`
