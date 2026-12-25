@@ -269,6 +269,39 @@ test('the trust page sums up each app from its docs, and links to them', async (
   await expect(page).toHaveURL(/\/trust#floe$/);
 });
 
+test('the headings of the docs are the header’s, and the site’s pages come out from under the name', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'a phone has both in its menu');
+  await page.goto('/docs/thaw/permissions');
+  const tabs = page.getByRole('navigation', { name: 'Docs' });
+  const site = page.getByRole('navigation', { name: 'Site' });
+  const sidebar = page.locator('#nd-sidebar');
+  await expect(sidebar.getByRole('link', { name: 'Getting started' })).toBeVisible();
+  await tabs.getByRole('link', { name: 'Troubleshoot' }).click();
+  await expect(page).toHaveURL(/\/docs\/thaw\/frequent-issues$/);
+  await expect(sidebar.getByRole('link', { name: 'Reset or uninstall' })).toBeVisible();
+  await expect(sidebar.getByRole('link', { name: 'Getting started' })).toHaveCount(0);
+
+  await page.mouse.move(700, 500);
+  await expect(site).toHaveCount(0);
+  await page.getByRole('link', { name: 'Thaw, home' }).hover();
+  await expect(site.getByRole('link', { name: 'Changelog' })).toBeVisible();
+  // The way from the name down to the bar does not close it.
+  await site.getByRole('link', { name: 'Floe' }).click();
+  await expect(tabs.getByRole('link', { name: 'Use Floe' })).toBeVisible();
+
+  // The same without a pointer.
+  await page.mouse.move(700, 500);
+  await expect(site).toHaveCount(0);
+  await page.getByRole('button', { name: 'Pages of the site' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(site.getByRole('link', { name: 'Roadmap' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(site).toHaveCount(0);
+});
+
 test('the pages a visitor moves between all answer', async ({ page }) => {
   for (const path of [
     '/',

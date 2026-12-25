@@ -1,29 +1,31 @@
 import { DocsLayout } from 'fumadocs-ui/layouts/notebook';
-import Image from 'next/image';
+import { FloeMark } from '@/components/floe-mark';
+import { ThawMark } from '@/components/thaw-mark';
+import { withTabs } from '@/lib/docs-tabs';
 import { baseOptions } from '@/lib/layout.shared';
-import { docsRoute, products } from '@/lib/shared';
 import { source } from '@/lib/source';
+
+// Each app's icon in outline, by the name of its folder of docs.
+const marks: Record<string, typeof ThawMark> = { thaw: ThawMark, floe: FloeMark };
 
 export default function Layout({ children }: LayoutProps<'/docs'>) {
   const options = baseOptions({ iconsInList: false, bothProducts: true });
   return (
     <>
-      {/* The docs have the site's own bar across the top: its name, where the other pages
-          are, the search and the icons, the same as on every other page. Under it, the
-          sidebar has the choice of product and its pages. */}
+      {/* The docs have one bar across the top, laid out as the site's own is: the name, the
+          docs' headings where the site has its pages, the search and the icons. The site's
+          pages are a bar that comes out from under the name (components/docs-bar.tsx). */}
       <DocsLayout
-        tree={source.getPageTree()}
+        tree={withTabs(source.getPageTree())}
         tabs={{
-          // The list of the two sets of docs, over the sidebar's pages, shows each app's
-          // own icon.
-          transform(tab) {
-            const product = Object.entries(products).find(
-              ([slug]) => tab.url === `${docsRoute}/${slug}`,
-            )?.[1];
-            if (!product) return tab;
+          // The list of the two sets of docs, over a narrow window's sidebar, shows each app's
+          // icon in outline.
+          transform(tab, node) {
+            const Mark = marks[node.$id ?? ''];
+            if (!Mark) return tab;
             return {
               ...tab,
-              icon: <Image src={product.icon} alt="" width={36} className="size-full" />,
+              icon: <Mark className="size-full" />,
             };
           },
         }}
@@ -39,6 +41,8 @@ export default function Layout({ children }: LayoutProps<'/docs'>) {
         // left edge went off the screen. So the column takes the sidebar's plain width, and
         // only asks the registered one whether the sidebar is folded (when it is 0).
         containerProps={{
+          // Drawn for dark in both themes, as the other pages are (components/open-page.css).
+          className: 'dark',
           style: {
             gridTemplateColumns:
               '0 min(calc(var(--fd-sidebar-col) * 9999), var(--fd-sidebar-width)) minmax(0, 1fr) var(--fd-toc-col, 0px) 0',

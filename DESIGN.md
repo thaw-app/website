@@ -24,7 +24,7 @@ launcher, as a second product. One domain: a home page, and docs for both.
 - **Type.** Innovator Grotesk on every page, Regular for page titles and Medium for the headings
   under them, and for what is read at length in the docs and the release notes. Fragment Mono for commands and code
   only. No uppercase monospace labels.
-- **Corners.** Round, with capsules for what is chosen, as the app has them from 3.1. The docs,
+- **Corners.** Round, with capsules for what is chosen, as the app has them from 3.1.
   Punkto's pages are still square.
 
 ## Signature
@@ -46,7 +46,9 @@ Every page but Thaw's and Floe's front pages, the docs and Punkto's is one colum
 boxes (components/open-page.css): the owner tried panels and found them too much. The ground is a
 deep sea blue the owner chose, from an album's page in Apple Music, and deeper by night. Floe's
 pages are the bottle green of the owner's own site, with cream where Thaw has orange. A section's name is small at the left, what it
-holds is beside it, and space parts it from the next. The docs are read at length and stay plain.
+holds is beside it, and space parts it from the next. The docs keep
+their own layout, on the same two grounds: their headings are tabs in the header, and the
+sidebar lists the open tab's pages.
 
 ## Structure
 

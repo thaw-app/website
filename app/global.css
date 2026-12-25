@@ -108,8 +108,137 @@ kbd,
   --color-fd-card: var(--color-fd-background);
 }
 
+/* Fumadocs gives the sidebar greys of its own by night; it takes the page's colours. */
+.dark #nd-sidebar {
+  --color-fd-muted: inherit;
+  --color-fd-secondary: inherit;
+  --color-fd-muted-foreground: inherit;
+}
+
 #nd-sidebar.border-e:not(.border) {
   border-inline-end-width: 0;
+}
+
+/* The docs' headings in the header (components/docs-bar.tsx): the open one is marked in the
+   product's colour, on the bar's own edge. */
+.docs-tabs {
+  display: flex;
+  align-self: stretch;
+  gap: 1.5rem;
+}
+
+.docs-tabs a {
+  display: inline-flex;
+  align-items: center;
+  height: 3.5rem;
+  border-block: 2px solid transparent;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  color: var(--color-fd-muted-foreground);
+  transition: color 150ms;
+}
+
+.docs-tabs a:hover,
+.docs-tabs a[data-active="true"] {
+  color: var(--color-fd-foreground);
+}
+
+.docs-tabs a[data-active="true"] {
+  border-bottom-color: var(--product-tone);
+}
+
+/* The name, and the bar of the site's pages it brings out underneath. */
+.docs-name {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.docs-name > button,
+.docs-site-bar {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .docs-name {
+    height: 3.5rem;
+  }
+
+  /* The other product's name, which holds the site's header still, would part the arrow from
+     this one's. */
+  .docs-name a > span > [aria-hidden] {
+    display: none;
+  }
+
+  /* Over the sidebar and the page, for the bar that comes out of it. */
+  #nd-subnav {
+    z-index: 30;
+  }
+
+  .docs-name > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.75rem;
+    border-radius: 0.5rem;
+    color: var(--color-fd-muted-foreground);
+  }
+
+  .docs-name > button svg {
+    transition: rotate 200ms;
+  }
+
+  .docs-name[data-open="true"] > button svg {
+    rotate: 180deg;
+  }
+
+  /* The room over the bar is part of it, so the pointer can cross to it. */
+  .docs-site-bar {
+    position: absolute;
+    top: 100%;
+    left: -1.25rem;
+    display: block;
+    padding-top: 0.5rem;
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 -0.5rem;
+    transition:
+      visibility 160ms,
+      opacity 160ms,
+      translate 220ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+
+  .docs-name[data-open="true"] .docs-site-bar {
+    visibility: visible;
+    opacity: 1;
+    translate: 0;
+  }
+
+  .docs-site-bar > nav {
+    display: flex;
+    gap: 1.5rem;
+    padding: 0.75rem 1.25rem;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--color-fd-background) 86%, white);
+    box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 0.35);
+    white-space: nowrap;
+  }
+
+  #nd-sidebar > div:first-child {
+    display: none;
+  }
+
+  #nd-sidebar > div:nth-child(2) {
+    padding-block-start: 0.75rem;
+    padding-inline-start: 1rem;
+  }
+}
+
+@media (min-width: 64rem) and (prefers-reduced-motion: reduce) {
+  .docs-site-bar {
+    translate: 0;
+  }
 }
 
 /* Where the reader is on a page: the heading in the list beside the text is marked in the
@@ -125,12 +254,6 @@ kbd,
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--color-fd-foreground);
-}
-
-.dark #nd-sidebar {
-  --color-fd-muted: #111111;
-  --color-fd-secondary: #141414;
-  --color-fd-muted-foreground: #a1a1a1;
 }
 
 /*
@@ -155,18 +278,15 @@ kbd,
 }
 
 /* Floe's own pages, its changelog among them: the accent and a release's number are its
-   blue. Floe's docs are told by what is on the page, since their contents and sidebar sit
-   outside it. */
-[data-tone="floe"],
-#nd-notebook-layout:has([data-product="floe"]) {
+   blue. */
+[data-tone="floe"] {
   --product-tone: #2563c9;
   --product-ink: #2563c9;
   --world-lit: #2563c9;
   --release-2: #0b4fd8;
 }
 
-.dark [data-tone="floe"],
-.dark #nd-notebook-layout:has([data-product="floe"]) {
+.dark [data-tone="floe"] {
   --product-tone: #4f93ff;
   --product-ink: #4f93ff;
   --world-lit: #4f93ff;
@@ -246,20 +366,13 @@ kbd,
   --product-tone: #f677b0;
   --product-ink: #f677b0;
 }
-:root[data-vice].dark #nd-sidebar {
-  --color-fd-muted: #1a1630;
-  --color-fd-secondary: #1d1834;
-  --color-fd-muted-foreground: #a69cc4;
-}
-:root[data-vice] [data-tone="floe"],
-:root[data-vice] #nd-notebook-layout:has([data-product="floe"]) {
+:root[data-vice] [data-tone="floe"] {
   --product-tone: #00728f;
   --product-ink: #00658a;
   --world-lit: #00728f;
   --release-2: #00658a;
 }
-:root[data-vice].dark [data-tone="floe"],
-:root[data-vice].dark #nd-notebook-layout:has([data-product="floe"]) {
+:root[data-vice].dark [data-tone="floe"] {
   --product-tone: #41b7d1;
   --product-ink: #41b7d1;
   --world-lit: #41b7d1;
@@ -310,20 +423,13 @@ kbd,
   --product-tone: #ff6b6b;
   --product-ink: #ff6b6b;
 }
-:root[data-christmas].dark #nd-sidebar {
-  --color-fd-muted: #121e17;
-  --color-fd-secondary: #14211a;
-  --color-fd-muted-foreground: #9db2a5;
-}
-:root[data-christmas] [data-tone="floe"],
-:root[data-christmas] #nd-notebook-layout:has([data-product="floe"]) {
+:root[data-christmas] [data-tone="floe"] {
   --product-tone: #17723f;
   --product-ink: #14653a;
   --world-lit: #17723f;
   --release-2: #a81f26;
 }
-:root[data-christmas].dark [data-tone="floe"],
-:root[data-christmas].dark #nd-notebook-layout:has([data-product="floe"]) {
+:root[data-christmas].dark [data-tone="floe"] {
   --product-tone: #5cc98a;
   --product-ink: #5cc98a;
   --world-lit: #5cc98a;
@@ -1879,14 +1985,6 @@ html.innovator h1.font-display {
   }
 }
 
-/* The header's own controls are square, as every other control on the site is: Fumadocs
-   draws its search box and its theme switch as pills. Thaw's dot stays round, being a dot. */
-/* With three choices the switch is a box of buttons and not one button, so the box is named too. */
-:is(#nd-nav, #nd-subnav, #nd-sidebar-mobile)
-  :is(button, button > svg, kbd, div:has(> button[aria-label="System"])) {
-  border-radius: 0;
-}
-
 /* The roadmap's marks again, small, in the row that sums it up. */
 .roadmap-mark {
   width: 0.625rem;
@@ -1934,10 +2032,9 @@ html.innovator h1.font-display {
   color: var(--color-fd-foreground);
 }
 
-/* Code named in running text sits in a square box, as every other box on the site is. Where
-   it breaks over a line, each part keeps a whole box, so neither reads as cut open. */
+/* Code named in running text sits in a box with the page's corners. Where it breaks over a line, each part keeps a whole box, so neither reads as cut open. */
 .prose :not(pre) > code {
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
@@ -2019,6 +2116,25 @@ html.innovator h1.font-display {
     order: 6;
     /* The site's header sets these two a little closer than the gap here. */
     margin-inline-start: -2px;
+  }
+}
+
+/* The docs' headings and everything at the right, in a window just wide enough for both. */
+@media (min-width: 64rem) and (max-width: 74.99rem) {
+  .docs-tabs {
+    gap: 0.75rem;
+  }
+
+  #nd-subnav [data-header-body] [data-search-full] {
+    width: 7rem;
+  }
+
+  #nd-subnav [data-search-full] > div:last-child {
+    display: none;
+  }
+
+  #nd-subnav [data-theme-toggle] {
+    flex-shrink: 0;
   }
 }
 
@@ -2203,7 +2319,7 @@ html.innovator h1.font-display {
 }
 
 /* A diagram in the docs (components/mermaid.tsx), in the site's own ground, type and lines:
-   square corners, neutral boxes, and the product's colour for what Pele marks out. The colours
+   round corners, neutral boxes, and the product's colour for what Pele marks out. The colours
    are variables, so a change of theme recolours it without drawing it again. */
 .diagram .pele {
   --pele-bg: var(--color-fd-background);
@@ -2220,7 +2336,7 @@ html.innovator h1.font-display {
   --pele-accent: var(--product-tone);
   --pele-font: var(--font-sans);
   --pele-font-mono: var(--font-mono);
-  --pele-radius: 0;
+  --pele-radius: 8px;
 }
 
 /* Shrunk to a phone's width a diagram's words are too small to read, so there it keeps a

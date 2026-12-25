@@ -3,7 +3,8 @@
  * sea's blue, with no boxes. A section's name is small at the left, what it holds is
  * beside it, and space is what parts it from the next.
  */
-:root:has(main:is(.home, .open-page)) {
+:root:has(main:is(.home, .open-page)),
+:root:has(#nd-notebook-layout) {
   /* The margin at each side of every page. It grows with the window faster than the page does,
      so a wide one gets a wider page and still has room round it. */
   --page-inset: max(1.5rem, min(2.5rem, 4vw), 34vw - 26rem);
@@ -19,10 +20,13 @@
 
 /*
  * The ground is a deep sea blue the owner chose, from an album's page in Apple Music: by night
- * the same blue, deeper. It is said again on the page itself, which is drawn for dark in both.
+ * the same blue, deeper. It is said again on the page itself, which is drawn for dark in both,
+ * and on the docs, which are too.
  */
 html:root:has(main:is(.home, .open-page)),
-html:root:has(main:is(.home, .open-page)) main {
+html:root:has(main:is(.home, .open-page)) main,
+html:root:has(#nd-notebook-layout),
+html:root:has(#nd-notebook-layout) #nd-notebook-layout {
   --color-fd-background: #002e5b;
   --color-fd-foreground: #ffffff;
   --color-fd-card: #0c3764;
@@ -41,7 +45,9 @@ html:root:has(main:is(.home, .open-page)) main {
 }
 
 html:root.dark:has(main:is(.home, .open-page)),
-html:root.dark:has(main:is(.home, .open-page)) main {
+html:root.dark:has(main:is(.home, .open-page)) main,
+html:root.dark:has(#nd-notebook-layout),
+html:root.dark:has(#nd-notebook-layout) #nd-notebook-layout {
   --color-fd-background: #001a36;
   --color-fd-card: #082746;
   --color-fd-popover: #082746;
@@ -53,7 +59,9 @@ html:root.dark:has(main:is(.home, .open-page)) main {
 
 /* Floe's pages, as another record by the same band: the bottle green of the owner's own site. */
 html:root:has(main:is(.home, .open-page)[data-tone="floe"]),
-html:root:has(main:is(.home, .open-page)[data-tone="floe"]) main {
+html:root:has(main:is(.home, .open-page)[data-tone="floe"]) main,
+html:root:has(#nd-notebook-layout [data-product="floe"]),
+html:root:has(#nd-notebook-layout [data-product="floe"]) #nd-notebook-layout {
   --color-fd-background: #073b33;
   --color-fd-card: #12473e;
   --color-fd-popover: #12473ecc;
@@ -63,7 +71,9 @@ html:root:has(main:is(.home, .open-page)[data-tone="floe"]) main {
 }
 
 html:root.dark:has(main:is(.home, .open-page)[data-tone="floe"]),
-html:root.dark:has(main:is(.home, .open-page)[data-tone="floe"]) main {
+html:root.dark:has(main:is(.home, .open-page)[data-tone="floe"]) main,
+html:root.dark:has(#nd-notebook-layout [data-product="floe"]),
+html:root.dark:has(#nd-notebook-layout [data-product="floe"]) #nd-notebook-layout {
   --color-fd-background: #002822;
   --color-fd-card: #0c3a32;
   --color-fd-popover: #0c3a32cc;
@@ -80,50 +90,33 @@ html:root.dark:has(main:is(.home, .open-page)[data-tone="floe"]) main {
 
 :root:has(main:is(.home, .open-page))
   #nd-nav
+  :is([data-search-full], [data-theme-toggle], [data-theme-toggle] > *),
+:root:has(#nd-notebook-layout)
+  :is(#nd-subnav, #nd-sidebar-mobile)
   :is([data-search-full], [data-theme-toggle], [data-theme-toggle] > *) {
   border-radius: 999px;
 }
 
-:root:has(main:is(.home, .open-page)) #nd-nav kbd {
+:root:has(main:is(.home, .open-page)) #nd-nav kbd,
+:root:has(#nd-notebook-layout) #nd-subnav kbd {
   border-radius: 0.375rem;
 }
 
 /* Thaw's orange, and for Floe the cream of its name, each light enough to be read. */
-main.open-page {
+main.open-page,
+html:root:has(#nd-notebook-layout),
+html:root:has(#nd-notebook-layout) #nd-notebook-layout {
   --product-tone: #ff9a2e;
   --product-ink: #ff9a2e;
   --release-2: #ff9a2e;
 }
 
-html:root:has(main[data-tone="floe"]) main:is(.home, .open-page)[data-tone="floe"] {
+html:root:has(main[data-tone="floe"]) main:is(.home, .open-page)[data-tone="floe"],
+html:root:has(#nd-notebook-layout [data-product="floe"]),
+html:root:has(#nd-notebook-layout [data-product="floe"]) #nd-notebook-layout {
   --product-tone: #f3e3b3;
   --product-ink: #f3e3b3;
   --release-2: #f3e3b3;
-}
-
-/* The docs are read at length, so they keep a plain ground. */
-html:root:has(#nd-notebook-layout) {
-  --color-fd-background: #ffffff;
-  --color-fd-card: #f5f8fc;
-  --color-fd-popover: #ffffff;
-  --color-fd-muted: #e8eef6;
-  --color-fd-secondary: #e8eef6;
-  --color-fd-accent: #dbe4ef;
-  --color-fd-foreground: #16203a;
-  --color-fd-muted-foreground: #55617c;
-  --color-fd-border: rgb(22 32 58 / 0.14);
-}
-
-html:root.dark:has(#nd-notebook-layout) {
-  --color-fd-background: #070b16;
-  --color-fd-card: #17203a;
-  --color-fd-popover: #10172b;
-  --color-fd-muted: #17203a;
-  --color-fd-secondary: #17203a;
-  --color-fd-accent: #243052;
-  --color-fd-foreground: #ffffff;
-  --color-fd-muted-foreground: #b4c0dc;
-  --color-fd-border: rgb(255 255 255 / 0.12);
 }
 
 .open-page {

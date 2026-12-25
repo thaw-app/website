@@ -1,6 +1,7 @@
 import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
+import { DocsTabs, docsTitle } from '@/components/docs-bar';
 import { HeaderItems } from '@/components/header-items';
-import { navTitle, ProductPages } from '@/components/product-switcher';
+import { navTitle } from '@/components/product-switcher';
 import { headerLinks } from './header-links';
 import { pagesOf } from './header-pages';
 import type { ProductSlug } from './shared';
@@ -16,8 +17,9 @@ export function baseOptions({
 }: {
   iconsInList?: boolean;
   /**
-   * For the one header that is over both products' pages, the docs': its pages are then
-   * chosen by the address, as its name is. (In the phone's menu they stay Thaw's.)
+   * For the one header that is over both products' pages, the docs': it has the docs' own
+   * headings, and the site's pages come out from under its name (components/docs-bar.tsx),
+   * chosen by the address, as the name is. (In the phone's menu they stay Thaw's.)
    */
   bothProducts?: boolean;
   /** Whose header it is: Floe's pages carry Floe's name, icon and links. */
@@ -26,7 +28,7 @@ export function baseOptions({
   return {
     nav: {
       // The product's name, which leads to its own page.
-      title: navTitle,
+      title: bothProducts ? docsTitle : navTitle,
       url: product === 'thaw' ? '/' : `/${product}`,
     },
     // Light, dark, or whichever the Mac is set to: a new visitor already gets the Mac's, and
@@ -36,7 +38,7 @@ export function baseOptions({
     links: [
       ...(bothProducts
         ? [
-            { type: 'custom' as const, on: 'nav' as const, children: <ProductPages /> },
+            { type: 'custom' as const, on: 'nav' as const, children: <DocsTabs /> },
             // In the phone's menu the site's pages come first, unmarked, and a rule parts them
             // from the docs' own list, which is the one that says where the reader is.
             ...pagesOf[product].map((page) => ({
