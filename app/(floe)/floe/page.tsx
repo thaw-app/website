@@ -1,15 +1,23 @@
 import type { Metadata } from 'next';
-import { AsciiCube } from '@/components/ascii-cube';
-import { floeMask } from '@/components/ascii-cube-mask';
+import localFont from 'next/font/local';
+import iceFloes from '@/assets/ice-floes.jpg';
+import { FloeAssurance, FloeInstall, FloeMore } from '@/components/floe-parts';
+import { HomeHero } from '@/components/home/hero';
+import { HomeInstall } from '@/components/home/parts';
+import '@/components/home/home.css';
 import { JsonLd } from '@/components/json-ld';
-import { getMDXComponents } from '@/components/mdx';
-import { PapelPicado } from '@/components/papel-picado';
-import { ProductLanding, TryIt } from '@/components/product-landing';
-import { Snowfall } from '@/components/snowfall';
+import { TryIt } from '@/components/product-landing';
+import { floeDownload, floeFeatures, floeInstallCommand } from '@/lib/floe-features';
 import { latestStable, pageAlternates } from '@/lib/releases';
 import { products, repoUrl, siteUrl } from '@/lib/shared';
 import { sitePages } from '@/lib/site-pages';
-import { source } from '@/lib/source';
+
+// Climate Crisis, as on Thaw's page, with the letters of this name (pyftsubset --text=Floe).
+const letters = localFont({
+  src: '../../../assets/fonts/ClimateCrisis-Floe.woff2',
+  display: 'block',
+  adjustFontFallback: false,
+});
 
 export const metadata: Metadata = {
   // One address for the page, whichever domain it was reached on.
@@ -43,45 +51,34 @@ function structuredData() {
   };
 }
 
-export default async function FloePage() {
-  const readme = source.getPage(['floe', 'readme']);
-  if (!readme) throw new Error('The Floe README was not synced; run scripts/sync-docs.mjs.');
-  const { body: Readme } = await readme.data.load();
-
+export default function FloePage() {
   return (
-    <main id="content" data-tone="floe" className="flex flex-1 flex-col">
+    <main id="content" data-tone="floe" className="home dark flex flex-1 flex-col">
       <JsonLd data={structuredData()} />
-      <ProductLanding
-        // Floe's icon in characters and in its own blue, where Thaw's page has its cube. It
-        // drifts where the cube melts.
-        mark={
-          <>
-            <div className="in-season">
-              <PapelPicado product="floe" />
-            </div>
-            <div className="off-season">
-              <Snowfall>
-                <AsciiCube
-                  mask={floeMask}
-                  label="Floe’s icon, a floe of ice, drawn in text characters"
-                  className="ascii-floe"
-                  drift
-                />
-              </Snowfall>
-            </div>
-          </>
-        }
+      <HomeHero
+        product="floe"
+        picture={iceFloes}
+        letters={letters.className}
         title={sitePages.floe.title}
         lead="One hotkey, one search: your apps, commands, quicklinks and System Settings, and Raycast extensions, unmodified."
-        terms={[
-          'Free under AGPL-3.0, with no analytics and no account.',
-          'Floe is early, and made by the people who make Thaw.',
-        ]}
-      >
-        {/* How to get it and what it does: built from Floe's README, synced from its
-            repository like the docs are. */}
-        <Readme components={getMDXComponents()} />
-      </ProductLanding>
+        terms="Free under AGPL-3.0, with no analytics and no account. Floe is early, and made by the people who make Thaw."
+        download={floeDownload}
+        commands={[floeInstallCommand]}
+      />
+
+      <section className="home-section" aria-labelledby="features">
+        <h2 id="features" className="home-heading font-display">
+          Features
+        </h2>
+        <ul className="grid gap-x-12 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          {floeFeatures.map(({ title, detail }) => (
+            <li key={title} className="flex flex-col gap-2">
+              <h3 className="home-title font-display">{title}</h3>
+              <p className="home-text">{detail}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <TryIt
         product="floe"
@@ -92,6 +89,20 @@ export default async function FloePage() {
         ]}
         phone="This is Floe, rebuilt in the browser. It is too small to use on a phone: open this page on a Mac to type into it."
       />
+
+      <section className="home-section">
+        <FloeMore />
+      </section>
+
+      <HomeInstall>
+        <FloeInstall />
+      </HomeInstall>
+
+      <section className="home-section">
+        <div className="home-verified">
+          <FloeAssurance />
+        </div>
+      </section>
     </main>
   );
 }

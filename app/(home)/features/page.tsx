@@ -17,10 +17,8 @@ export const metadata: Metadata = {
 export default function FeaturesPage() {
   return (
     <PageShell>
-      <header className="flex flex-col gap-5 pt-6">
-        <h1 className="font-display text-5xl font-semibold tracking-tighter text-balance sm:text-7xl">
-          {sitePages.features.title}
-        </h1>
+      <header className="part part-head">
+        <h1 className="font-display text-balance">{sitePages.features.title}</h1>
         <p className="text-fd-muted-foreground text-pretty">
           This is Thaw 3, for macOS 27.{' '}
           <Link href={`${docsRoute}/thaw/versions`} className="tap text-fd-foreground link">

@@ -67,8 +67,8 @@ export function RoadmapView({
   );
   return (
     <PageShell tone={product}>
-      <div>
-        <PageHeader label={label} title={title} className="mb-4" />
+      <PageHeader label={label} title={title} />
+      <div className="part">
         <Lists
           components={getMDXComponents({ p: Opening, h2: Section, li: HoverItem, Roadmap: Chosen })}
         />

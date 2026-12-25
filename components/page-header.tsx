@@ -10,22 +10,24 @@ export function PageHeader({
   label,
   labelHref,
   title,
-  titleEnd,
   className,
+  bare,
   children,
 }: {
   label: string;
   /** Where the label leads, when the page hangs off a part of another. */
   labelHref?: string;
   title: string;
-  /** Something small set at the end of the headline, on its line. */
-  titleEnd?: ReactNode;
   className?: string;
+  /** Drawn on the page itself, where what is behind it is the page's own. */
+  bare?: boolean;
   /** The opening lines, and anything that belongs under them. */
   children?: ReactNode;
 }) {
   return (
-    <header className={`flex flex-col gap-4 ${className ?? ''}`}>
+    <header
+      className={`${bare ? 'flex flex-col gap-4 lg:col-span-full' : 'part part-head'} ${className ?? ''}`}
+    >
       <p className="text-sm font-medium text-fd-muted-foreground">
         {labelHref ? (
           <Link href={labelHref} className="tap link-quiet">
@@ -35,11 +37,12 @@ export function PageHeader({
           label
         )}
       </p>
-      <h1 className="font-display text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-        {title}
-        {titleEnd}
-      </h1>
-      {children}
+      <div className="flex flex-col gap-4">
+        <h1 className="font-display text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+          {title}
+        </h1>
+        {children && <div className="part-lead flex flex-col gap-4">{children}</div>}
+      </div>
     </header>
   );
 }

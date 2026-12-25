@@ -90,7 +90,7 @@ export function EarlierReleases({ list, rows }: { list: ReactNode; rows: Release
   );
 
   return (
-    <section className="pt-10">
+    <section className="part">
       {/* Named as every section of the site is: a small label with its rule, and here the
           choice of view at the end of the rule. */}
       <div className="mb-3 flex items-center gap-4">

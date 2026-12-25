@@ -19,16 +19,15 @@ export function foundBefore() {
 
 /**
  * For the part of a page the gallery opens in: whether a conure has asked for it, and the
- * way to close it, which tells the conure. Only one part of a page should be listening.
+ * way to close it, which tells the conure.
  */
-export function useGallery(listening = true) {
+export function useGallery() {
   const [playing, setPlaying] = useState(false);
   useEffect(() => {
-    if (!listening) return;
     const open = () => setPlaying(true);
     window.addEventListener('conure:shootout', open);
     return () => window.removeEventListener('conure:shootout', open);
-  }, [listening]);
+  }, []);
   return {
     playing,
     close() {

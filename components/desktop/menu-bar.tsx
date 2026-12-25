@@ -33,8 +33,8 @@ interface MenuBarProps {
   settingsOpen: boolean;
   /** Asks for the Thaw menu at a point on the page. */
   onMenu: (point: { clientX: number; clientY: number }, source: 'icon' | 'bar') => void;
-  /** Asks for Floe's own menu, under its item. */
-  onFloeMenu: (point: { clientX: number }) => void;
+  /** Asks for Floe's own menu, under its item. Without it the item is only a picture. */
+  onFloeMenu?: (point: { clientX: number }) => void;
 }
 
 /**

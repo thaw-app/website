@@ -62,6 +62,11 @@ const optional: Link[] = [
     'Every feature of Thaw 3, by what it is for, and which are only in the 3.1 beta.',
   ],
   [
+    'Thaw on a call',
+    '/for/calls',
+    'How Zen Mode keeps hidden menu bar items out of a call, what turns it on, and what it cannot detect.',
+  ],
+  [
     'What Verified means',
     '/verified',
     'What SLSA, the OpenSSF badges, the Scorecard and test coverage are, who vouches for each, and where Thaw stands.',

@@ -31,6 +31,7 @@ export function BarItemView({ id }: { id: string }) {
     );
   }
   if (item.kind === 'clock') return <Clock />;
+  if (item.kind === 'text') return <span className="whitespace-nowrap">{item.name}</span>;
   const glyph = item.kind === 'system' ? systemGlyphs[item.name] : undefined;
   if (glyph) {
     return (

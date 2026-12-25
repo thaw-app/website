@@ -59,7 +59,7 @@ export default function PrivacyPage() {
         </dl>
       </Section>
 
-      <p className="text-sm text-fd-muted-foreground">
+      <p className="part block text-sm text-fd-muted-foreground">
         The site’s code is public, so any of this can be checked.{' '}
         <a href={`${links.github}/website`} className="tap link">
           Read it on GitHub

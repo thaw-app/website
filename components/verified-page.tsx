@@ -45,30 +45,25 @@ export function VerifiedView({ product }: { product: ProductSlug }) {
   });
   return (
     <PageShell tone={product === 'floe' ? 'floe' : undefined}>
-      <div>
-        <PageHeader {...header} className="mb-4">
-          <Lead>
-            {opening} These are the outside checks on how it is built and released: what each one
-            is, and who vouches for it. A score a machine gives is not the same as a checklist a
-            project fills in, so each says which it is. {standing(community.assurance, product)}
-          </Lead>
-        </PageHeader>
-        <ProductChoice label="Whose checks" choices={whose} current={name} className="mt-6" />
-      </div>
+      <PageHeader {...header}>
+        <Lead>
+          {opening} These are the outside checks on how it is built and released: what each one is,
+          and who vouches for it. A score a machine gives is not the same as a checklist a project
+          fills in, so each says which it is. {standing(community.assurance, product)}
+        </Lead>
+        <ProductChoice label="Whose checks" choices={whose} current={name} />
+      </PageHeader>
 
-      <dl className="border-t">
+      <dl className="contents">
         {meaningsFor(product).map((entry) => {
           // Matched by what it is: a value that could not be read is missing from the list.
           const now = verified.find((value) => value.id === entry.id);
           return (
-            <div
-              key={entry.term}
-              className="grid gap-x-10 gap-y-3 border-b py-8 sm:grid-cols-[14rem_minmax(0,1fr)]"
-            >
+            <div key={entry.term} className="part part-half gap-4">
               <dt className="flex flex-col gap-1">
                 <span className="text-sm text-fd-muted-foreground">{entry.term}</span>
                 {now && (
-                  <span className="font-display text-3xl leading-tight font-semibold tracking-tight">
+                  <span className="font-display text-5xl leading-tight tracking-tighter">
                     <ResolvingText>{now.value}</ResolvingText>
                   </span>
                 )}
@@ -89,7 +84,7 @@ export function VerifiedView({ product }: { product: ProductSlug }) {
         })}
       </dl>
 
-      <p className="text-sm text-fd-muted-foreground">
+      <p className="part block text-sm text-fd-muted-foreground">
         {read.day && `Values read on ${longDate(read.day)}. `}
         {read.older.map((entry) => `${entry.name} is from ${longDate(entry.day)}. `)}
         The SLSA level is the one {name}’s release pipeline is built to.{' '}

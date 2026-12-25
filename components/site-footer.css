@@ -1,0 +1,142 @@
+/* The foot of a page (site-footer.tsx) starts in the page's own colour and gets darker on the way
+   down to the name. */
+.site-footer {
+  overflow: clip;
+  background: linear-gradient(
+    to bottom,
+    var(--color-fd-background),
+    color-mix(in oklab, var(--color-fd-background) 72%, black)
+  );
+}
+
+.foot-rules {
+  border-color: color-mix(in oklab, var(--color-fd-foreground) 14%, transparent);
+}
+
+.foot-numbers {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 1.25rem 2rem;
+  margin-top: 0.5rem;
+  view-timeline: --foot-numbers block;
+}
+
+.foot-numbers li {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 40rem) {
+  .foot-numbers {
+    grid-template-columns: repeat(4, auto);
+  }
+}
+
+.foot-roll {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+}
+
+.foot-digit {
+  height: 1lh;
+  overflow: clip;
+}
+
+.foot-digit::before {
+  content: "0\a 1\a 2\a 3\a 4\a 5\a 6\a 7\a 8\a 9";
+  display: block;
+  white-space: pre;
+  translate: 0 calc(var(--digit) * -1lh);
+}
+
+/* The name and the icon together are as wide as the page's text. */
+.foot-name {
+  container-type: inline-size;
+  margin: clamp(3rem, 7vw, 6rem) var(--page-inset, 1.5rem) clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.foot-word {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 29cqw;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+
+.foot-name[data-product="floe"] .foot-word {
+  font-size: 35cqw;
+}
+
+.foot-icon {
+  flex: none;
+  width: 0.8em;
+  letter-spacing: normal;
+}
+
+.foot-word > span {
+  position: relative;
+}
+
+.foot-word > span[data-drawn="true"] {
+  color: transparent;
+}
+
+.foot-word > span > canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.foot-word .ascii-cube {
+  max-width: none;
+}
+
+.foot-icon .papel-picado {
+  height: 0.8em;
+  margin-inline: 0;
+}
+
+/* The icon lit for the page's blue, which swallows the tile's darker reds and oranges. */
+html:root .site-footer .foot-name .ascii-cube:not(.ascii-floe) {
+  --cube-floor: 0.85;
+  --cube-fill-top: initial;
+  --cube-fill-bottom: initial;
+  --cube-1: #f08a1c;
+  --cube-2: #ff9a2e;
+  --cube-3: #ffb95e;
+  --cube-4: #ffe9b8;
+}
+
+html:root[data-christmas] .site-footer .foot-name .ascii-cube:not(.ascii-floe) {
+  --cube-1: #ff6b61;
+  --cube-2: #ff8a7d;
+  --cube-3: #ffb3a8;
+  --cube-4: #ffffff;
+}
+
+html:root .site-footer .foot-name .ascii-cube.ascii-floe {
+  --cube-floor: 0.85;
+  --cube-fill-top: initial;
+  --cube-fill-bottom: initial;
+  --cube-1: #7fb6a2;
+  --cube-2: #a9d1bf;
+  --cube-3: #d3e6d2;
+  --cube-4: #f3e3b3;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .foot-digit::before {
+      animation: foot-roll cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      animation-timeline: --foot-numbers;
+      animation-range: entry 0% cover 45%;
+    }
+
+    @keyframes foot-roll {
+      from {
+        translate: 0 0;
+      }
+    }
+  }
+}

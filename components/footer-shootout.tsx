@@ -220,7 +220,7 @@ const currentTheme = () =>
   document.documentElement.classList.contains('dark') ? ('dark' as const) : ('light' as const);
 
 /**
- * A shooting gallery over the footer, or over wherever a page's conure is, for whoever gets as far as it with the conure: a
+ * A shooting gallery over the wordmark, for whoever gets as far as it with the conure: a
  * desert (see shootout-scene) takes the place of the wordmark, the conure stands on a patch
  * of dirt at the left with a revolver, and for thirty seconds Thaw and Floe icons come up from behind crates and
  * barrels at the right. Each one hit is a point: clicked or tapped, or with the keyboard,
@@ -229,17 +229,7 @@ const currentTheme = () =>
  * a run counts double. It waits to be started, and stops the clock when it is out of
  * sight. Escape closes it.
  */
-export function FooterShootout({
-  onDone,
-  leaving,
-  onOpen,
-}: {
-  onDone: () => void;
-  /** Where closing it goes back to, for the button to say. */
-  leaving: 'footer' | 'page';
-  /** Called once it has noted where the focus was, so what it covers can be put out of reach. */
-  onOpen?: () => void;
-}) {
+export function FooterShootout({ onDone }: { onDone: () => void }) {
   const [phase, setPhase] = useState<Phase>('ready');
   const [targets, setTargets] = useState<Target[]>([]);
   const [score, setScore] = useState(0);
@@ -282,7 +272,6 @@ export function FooterShootout({
   );
   const [still] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const field = useRef<HTMLDivElement>(null);
-  const opened = useRef(onOpen);
   const fence = useRef<HTMLDivElement>(null);
   const backdrop = useRef<HTMLCanvasElement>(null);
   const primary = useRef<HTMLButtonElement>(null);
@@ -306,7 +295,6 @@ export function FooterShootout({
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
     field.current?.scrollIntoView({ block: 'nearest' });
-    opened.current?.();
     return () => before?.focus?.();
   }, []);
 
@@ -859,7 +847,7 @@ export function FooterShootout({
               {phase === 'ready' ? 'Start' : phase === 'paused' ? 'Carry on' : 'Play again'}
             </button>
             <button type="button" onClick={onDone} className="footer-shootout-button">
-              Back to {leaving}
+              Back to page
             </button>
             <button type="button" onClick={turnSound} className="footer-shootout-button">
               Sound: {noisy ? 'on' : 'off'}

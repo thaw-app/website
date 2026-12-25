@@ -2,8 +2,7 @@ import type { ReactNode } from 'react';
 
 /**
  * The frame of every page that is neither the home page nor the docs, which
- * both run the width of the window: one column, one width, the same room
- * between its sections.
+ * are laid out by hand: one column on the page (open-page.css).
  */
 export function PageShell({
   children,
@@ -14,11 +13,7 @@ export function PageShell({
   tone?: string;
 }) {
   return (
-    <main
-      id="content"
-      data-tone={tone}
-      className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-14 px-6 py-12"
-    >
+    <main id="content" data-tone={tone} className="open-page dark flex-1 content-start">
       {children}
     </main>
   );

@@ -5,7 +5,8 @@
   "scripts": {
     "sync": "node --env-file-if-exists=.env.local scripts/sync-docs.mjs",
     "sync:content": "node --env-file-if-exists=.env.local scripts/sync-docs.mjs --content",
-    "build": "bun run sync && next build",
+    "fonts": "node --env-file-if-exists=.env.local scripts/fetch-fonts.mjs",
+    "build": "bun run sync && bun run fonts && next build",
     "dev": "bun run sync:content && next dev",
     "start": "next start",
     "types:check": "next typegen && tsc --noEmit",

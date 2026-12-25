@@ -1,0 +1,288 @@
+/*
+ * Every page but the home page, the docs, Floe's front page and Punkto's: one column on the
+ * sea's blue, with no boxes. A section's name is small at the left, what it holds is
+ * beside it, and space is what parts it from the next.
+ */
+:root:has(main:is(.home, .open-page)) {
+  /* The margin at each side of every page. It grows with the window faster than the page does,
+     so a wide one gets a wider page and still has room round it. */
+  --page-inset: max(1.5rem, min(2.5rem, 4vw), 34vw - 26rem);
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.125rem;
+  --radius-3xl: 1.75rem;
+  --radius-4xl: 2rem;
+}
+
+/*
+ * The ground is a deep sea blue the owner chose, from an album's page in Apple Music: by night
+ * the same blue, deeper. It is said again on the page itself, which is drawn for dark in both.
+ */
+html:root:has(main:is(.home, .open-page)),
+html:root:has(main:is(.home, .open-page)) main {
+  --color-fd-background: #002e5b;
+  --color-fd-foreground: #ffffff;
+  --color-fd-card: #0c3764;
+  --color-fd-card-foreground: #ffffff;
+  --color-fd-popover: #0c3764cc;
+  --color-fd-popover-foreground: #ffffff;
+  --color-fd-muted: #0c3764;
+  --color-fd-muted-foreground: #87aad7;
+  --color-fd-secondary: #224976;
+  --color-fd-secondary-foreground: #ffffff;
+  --color-fd-accent: rgb(255 255 255 / 0.12);
+  --color-fd-accent-foreground: #ffffff;
+  --color-fd-border: rgb(255 255 255 / 0.18);
+  --color-fd-primary: #ffffff;
+  color: var(--color-fd-foreground);
+}
+
+html:root.dark:has(main:is(.home, .open-page)),
+html:root.dark:has(main:is(.home, .open-page)) main {
+  --color-fd-background: #001a36;
+  --color-fd-card: #082746;
+  --color-fd-popover: #082746;
+  --color-fd-muted: #082746;
+  --color-fd-muted-foreground: #87aad7;
+  --color-fd-secondary: #133459;
+  --color-fd-border: rgb(255 255 255 / 0.12);
+}
+
+/* Floe's pages, as another record by the same band: the bottle green of the owner's own site. */
+html:root:has(main:is(.home, .open-page)[data-tone="floe"]),
+html:root:has(main:is(.home, .open-page)[data-tone="floe"]) main {
+  --color-fd-background: #073b33;
+  --color-fd-card: #12473e;
+  --color-fd-popover: #12473ecc;
+  --color-fd-muted: #12473e;
+  --color-fd-muted-foreground: #a9c4b8;
+  --color-fd-secondary: #20564c;
+}
+
+html:root.dark:has(main:is(.home, .open-page)[data-tone="floe"]),
+html:root.dark:has(main:is(.home, .open-page)[data-tone="floe"]) main {
+  --color-fd-background: #002822;
+  --color-fd-card: #0c3a32;
+  --color-fd-popover: #0c3a32cc;
+  --color-fd-muted: #0c3a32;
+  --color-fd-muted-foreground: #a0b8ac;
+  --color-fd-secondary: #17483f;
+}
+
+/* The header over it: capsules, and no rule between it and the desktop. */
+:root:has(main:is(.home, .open-page)) #nd-nav > nav {
+  border-bottom: 0;
+  background: color-mix(in oklab, var(--color-fd-background) 62%, transparent);
+}
+
+:root:has(main:is(.home, .open-page))
+  #nd-nav
+  :is([data-search-full], [data-theme-toggle], [data-theme-toggle] > *) {
+  border-radius: 999px;
+}
+
+:root:has(main:is(.home, .open-page)) #nd-nav kbd {
+  border-radius: 0.375rem;
+}
+
+/* Thaw's orange, and for Floe the cream of its name, each light enough to be read. */
+main.open-page {
+  --product-tone: #ff9a2e;
+  --product-ink: #ff9a2e;
+  --release-2: #ff9a2e;
+}
+
+html:root:has(main[data-tone="floe"]) main:is(.home, .open-page)[data-tone="floe"] {
+  --product-tone: #f3e3b3;
+  --product-ink: #f3e3b3;
+  --release-2: #f3e3b3;
+}
+
+/* The docs are read at length, so they keep a plain ground. */
+html:root:has(#nd-notebook-layout) {
+  --color-fd-background: #ffffff;
+  --color-fd-card: #f5f8fc;
+  --color-fd-popover: #ffffff;
+  --color-fd-muted: #e8eef6;
+  --color-fd-secondary: #e8eef6;
+  --color-fd-accent: #dbe4ef;
+  --color-fd-foreground: #16203a;
+  --color-fd-muted-foreground: #55617c;
+  --color-fd-border: rgb(22 32 58 / 0.14);
+}
+
+html:root.dark:has(#nd-notebook-layout) {
+  --color-fd-background: #070b16;
+  --color-fd-card: #17203a;
+  --color-fd-popover: #10172b;
+  --color-fd-muted: #17203a;
+  --color-fd-secondary: #17203a;
+  --color-fd-accent: #243052;
+  --color-fd-foreground: #ffffff;
+  --color-fd-muted-foreground: #b4c0dc;
+  --color-fd-border: rgb(255 255 255 / 0.12);
+}
+
+.open-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(3.5rem, 7vw, 6rem) 2rem;
+  width: 100%;
+  padding: clamp(3.5rem, 9vw, 7.5rem) var(--page-inset) clamp(5rem, 9vw, 8rem);
+}
+
+/* The page for an address that is no page: frost from one side of the window to the other, and
+   the art right under the words. */
+.open-page:has(+ .footer-art) {
+  position: relative;
+  flex: none;
+  padding: clamp(3rem, 7vw, 5.5rem) max(1.5rem, calc(50% - 33rem)) 3rem;
+}
+
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.part-head {
+  gap: 1rem;
+}
+
+.open-page h1 {
+  font-size: clamp(2.25rem, 4.2vw, 5.5rem);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+}
+
+.open-page .section-label {
+  scroll-margin-top: 6rem;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: var(--color-fd-muted-foreground);
+}
+
+.open-page .section-label::after,
+.open-page .crossed > *::after {
+  content: none;
+}
+
+.open-page .crossed {
+  gap: 2rem;
+  border: 0;
+}
+
+.open-page .crossed > * {
+  padding: 0;
+  border: 0;
+}
+
+.open-page .choice {
+  border-color: transparent;
+  border-radius: 999px;
+}
+
+.open-page .roadmap-cards:not(.roadmap-open) {
+  gap: 2.5rem 2rem;
+  border: 0;
+}
+
+.open-page .roadmap-cards:not(.roadmap-open) li {
+  padding: 0 0 1.875rem;
+  border: 0;
+}
+
+.open-page .roadmap-cards:not(.roadmap-open) li::after {
+  left: 0;
+  bottom: 0;
+}
+
+.open-page .roadmap-cards:not(.roadmap-open) li .marks {
+  right: 0;
+  bottom: 0;
+}
+
+.part-filter {
+  flex-flow: row wrap;
+  gap: 0.75rem 2rem;
+}
+
+.part-numbers b {
+  display: block;
+  font-size: clamp(2rem, 3.4vw, 3rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  color: var(--color-fd-foreground);
+}
+
+.release-version {
+  font-size: clamp(2rem, 3.1vw, 2.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+.open-page .release-notes > h2 {
+  font-size: 1.0625rem;
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 1024px) {
+  .open-page {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .open-page > :not(canvas),
+  .open-page > .contents > * {
+    grid-column: 1 / -1;
+  }
+  .open-page .part-half {
+    grid-column: span 6;
+  }
+  /* A short head with one long list: the head keeps its place beside it. */
+  .open-page > .part-aside {
+    position: sticky;
+    top: 8rem;
+    grid-column: span 5;
+    align-self: start;
+  }
+  .open-page > .part-beside {
+    grid-column: span 7;
+  }
+  .part-section,
+  .part-latest {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    gap: 2rem;
+    align-items: start;
+  }
+  .part-section > .section-label,
+  .part-latest > :first-child {
+    position: sticky;
+    top: 5.5rem;
+  }
+}
+
+/* A wide window: the opening lines stand beside the headline, and a long list is read in two
+   columns, so that no line gets too long. */
+@media (min-width: 100rem) {
+  .part-head:not(.part-aside) > div:has(> .part-lead) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+    align-items: end;
+  }
+  .open-page .release-notes > h2 ~ ul {
+    columns: 2;
+    column-gap: 3.5rem;
+  }
+  .open-page .release-notes > h2 ~ ul > li {
+    break-inside: avoid;
+  }
+}

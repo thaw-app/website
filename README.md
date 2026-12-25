@@ -176,12 +176,12 @@ Three things are kept off a page's first load, since most visits never need them
 
 - The search box and its code, fetched when it is first opened or a search button is
   pointed at (`components/providers.tsx`).
-- The moving wordmark and the conure at the foot of the page, fetched when the footer is
-  within a screen and a half (`components/footer-art.tsx`).
+- The moving wordmark and the conure of the 404 page, fetched after it, since the root not-found
+  is in every route's first load (`components/footer-art.tsx`).
 - The code font and the badge's serif, which are not preloaded (`app/layout.tsx`,
   `app/(home)/page.tsx`).
 
-On a touch device the home page's cube redraws twelve times a second.
+On a touch device the footer's cube redraws twelve times a second.
 
 ## Running it
 
@@ -208,8 +208,13 @@ all of it, with a production build, on every push.
 
 ## Fonts
 
-Text is set in Schibsted Grotesk and code in Fragment Mono. Both are under the SIL Open
-Font License. `next/font` fetches them when the site is built and serves them
+The site is set in Innovator Grotesk, by Yep! Type Foundry. Its licence does not allow
+the files in a public repo, so `scripts/fetch-fonts.mjs` fetches them before a build from
+private storage (`FONTS_URL`, `BLOB_READ_WRITE_TOKEN`) into `public/fonts/`, which git
+ignores. A build without them uses Schibsted Grotesk.
+
+Code is set in Fragment Mono. It
+and Schibsted Grotesk are under the SIL Open Font License. `next/font` fetches them when the site is built and serves them
 from the site itself, so no visitor's browser calls Google.
 
 The pictures a shared link shows (`lib/og.tsx`) are drawn at build time and

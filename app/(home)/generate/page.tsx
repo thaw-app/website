@@ -25,7 +25,9 @@ export default function GeneratePage() {
           and nothing is sent anywhere.
         </Lead>
       </PageHeader>
-      <IconGenerator />
+      <div className="part">
+        <IconGenerator />
+      </div>
     </PageShell>
   );
 }

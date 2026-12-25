@@ -18,7 +18,7 @@ export interface Question {
 export function FaqPrompt({ questions, total }: { questions: Question[]; total: number }) {
   return (
     <section className="border-t">
-      <div className="mx-auto grid w-full max-w-[1592px] gap-x-16 gap-y-6 px-6 py-14 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:px-10 lg:py-16">
+      <div className="grid w-full gap-x-16 gap-y-6 px-(--page-inset) py-14 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:py-16">
         <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
           Questions?
         </h2>

@@ -45,7 +45,7 @@ export function ReleaseFilter({
   return (
     <>
       {(systems.length > 1 || present.length > 1) && (
-        <div className="not-prose mb-10 flex flex-wrap gap-x-8 gap-y-3">
+        <div className="part part-filter">
           {systems.length > 1 && (
             <Choice
               legend="Show releases for"
@@ -89,7 +89,7 @@ export function ReleaseFilter({
       </p>
       {hidden.length > 0 && <style>{`${hidden.join(', ')} { display: none; }`}</style>}
       {left === 0 ? (
-        <p className="not-prose border-t py-10 text-fd-muted-foreground">
+        <p className="part text-fd-muted-foreground">
           No {channel ? `${channel.toLowerCase()} ` : ''}release
           {system ? ` for macOS ${system}` : ''} yet. The others are under “Every release”.
         </p>

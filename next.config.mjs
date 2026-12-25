@@ -1,4 +1,6 @@
+import { existsSync } from 'node:fs';
 import { createMDX } from 'fumadocs-mdx/next';
+import { licensedFonts } from './scripts/licensed-fonts.mjs';
 
 const withMDX = createMDX();
 
@@ -59,6 +61,10 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const config = {
   reactStrictMode: true,
+  // Whether this build has the licensed font: app/layout.tsx.
+  env: {
+    INNOVATOR: licensedFonts.every((file) => existsSync(`public/fonts/${file}`)) ? 'yes' : '',
+  },
   images: {
     // Contributors' pictures, made the size they are drawn at and kept for a week. Only a
     // GitHub avatar (/u/<id>) is let in: each picture the optimizer makes is billed, so it
@@ -75,6 +81,7 @@ const config = {
       // So do the app icons browsers ask for by name (rewritten below), which were asked for
       // again on every visit.
       ...[
+        '/fonts/:path*',
         '/icons/:path*',
         '/papel-picado/:path*',
         '/desktop/:path*',
@@ -104,6 +111,7 @@ const config = {
         '/privacy',
         '/community',
         '/verified',
+        '/for/calls',
         '/trust',
         '/built-with',
         '/changelog/:path*',

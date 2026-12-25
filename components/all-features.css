@@ -1,4 +1,4 @@
-/* /features, after Notion's list of everything it does: plain cards on the page's own ground. The
+/* /features, after Notion's list of everything it does: plain text on the page's own ground. The
    search is the one thing that is lit, with the beam Thaw 3.1 runs round its own. */
 
 .features-search {
@@ -73,7 +73,7 @@
   z-index: 10;
   display: flex;
   gap: 1.5rem;
-  margin-block: 1rem 1.5rem;
+  margin-top: 1rem;
   overflow-x: auto;
   scrollbar-width: none;
   background: var(--color-fd-background);
@@ -100,13 +100,13 @@
 
 .features-grid {
   display: grid;
-  gap: 0.75rem;
-  padding-bottom: 3rem;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+  gap: 2.25rem 2rem;
+  padding-block: 3.5rem 2rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
 }
 
 .features-title {
-  padding: 0.75rem 0.5rem 0.75rem 0;
+  grid-column: 1 / -1;
 }
 
 .features-title h2 {
@@ -119,17 +119,6 @@
 
 .features-title p {
   margin-top: 0.5rem;
-}
-
-.features-card {
-  padding: 1.25rem;
-  min-height: 9rem;
-  border-radius: 0.875rem;
-  background: color-mix(in oklab, var(--color-fd-foreground) 4%, var(--color-fd-background));
-}
-
-.dark .features-card {
-  background: color-mix(in oklab, var(--color-fd-foreground) 9%, var(--color-fd-background));
 }
 
 .features-card h3 {
@@ -150,7 +139,7 @@
   margin-left: 0.25rem;
   padding: 0.0625rem 0.5rem;
   border-radius: 999px;
-  background: var(--color-fd-background);
+  background: var(--color-fd-secondary);
   font-size: 0.75rem;
   font-weight: 500;
   white-space: nowrap;
@@ -164,12 +153,6 @@
   .features-search [data-unit] {
     position: absolute;
     clip-path: inset(50%);
-  }
-  .features-title {
-    padding-top: 1.5rem;
-  }
-  .features-card {
-    min-height: 0;
   }
 }
 

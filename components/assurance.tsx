@@ -85,14 +85,18 @@ export function VerifiedBlock({
             </li>
           ))}
         </ul>
-        <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-fd-muted-foreground">
-          {numbers.map((entry) => (
-            <span key={entry.label}>
-              <span className="font-medium text-fd-foreground">{compact.format(entry.value)}</span>{' '}
-              {entry.label}
-            </span>
-          ))}
-        </p>
+        {numbers.length > 0 && (
+          <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-fd-muted-foreground">
+            {numbers.map((entry) => (
+              <span key={entry.label}>
+                <span className="font-medium text-fd-foreground">
+                  {compact.format(entry.value)}
+                </span>{' '}
+                {entry.label}
+              </span>
+            ))}
+          </p>
+        )}
         <p className="mt-2 flex flex-wrap gap-x-6 gap-y-2 text-sm">
           <Link href={meaningsHref} className="tap link">
             What does this mean?
@@ -106,11 +110,12 @@ export function VerifiedBlock({
   );
 }
 
+/** Thaw's, without the counts: the home page gives those at its top. */
 export function Assurance() {
   return (
     <VerifiedBlock
       values={verified}
-      numbers={countsFrom(community)}
+      numbers={[]}
       communityHref="/community"
       meaningsHref="/verified"
     />

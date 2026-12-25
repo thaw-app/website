@@ -65,14 +65,11 @@ function More({ href, children }: { href: string; children: string }) {
 /** One app's part of the page: its name large, and what is said about it under that. */
 function App({ id, name, children }: { id: string; name: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-10" aria-labelledby={id}>
-      <h2
-        id={id}
-        className="scroll-mt-24 font-display text-2xl font-semibold tracking-tight sm:text-3xl"
-      >
+    <section className="part part-section" aria-labelledby={id}>
+      <h2 id={id} className="section-label scroll-mt-24">
         {name}
       </h2>
-      {children}
+      <div className="flex min-w-0 flex-col gap-14">{children}</div>
     </section>
   );
 }

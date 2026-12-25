@@ -28,6 +28,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ['/features', newest.thaw],
     ['/community', read],
     ['/verified', read],
+    ['/for/calls', undefined],
     ['/trust', undefined],
     ['/faq', undefined],
     ['/built-with', undefined],

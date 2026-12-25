@@ -27,7 +27,7 @@ yarn-error.log*
 .vercel
 next-env.d.ts
 
-# a licensed font kept locally from before the site moved to open ones; never publish it
+# the licensed font, fetched by scripts/fetch-fonts.mjs; never publish it
 /public/fonts/
 
 # copied from the app repos by scripts/sync-docs.mjs

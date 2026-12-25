@@ -58,7 +58,7 @@ export function AllFeatures() {
   }, []);
 
   return (
-    <div ref={list} className="flex scroll-mt-20 flex-col">
+    <div ref={list} className="flex scroll-mt-20 flex-col lg:col-span-full">
       <search className="features-search">
         <Search aria-hidden className="size-5 flex-none text-fd-muted-foreground" />
         <input

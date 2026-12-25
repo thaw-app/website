@@ -98,16 +98,14 @@ export function ChangelogView({ path }: { path?: string[] }) {
             </a>
           </div>
         </PageHeader>
-        <div>
-          <ReleaseList product={slug} />
-        </div>
+        <ReleaseList product={slug} />
       </PageShell>
     );
   }
 
   return (
     <PageShell tone={slug}>
-      <article className="mx-auto flex w-full max-w-4xl flex-col gap-10">
+      <article className="contents">
         <PageHeader
           // The title names the product already ("Thaw 2.2.0"), so the label above it does not.
           label={sitePages.changelog.label}
@@ -115,9 +113,15 @@ export function ChangelogView({ path }: { path?: string[] }) {
           title={pageTitle(page)}
         >
           {lead && <Lead>{lead}</Lead>}
-          {release && <ReleaseProperties release={release} commit={commit} build={build} />}
         </PageHeader>
-        <PageNotes page={page} />
+        {release && (
+          <div className="part">
+            <ReleaseProperties release={release} commit={commit} build={build} />
+          </div>
+        )}
+        <div className="part">
+          <PageNotes page={page} />
+        </div>
         {release && <ReleaseSteps product={slug} url={page.url} />}
       </article>
     </PageShell>
@@ -226,9 +230,8 @@ function ReleaseProperties({
   ].filter((field) => !!field);
 
   return (
-    // A spec list: each field's name and its value on a line, in two columns where there is
-    // room, filled across.
-    <dl className="not-prose grid text-sm md:grid-cols-2 md:gap-x-10">
+    // A spec list: each field's name and its value on a line.
+    <dl className="not-prose grid text-sm">
       {fields.map((field) => (
         <div
           key={field.name}

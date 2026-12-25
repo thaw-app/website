@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { made, ours, packages, runsOn, thanks } from '@/lib/built-with';
+import { callsFacts } from '@/lib/calls';
 import community from '@/lib/community.json';
 import {
   contributorNumbers,
@@ -362,6 +363,15 @@ function featuresPage() {
   );
 }
 
+function callsPage() {
+  return page(
+    sitePages.calls.title.replace(/\.$/, ''),
+    sitePages.calls.shared,
+    ...callsFacts.map((fact) => `- **${fact.name}.** ${fact.said}`),
+    `Zen Mode is off until you turn it on. ${link('Install Thaw', '/#install')}.`,
+  );
+}
+
 function trustPage() {
   return page(
     sitePages.trust.title.replace(/\.$/, ''),
@@ -424,6 +434,7 @@ const pages: Record<string, () => string | Promise<string>> = {
   '/verified': () => verifiedPage('thaw'),
   '/floe/verified': () => verifiedPage('floe'),
   '/features': featuresPage,
+  '/for/calls': callsPage,
   '/trust': trustPage,
   '/built-with': builtWith,
   [changelogUrl('thaw')]: () => changelog('thaw'),

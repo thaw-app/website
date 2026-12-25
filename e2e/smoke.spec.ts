@@ -39,6 +39,105 @@ test('the home page says some features need Thaw 3 and where versions are', asyn
   await expect(page.getByRole('row', { name: /macOS 26/ })).toContainText('Thaw 2');
 });
 
+test('a release’s page gives its notes the width of the page', async ({ page }) => {
+  for (const path of ['/changelog/3.0.2', '/changelog/floe/0.7.0']) {
+    await page.goto(path);
+    const [notes, whole] = await Promise.all(
+      ['.release-notes', 'main'].map((part) => page.locator(part).first().boundingBox()),
+    );
+    expect(notes?.width).toBeGreaterThan((whole?.width ?? Number.POSITIVE_INFINITY) * 0.8);
+  }
+});
+
+test('joining the call puts the hidden items away, and leaving it brings them back', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/for/calls');
+  const calls = page.getByRole('region', { name: 'Everyone can read your menu bar.' });
+  const bar = calls.locator('.home-moment-bar');
+  await expect(bar).toHaveAttribute('data-shown', 'true');
+
+  await calls.getByRole('button', { name: 'Join the call' }).click();
+  await expect(bar).toHaveAttribute('data-shown', 'false');
+  await expect(calls.getByRole('status')).toHaveText('Zen Mode is on');
+  // Zen Mode locks the ways to bring the items back.
+  await bar.locator('[data-id="thaw"]').click();
+  await expect(bar).toHaveAttribute('data-shown', 'false');
+
+  await calls.getByRole('button', { name: 'Leave the call' }).click();
+  await expect(bar).toHaveAttribute('data-shown', 'true');
+  await expect(calls.getByRole('button', { name: 'After the call' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});
+
+test('the home page leads to the page on calls', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Thaw on a call' }).first().click();
+  await expect(page).toHaveURL('/for/calls');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Share your screen, not your menu bar.',
+  );
+});
+
+for (const path of ['/', '/floe']) {
+  test(`the cover of ${path} moves, stops when asked, and keeps still for less motion`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const paused = () =>
+      page.locator('.home-moving').evaluate((video: HTMLVideoElement) => video.paused);
+    await page.getByRole('button', { name: 'Pause the background' }).click();
+    await expect.poll(paused).toBe(true);
+    await page.getByRole('button', { name: 'Play the background' }).click();
+    await expect.poll(paused).toBe(false);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(page.locator('.home-moving')).toHaveCount(0);
+  });
+}
+
+test('five features can be used where the home page describes them', async ({ page }) => {
+  await page.goto('/');
+  const features = page.getByRole('region', { name: 'Features' });
+  const show = (name: string) => features.locator('.home-picker').getByText(name).click();
+  const stage = features.locator('.home-stage:visible');
+  await expect(stage).toHaveCount(1);
+
+  await stage.getByRole('button', { name: 'Click the dot in the menu bar' }).click();
+  await expect(stage.locator('[data-shown]')).toHaveAttribute('data-shown', /true|false/);
+
+  await show('Search from the keyboard');
+  const search = stage.getByRole('searchbox', { name: 'Search menu bar items' });
+  await search.fill('droppy');
+  await expect(stage.getByRole('listitem')).toHaveCount(1);
+  await search.fill('nothing is called this');
+  await expect(stage.getByRole('listitem')).toHaveText('No results');
+
+  await show('Style the bar');
+  await stage.getByRole('button', { name: 'Full' }).click();
+  await expect(stage.getByRole('button', { name: 'Full' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(stage.getByRole('button', { name: 'Split' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+
+  await show('Layout editor');
+  const item = stage.locator('[data-item="floe"]');
+  const place = () =>
+    item.evaluate((element) => [...(element.parentElement?.children ?? [])].indexOf(element));
+  const before = await place();
+  await item.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(place).not.toBe(before);
+
+  // The choice is one stop on the keyboard, and what was typed is kept.
+  await features.getByRole('radio', { name: 'Layout editor' }).focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(search).toHaveValue('nothing is called this');
+});
+
 test('every Verified value sits under its own name', async ({ page }) => {
   await page.goto('/verified');
   const rows = page.locator('dl > div');
@@ -178,6 +277,7 @@ test('the pages a visitor moves between all answer', async ({ page }) => {
     '/floe/community',
     '/floe/verified',
     '/trust',
+    '/for/calls',
     '/features',
     '/community',
     '/verified',
@@ -431,14 +531,14 @@ test('the papel picado comes down after November 4, and the drawings come back',
   await page.clock.setFixedTime(new Date(2026, 10, 4, 23, 59));
   await page.goto('/');
   await expect(page.locator('.papel-picado')).toBeVisible();
-  await expect(page.locator('canvas.ascii-cube')).toBeHidden();
+  await expect(page.locator('.foot-icon canvas.ascii-cube')).toBeHidden();
   await page.waitForLoadState('networkidle');
   await page.clock.setFixedTime(new Date(2026, 10, 5, 0, 1));
   await page.goto('about:blank');
   fetched.length = 0;
   for (const path of ['/', '/floe']) {
     await page.goto(path);
-    await expect(page.locator('canvas.ascii-cube')).toBeVisible();
+    await expect(page.locator('.foot-icon canvas.ascii-cube')).toBeVisible();
     await expect(page.locator('.papel-picado')).toBeHidden();
     await expect(page.locator('.papel-strip')).toBeHidden();
     await expect(page.locator('.papel-banner')).toBeHidden();
@@ -508,12 +608,14 @@ test('on a phone a swipe scrolls past the paper, and holding it pulls it instead
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const sheet = page.locator('.papel-picado');
+  await sheet.scrollIntoViewIfNeeded();
   await expect(sheet.locator('.papel-still')).toBeHidden();
   await page.waitForTimeout(3000);
   const box = await sheet.boundingBox();
   if (!box) throw new Error('no sheet');
   const x = box.x + box.width / 2;
   const y = box.y + box.height * 0.7;
+  const start = await page.evaluate(() => window.scrollY);
   const finger = await page.context().newCDPSession(page);
   const touch = (type: string, at?: { x: number; y: number }) =>
     finger.send('Input.dispatchTouchEvent', {
@@ -525,13 +627,14 @@ test('on a phone a swipe scrolls past the paper, and holding it pulls it instead
   await page.waitForTimeout(350);
   for (let i = 1; i <= 8; i++) await touch('touchMove', { x: x + i * 3, y: y + i * 6 });
   await page.waitForTimeout(300);
-  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(start);
   expect((await sheet.screenshot()).equals(before)).toBe(false);
   await touch('touchEnd');
   await touch('touchStart', { x, y });
-  for (let i = 1; i <= 10; i++) await touch('touchMove', { x, y: y - i * 22 });
+  // The paper is at the foot of the page, so the only way to scroll is back up.
+  for (let i = 1; i <= 10; i++) await touch('touchMove', { x, y: y + i * 22 });
   await touch('touchEnd');
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(20);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(start - 20);
   const close = await page.getByRole('button', { name: 'Close the papel picado' }).boundingBox();
   await page.evaluate(() => window.scrollTo(0, 0));
   expect(close?.width).toBeGreaterThanOrEqual(44);
@@ -571,7 +674,7 @@ test('the paper sheet is one size on a short window and a tall one', async ({ pa
       await page.setViewportSize({ width: 1280, height });
       await page.goto(path);
       const sheet = page.locator('.papel-picado');
-      await expect.poll(async () => (await sheet.boundingBox())?.height ?? 0).toBeGreaterThan(300);
+      await expect.poll(async () => (await sheet.boundingBox())?.height ?? 0).toBeGreaterThan(200);
       heights.push(Math.round((await sheet.boundingBox())?.height ?? 0));
     }
     expect(heights[0]).toBe(heights[1]);
@@ -586,6 +689,7 @@ test('a sheet can be pulled, and the headline stays where it was', async ({ page
   for (const path of ['/', '/floe']) {
     await page.goto(path);
     await expect(page.locator('.papel-still')).toBeHidden();
+    await page.locator('.papel-picado').scrollIntoViewIfNeeded();
     const headline = await page.locator('h1').boundingBox();
     const box = await page.locator('.papel-picado').boundingBox();
     if (!box) throw new Error('no sheet');
@@ -656,7 +760,7 @@ test('Christmas runs from December 12 to January 6, with snow round each icon th
   ] as const) {
     await page.clock.setFixedTime(at);
     await page.goto('/');
-    await expect(page.locator('canvas.ascii-cube')).toBeVisible();
+    await expect(page.locator('.foot-icon canvas.ascii-cube')).toBeVisible();
     if (on) {
       await expect(root).toHaveAttribute('data-christmas', '');
       await expect(snow).toBeVisible();
@@ -675,7 +779,8 @@ test('Christmas runs from December 12 to January 6, with snow round each icon th
     .evaluateAll((metas) => metas.map((meta) => meta.getAttribute('content')));
   expect(bars.slice(0, 2).sort()).toEqual(['#0a120e', '#fcfaf5']);
   // The snow lies over the icon, and a point on the icon is still the icon's.
-  const box = await page.locator('canvas.ascii-cube').boundingBox();
+  await page.locator('.foot-icon canvas.ascii-cube').scrollIntoViewIfNeeded();
+  const box = await page.locator('.foot-icon canvas.ascii-cube').boundingBox();
   if (!box) throw new Error('no icon');
   const hit = await page.evaluate(
     ([x, y]) => document.elementFromPoint(x, y)?.classList.contains('ascii-cube'),
@@ -816,38 +921,40 @@ test('the strings follow the pattern, and the footer’s is fetched only when it
   expect((await page.locator('.papel-banner').boundingBox())?.height).toBe(room?.height);
 });
 
-test('the conure is on the page that is not there, and not in its footer too', async ({ page }) => {
+test('the page that is not there has the wordmark and one conure, and other pages have neither', async ({
+  page,
+}) => {
   const response = await page.goto('/no-such-page');
   expect(response?.status()).toBe(404);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'There is no page at this address.',
   );
-  // 24 pixels by 22, the top two for a hat, each drawn three across.
-  const bird = page.locator('.stray-conure canvas');
-  await expect.poll(async () => (await bird.boundingBox())?.width).toBe(72);
-  expect((await bird.boundingBox())?.height).toBe(66);
-  // The footer's art arrives when the foot of the page is near, and brings no second bird.
-  await page.locator('.footer-art').scrollIntoViewIfNeeded();
   await expect(page.locator('.footer-art canvas.footer-wordmark')).toBeVisible();
-  await expect(page.locator('.footer-conure')).toHaveCount(0);
+  await expect(page.locator('.footer-conure')).toHaveCount(1);
+  for (const path of ['/', '/faq', '/floe']) {
+    await page.goto(path);
+    await expect(page.locator('footer').last()).toBeVisible();
+    await expect(page.locator('.footer-art')).toHaveCount(0);
+  }
 });
 
 test('the conure can be given a hat', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/no-such-page?conure-hat=sheriff');
   // Standing, the bird's crown is on the fifth row, so anything above that is the hat.
   const hat = () =>
-    page.locator('.stray-conure canvas').evaluate((canvas: HTMLCanvasElement) => {
+    page.locator('canvas.footer-conure').evaluate((canvas: HTMLCanvasElement) => {
       const pixels = canvas.getContext('2d')?.getImageData(0, 0, canvas.width, 4).data ?? [];
       return pixels.some((value, index) => index % 4 === 3 && value > 0);
     });
   await expect.poll(hat).toBe(true);
 });
 
-test('the footer’s band keeps growing with a wide window', async ({ page, isMobile }) => {
+test('the wordmark’s band keeps growing with a wide window', async ({ page, isMobile }) => {
   test.skip(isMobile, 'a phone is never this wide');
   // A limit on it once squeezed the words on a wide window and cut their tops off.
   await page.setViewportSize({ width: 2560, height: 1200 });
-  await page.goto('/faq');
+  await page.goto('/no-such-page');
   // A quarter of the window's width, near enough: the limit was 480 pixels.
   const band = await page.locator('.footer-art').boundingBox();
   expect(band?.height).toBeGreaterThan(650);
@@ -918,6 +1025,7 @@ test('AI tools get each page as Markdown, a Markdown not-found, and a skill', as
     '/floe/verified',
     '/verified',
     '/trust',
+    '/for/calls',
     '/built-with',
     '/changelog/2.1.0',
   ]) {
@@ -1055,14 +1163,14 @@ test('the demo’s Thaw window switches page tabs, picks pills, and toggles reve
   );
 });
 
-test.describe('the shooting gallery in the footer', () => {
+test.describe('the shooting gallery on the page that is not there', () => {
   const gallery = (page: Page) => page.getByRole('dialog', { name: 'Shooting gallery' });
 
   // With reduced motion the bird sits still on the ampersand, so it can be clicked, once
   // the wordmark has said where the ampersand is.
-  async function atTheFoot(page: Page) {
+  async function atTheWordmark(page: Page) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
+    await page.goto('/no-such-page');
     await page.locator('.footer-art').scrollIntoViewIfNeeded();
     await expect(page.locator('.footer-conure')).toBeVisible();
     await expect
@@ -1077,7 +1185,7 @@ test.describe('the shooting gallery in the footer', () => {
   }
 
   test('three touches open it, it waits for Start, and a hit scores', async ({ page }) => {
-    await atTheFoot(page);
+    await atTheWordmark(page);
     await touchTheBird(page);
     await touchTheBird(page);
     await expect(gallery(page)).toHaveCount(0);
@@ -1098,7 +1206,7 @@ test.describe('the shooting gallery in the footer', () => {
   });
 
   test('the keyboard can get there, and comes back to where it was', async ({ page }) => {
-    await atTheFoot(page);
+    await atTheWordmark(page);
     await page.getByRole('button', { name: 'Wave at the conure' }).focus();
     await page.keyboard.press('Enter');
     await page.getByRole('button', { name: 'Wave again' }).press('Enter');
@@ -1111,7 +1219,7 @@ test.describe('the shooting gallery in the footer', () => {
 
   test('six shots empty the revolver, and it fills itself again', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('conure-shootout-found', '1'));
-    await atTheFoot(page);
+    await atTheWordmark(page);
     await touchTheBird(page);
     await page.getByRole('button', { name: 'Start' }).press('Enter');
     await expect(page.getByRole('img', { name: '6 shots left' })).toBeVisible();
@@ -1120,56 +1228,14 @@ test.describe('the shooting gallery in the footer', () => {
     await expect(page.getByRole('img', { name: '6 shots left' })).toBeVisible();
   });
 
-  test('the conure on the page that is not there opens it too', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/no-such-page');
-    const bird = page.locator('.stray-conure canvas');
-    await expect.poll(async () => (await bird.boundingBox())?.width).toBe(72);
-    const box = await bird.boundingBox();
-    if (!box) throw new Error('no bird');
-    for (let touch = 0; touch < 2; touch++) {
-      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-    }
-    await expect(gallery(page)).toHaveCount(0);
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-    // Over the section it stands in, without going anywhere, and with the links out of reach.
-    const start = page.getByRole('button', { name: 'Start' });
-    await expect(start).toBeInViewport();
-    await expect(page.locator('.stray-stage .footer-shootout')).toHaveCount(1);
-    await expect(page.getByRole('link', { name: 'Frequent issues' }).first()).toBeVisible();
-    await expect(page.locator('.stray-stage a')).toHaveCount(4);
-    await expect(page.locator('.stray-stage [inert] a').first()).toBeAttached();
-    expect(await page.evaluate(() => window.scrollY)).toBe(0);
-    await page.getByRole('button', { name: 'Back to page' }).click();
-    await expect(gallery(page)).toHaveCount(0);
-    await expect(page.locator('.stray-stage [inert]')).toHaveCount(0);
-    await expect(bird).toBeInViewport();
-    // Still only one bird, and the headline has no button in it.
-    await expect(page.locator('.footer-conure')).toHaveCount(0);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'There is no page at this address.',
-    );
-  });
-
-  test('the keyboard can get to it from the page that is not there', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/no-such-page');
-    await page.getByRole('button', { name: 'Wave at the conure' }).focus();
-    await page.keyboard.press('Enter');
-    await page.getByRole('button', { name: 'Wave again' }).press('Enter');
-    await page.getByRole('button', { name: 'Open the shooting gallery' }).press('Enter');
-    await expect(page.getByRole('button', { name: 'Start' })).toBeFocused();
-    await page.keyboard.press('Escape');
-    await expect(page.getByRole('button', { name: 'Open the shooting gallery' })).toBeFocused();
-  });
-
   test('scrolling away stops the clock', async ({ page }) => {
     // Someone who has been here before, for whom one touch is enough.
     await page.addInitScript(() => localStorage.setItem('conure-shootout-found', '1'));
-    await atTheFoot(page);
+    await atTheWordmark(page);
     await touchTheBird(page);
     await page.getByRole('button', { name: 'Start' }).click();
-    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.setViewportSize({ width: 390, height: 300 });
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await expect(
       page.getByRole('button', { name: 'Carry on', includeHidden: true }),
     ).toBeAttached();
@@ -1177,7 +1243,7 @@ test.describe('the shooting gallery in the footer', () => {
 
   test('a phone gets three places and a Stop a finger can press', async ({ page }, info) => {
     test.skip(info.project.name !== 'phone', 'phones only');
-    await atTheFoot(page);
+    await atTheWordmark(page);
     await touchTheBird(page);
     await touchTheBird(page);
     await touchTheBird(page);

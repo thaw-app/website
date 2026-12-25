@@ -10,6 +10,16 @@
     "votes": 0
   },
   {
+    "number": 169,
+    "title": "Support Raycast Script Command argument types and options (password, dropdown, percentEncoded)",
+    "votes": 0
+  },
+  {
+    "number": 168,
+    "title": "Inline argument input UI for Script Commands (Tab, alias, hotkey, and required validation)",
+    "votes": 0
+  },
+  {
     "number": 123,
     "title": "Add your own folders to file search, and search inside files",
     "votes": 0

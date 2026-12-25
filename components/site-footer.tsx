@@ -1,23 +1,15 @@
-import Image from 'next/image';
 import community from '@/lib/community.json';
+import floeCommunity from '@/lib/floe-community.json';
 import { feedUrl } from '@/lib/releases';
-import {
-  changelogUrl,
-  compact,
-  docsRoute,
-  links,
-  type ProductSlug,
-  products,
-  repoUrl,
-} from '@/lib/shared';
-import { FooterArt } from './footer-art';
+import { changelogUrl, docsRoute, links, type ProductSlug, products, repoUrl } from '@/lib/shared';
+import { AsciiName } from './ascii-name';
 import { IntentLink } from './intent-link';
 import { PapelBanner } from './papel-banner';
+import './site-footer.css';
 
 interface Foot {
   about: string;
-  /** How many stars the repository has, where the sync reads it. */
-  stars?: number;
+  numbers: { value?: number; label: string; unit: string }[];
   license: string;
   columns: { title: string; links: { text: string; href: string }[] }[];
   policies: { text: string; href: string }[];
@@ -52,17 +44,56 @@ function FootLink({
   );
 }
 
+// Read by the sync when the site is built; one that could not be read is left out.
+const numbers = (read: {
+  stars?: number;
+  downloads?: number;
+  homebrewYear?: number;
+  issuesFixed?: number;
+}) =>
+  [
+    { value: read.stars, label: 'Stars', unit: 'on GitHub' },
+    { value: read.downloads, label: 'Downloads', unit: 'updates included' },
+    { value: read.homebrewYear, label: 'Homebrew', unit: 'installs in a year' },
+    { value: read.issuesFixed, label: 'Issues fixed', unit: 'on GitHub' },
+  ].filter(({ value }) => typeof value === 'number');
+
+const grouped = new Intl.NumberFormat('en');
+
+/** A number whose digits roll up to it as it comes into view. */
+function Rolling({ value }: { value: number }) {
+  const text = grouped.format(value);
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden className="foot-roll">
+        {[...text].map((mark, at) => {
+          const place = text.length - at;
+          return mark === ',' ? (
+            <span key={place}>,</span>
+          ) : (
+            <span
+              key={place}
+              className="foot-digit"
+              style={{ '--digit': mark } as React.CSSProperties}
+            />
+          );
+        })}
+      </span>
+    </>
+  );
+}
+
 const thawDocs = `${docsRoute}/thaw`;
 const floeDocs = `${docsRoute}/floe`;
 
-// The whole site at a glance, in columns, as a map of it: the product, its docs, the people
-// and the project's rules. Thaw's are seven or eight to a column;
-// Floe's are shorter, as Floe has fewer pages.
+// The whole site at a glance, in columns, as a map of it: the product, its docs and the people.
+// Thaw has a column more than Floe, as it has more pages.
 const feet: Record<ProductSlug, Foot> = {
   thaw: {
     about:
       'The open source menu bar manager for macOS. It is free, it doesn’t track you, and you don’t need an account.',
-    stars: typeof community.stars === 'number' ? community.stars : undefined,
+    numbers: numbers(community),
     license: 'GPL-3.0',
     columns: [
       {
@@ -70,14 +101,20 @@ const feet: Record<ProductSlug, Foot> = {
         links: [
           { text: 'Install', href: '/#install' },
           { text: 'Try it in your browser', href: '/#try' },
-          { text: 'Questions', href: '/faq' },
           { text: 'Features', href: '/features' },
+          { text: 'Thaw on a call', href: '/for/calls' },
+          { text: 'Questions', href: '/faq' },
+          { text: 'Floe, the launcher', href: '/floe' },
+        ],
+      },
+      {
+        title: 'Project',
+        links: [
           { text: 'Changelog', href: '/changelog' },
           { text: 'Release feed', href: feedUrl('thaw') },
           { text: 'Roadmap', href: '/roadmap' },
           { text: 'Built with', href: '/built-with' },
           { text: 'Icon generator', href: '/generate' },
-          { text: 'Floe, the launcher', href: '/floe' },
         ],
       },
       {
@@ -118,6 +155,7 @@ const feet: Record<ProductSlug, Foot> = {
   floe: {
     about:
       'The open source launcher for macOS. It is free, it has no analytics, and you don’t need an account.',
+    numbers: numbers(floeCommunity),
     license: 'AGPL-3.0',
     columns: [
       {
@@ -167,49 +205,55 @@ const feet: Record<ProductSlug, Foot> = {
   },
 };
 
-/** The foot of every page outside the docs: what the product is, a map of the site, and its licence. */
-export function SiteFooter({
-  product = 'thaw',
-  conure = true,
-}: {
-  product?: ProductSlug;
-  /** Whether the conure comes by. Not on a page where it is already somewhere else. */
-  conure?: boolean;
-}) {
-  const { about, stars, license, columns, policies } = feet[product];
-  const { name, icon, branch } = products[product];
+/**
+ * The foot of every page outside the docs: the product and its numbers, the map of the site, and
+ * at the very bottom its name and its icon in characters, together as wide as the page.
+ */
+export function SiteFooter({ product = 'thaw' }: { product?: ProductSlug }) {
+  const { about, license, columns, policies, numbers: counted } = feet[product];
+  const { name, branch } = products[product];
   const repo = repoUrl(product);
   return (
-    <footer className="border-t">
+    <footer className="site-footer">
       <PapelBanner />
-      <div className="grid w-full gap-x-16 gap-y-12 px-6 py-14 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:px-10">
+      <div className="flex flex-col justify-between gap-x-16 gap-y-14 px-(--page-inset,1.5rem) pt-20 lg:pt-28 xl:flex-row">
         <div className="flex flex-col items-start gap-5">
-          <Image src={icon} alt="" width={32} className="size-8" />
-          <p className="max-w-sm text-fd-muted-foreground text-pretty">{about}</p>
-          <a
-            href={repo}
-            className="tap press flex items-center gap-3 border px-3.5 py-2 text-sm font-medium transition-colors hover:bg-fd-accent"
-          >
-            Star {name} on GitHub
-            {stars !== undefined && (
-              <span className="text-fd-muted-foreground">{compact.format(stars)}</span>
+          <p className="font-display text-3xl font-semibold tracking-tight">{name}</p>
+          <p className="max-w-[26rem] text-sm leading-relaxed text-fd-muted-foreground text-pretty">
+            {about}{' '}
+            <a href={repo} className="tap whitespace-nowrap text-fd-foreground link">
+              Star {name} on GitHub
+            </a>
+          </p>
+          <ul aria-label={`${name} in numbers`} className="foot-numbers">
+            {counted.map(
+              ({ value, label, unit }) =>
+                value !== undefined && (
+                  <li key={label}>
+                    <span className="text-lg leading-snug font-medium tracking-tight">
+                      <Rolling value={value} />
+                    </span>
+                    <span className="text-sm">{label}</span>
+                    <span className="text-xs text-fd-muted-foreground">{unit}</span>
+                  </li>
+                ),
             )}
-          </a>
+          </ul>
         </div>
 
         <nav
           aria-label="Site map"
-          className="grid grid-cols-2 gap-x-10 gap-y-10 sm:grid-cols-3 lg:gap-x-16"
+          className="grid grid-cols-2 gap-x-6 gap-y-10 md:auto-cols-auto md:grid-flow-col md:grid-cols-none md:gap-x-10 2xl:gap-x-14"
         >
           {columns.map((column) => (
             <div key={column.title} className="flex flex-col gap-3">
-              <h2 className="text-sm font-medium">{column.title}</h2>
-              <ul className="flex flex-col gap-2 text-sm text-fd-muted-foreground">
+              <h2 className="text-sm text-fd-muted-foreground">{column.title}</h2>
+              <ul className="flex flex-col gap-2 text-[0.9375rem] leading-snug">
                 {column.links.map((link) => (
                   <li key={link.text}>
                     <FootLink
                       href={link.href}
-                      className="tap transition-colors hover:text-fd-foreground"
+                      className="tap transition-colors hover:text-fd-muted-foreground"
                     >
                       {link.text}
                     </FootLink>
@@ -221,33 +265,34 @@ export function SiteFooter({
         </nav>
       </div>
 
-      <div className="border-t">
-        <div className="flex w-full flex-wrap items-baseline justify-between gap-x-8 gap-y-3 px-6 py-5 text-sm text-fd-muted-foreground lg:px-10">
-          <p>
-            © {new Date().getFullYear()} {name}. Open source under the{' '}
-            <a href={`${repo}/blob/${branch}/LICENSE`} className="tap text-fd-foreground link">
-              {license} licence
-            </a>
-            .
-          </p>
-          <ul className="flex flex-wrap gap-x-6 gap-y-2">
-            {policies.map((policy) => (
-              <li key={policy.text}>
-                <FootLink
-                  href={policy.href}
-                  className="tap transition-colors hover:text-fd-foreground"
-                >
-                  {policy.text}
-                </FootLink>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <div className="foot-rules mt-16 flex text-center flex-wrap items-baseline justify-center gap-x-6 gap-y-2 border-t px-6 pt-6 text-sm text-fd-muted-foreground">
+        <p>
+          © {new Date().getFullYear()} {name}. Open source under the{' '}
+          <a
+            href={`${repo}/blob/${branch}/LICENSE`}
+            className="tap whitespace-nowrap text-fd-foreground link"
+          >
+            {license} licence
+          </a>
+          .
+        </p>
+        <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2">
+          {policies.map((policy) => (
+            <li key={policy.text}>
+              <FootLink
+                href={policy.href}
+                className="tap transition-colors hover:text-fd-foreground"
+              >
+                {policy.text}
+              </FootLink>
+            </li>
+          ))}
+        </ul>
       </div>
 
-      {/* Both products' names in moving type, running off the bottom of the page, with a
-          conure that comes by to sit on them. */}
-      <FooterArt conure={conure} />
+      <div className="foot-name" data-product={product}>
+        <AsciiName product={product} name={name} />
+      </div>
     </footer>
   );
 }

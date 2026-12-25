@@ -1,11 +1,35 @@
 @import "tailwindcss";
 @import "fumadocs-ui/css/neutral.css";
 @import "fumadocs-ui/css/preset.css";
+@import "../components/open-page.css";
 
 @theme {
   --font-sans: var(--font-text), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-text), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-code), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/*
+ * The site is set in Innovator Grotesk where the build had its files (scripts/fetch-fonts.mjs),
+ * and in Schibsted Grotesk where it did not. It has two weights here: Medium stands in for
+ * everything bolder.
+ */
+@font-face {
+  font-family: "Innovator Grotesk";
+  src: url("/fonts/InnovatorGrotesk-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Innovator Grotesk";
+  src: url("/fonts/InnovatorGrotesk-Medium.woff2") format("woff2");
+  font-weight: 500 700;
+  font-display: swap;
+}
+
+html.innovator {
+  --font-text: "Innovator Grotesk", "Schibsted Grotesk";
 }
 
 /*
@@ -1125,7 +1149,12 @@ html > body[data-scroll-locked] {
   height: calc(24vw + 5rem);
 }
 
-/* The conure on the footer's wordmark: 24 pixels by 22, the top two for a hat, drawn large with hard edges.
+/* On the blue by day the gradient's deep colours are too near the ground to be read. */
+html:not(.dark) .footer-light {
+  filter: brightness(1.4);
+}
+
+/* The conure on the wordmark: 24 pixels by 22, the top two for a hat, drawn large with hard edges.
    The wordmark says where the letters' tops are and how big one of its pixels should be. */
 .footer-conure {
   width: calc(24 * var(--pixel, 4px));
@@ -1138,28 +1167,6 @@ html > body[data-scroll-locked] {
   will-change: translate;
   /* Over the words, not behind them. */
   z-index: 1;
-}
-
-/* The same bird at the end of the 404 page's headline, standing on the line the words sit
-   on: its feet are 13 pixels down the picture, and its tail hangs below the line. The box
-   in the line is only as wide as its body, so the tail's tip does not push it off the words. */
-.stray-conure {
-  --pixel: 3px;
-  position: relative;
-  display: inline-block;
-  width: calc(13 * var(--pixel));
-  height: 0;
-  margin-inline-start: 0.2em;
-}
-
-.stray-conure > canvas {
-  position: absolute;
-  bottom: calc(-7 * var(--pixel));
-  left: calc(-4 * var(--pixel));
-  width: calc(24 * var(--pixel));
-  max-width: none;
-  height: calc(22 * var(--pixel));
-  image-rendering: pixelated;
 }
 
 /* The keyboard's way to the conure: out of sight until it has the focus, then a small note,
@@ -1184,14 +1191,14 @@ html > body[data-scroll-locked] {
   overflow: hidden;
 }
 
-/* In the corner of the footer. */
+/* In the corner of the art. */
 .footer-art .conure-wave {
   top: auto;
   bottom: 0.5rem;
   left: 0.5rem;
 }
 
-/* The shooting gallery the conure opens over the footer. A desert fades in over the wordmark,
+/* The shooting gallery the conure opens over the wordmark. A desert fades in over the wordmark,
    which comes back when the game closes. Everything is drawn in one size of pixel, a whole
    number of the screen's: the conure stands at the left, and the icons come up from behind
    crates and barrels at the right, each drawn to fit that pixel. */
@@ -1212,12 +1219,6 @@ html > body[data-scroll-locked] {
    The ring the page gives anything focused would only frame it. */
 .footer-shootout:focus-visible {
   outline: none;
-}
-
-/* On the page for an address that is no page, it opens over the section the conure is in,
-   which is given the height the game wants. */
-.stray-stage[data-shootout] {
-  min-height: 20rem;
 }
 
 @keyframes shootout-in {
@@ -1353,10 +1354,6 @@ html > body[data-scroll-locked] {
 @media (max-width: 639px) {
   .footer-art[data-shootout] {
     height: max(calc(24vw + 5rem), 22rem);
-  }
-
-  .stray-stage[data-shootout] {
-    min-height: 22rem;
   }
 
   .footer-shootout {
@@ -1797,6 +1794,21 @@ h1.font-display {
   letter-spacing: -0.03em;
 }
 
+html.innovator h1.font-display {
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+
+/*
+ * What is read at length, the docs and the release notes, is set a little larger and looser than
+ * the rest of the site.
+ */
+:is(#nd-page .prose, .release-notes)
+  :is(p, li, blockquote):not(:where(.not-prose, .not-prose *, .callout *, table *)) {
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
 /* A ruled grid with a small plus where its lines cross, as on a drawing: it says the grid
    was set out and not left to fall. Each cell draws the four at its own corners, so a
    neighbour's land on the same spots and the edges get theirs too. */
@@ -1901,6 +1913,18 @@ h1.font-display {
 
 /* The header's logo starts where the page's text starts, and its last icon ends where
    the page's content ends: the same side padding as the columns under it. */
+/* Every page's name fits beside the search in a window between a phone and a tablet. */
+@media (min-width: 40rem) and (max-width: 50rem) {
+  #nd-nav > nav > div > ul {
+    gap: 0;
+    padding-inline: 0.25rem;
+  }
+
+  #nd-nav > nav > div > ul a {
+    padding-inline: 0.25rem;
+  }
+}
+
 #nd-nav > nav > div {
   padding-inline: 1.5rem;
 }

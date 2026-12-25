@@ -64,7 +64,7 @@ export function ReleaseSteps({ product, url }: { product: string; url: string })
   ];
   if (!steps.some((step) => step.page)) return null;
   return (
-    <nav aria-label="Releases before and after this one" className="not-prose">
+    <nav aria-label="Releases before and after this one" className="not-prose part">
       {/* A ruled pair with the site's crossings, the earlier left and the later right. */}
       <ul className="crossed grid-cols-2">
         {steps.map(({ label, page }) => (
@@ -182,9 +182,8 @@ export function VersionReleases({ product, version }: { product: string; version
 }
 
 /**
- * The changelog in three numbers, as a line over the releases: how many releases, and how
- * much they list as new and as fixed. A line and not a row of cells, so the first release
- * is not pushed off the screen by figures about releases. A product with only a handful of
+ * The changelog in three numbers, on a panel beside the page's head: how many releases, and
+ * how much they list as new and as fixed. A product with only a handful of
  * releases has nothing here worth counting, and is shown none.
  */
 function ReleaseNumbers({ pages, since }: { pages: ReleasePage[]; since?: string }) {
@@ -206,15 +205,14 @@ function ReleaseNumbers({ pages, since }: { pages: ReleasePage[]; since?: string
   ].filter((number) => number.value > 0);
 
   return (
-    <p className="not-prose mb-5 flex flex-wrap items-baseline gap-x-8 gap-y-1 text-fd-muted-foreground">
-      {numbers.map((number) => (
-        <span key={number.label}>
-          <span className="font-display text-2xl font-semibold tracking-tight text-fd-foreground">
-            {compact.format(number.value)}
-          </span>{' '}
-          {number.label}
-        </span>
-      ))}
+    <p className="part part-numbers text-fd-muted-foreground">
+      <span className="flex flex-wrap gap-x-10 gap-y-5">
+        {numbers.map((number) => (
+          <span key={number.label}>
+            <b>{compact.format(number.value)}</b> {number.label}
+          </span>
+        ))}
+      </span>
       <span className="text-sm">
         {since && `Since ${longDate(since)}, `}
         {since ? 'counted' : 'Counted'} from each release’s notes.
@@ -260,20 +258,16 @@ export async function ReleaseList({ product }: { product: ProductSlug }) {
               key={page.url}
               data-os={macosVersions(release.os).join(' ') || undefined}
               data-channel={channelKey(release.channel)}
-              className="release-entry grid gap-y-4 border-t py-10 lg:grid-cols-[13.5rem_minmax(0,1fr)]"
+              className="release-entry part part-latest"
             >
-              {/* Its number and date, and who it credits: no more, so the column reads as a
-                  timeline. On a phone they are one wrapped line, so the notes are not pushed a
-                  screen down; beside the notes they stand in a column. */}
-              <div className="not-prose flex flex-row flex-wrap items-center gap-x-3 gap-y-1 self-start lg:sticky lg:top-24 lg:flex-col lg:items-start lg:gap-2 lg:pe-10">
-                <div className="basis-full lg:basis-auto">
-                  <Link
-                    href={page.url}
-                    className="tap bg-(--release-2)/12 px-2.5 py-1 font-mono text-sm text-(--release-2) transition-colors hover:bg-(--release-2)/20"
-                  >
-                    {release.tag}
-                  </Link>
-                </div>
+              {/* Its number, large, its date and who it credits, which stay beside the notes. */}
+              <div className="not-prose flex flex-col items-start gap-2 self-start lg:sticky lg:top-20">
+                <Link
+                  href={page.url}
+                  className="release-version underline-offset-8 hover:underline hover:decoration-1"
+                >
+                  {release.tag}
+                </Link>
                 {release.date && (
                   <time dateTime={release.date} className="text-sm text-fd-muted-foreground">
                     {longDate(release.date)}
@@ -281,11 +275,7 @@ export async function ReleaseList({ product }: { product: ProductSlug }) {
                 )}
                 {/* Who the notes credit: a release is its people as much as its number. */}
                 {release.people && (
-                  <ReleasePeople
-                    people={release.people}
-                    max={14}
-                    className="mt-1 basis-full lg:mt-2 lg:max-w-44"
-                  />
+                  <ReleasePeople people={release.people} max={14} className="mt-2 lg:max-w-64" />
                 )}
               </div>
 

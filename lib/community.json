@@ -1,24 +1,24 @@
 {
-  "stars": 13354,
-  "downloads": 702775,
-  "homebrewYear": 35684,
+  "stars": 13409,
+  "downloads": 736565,
+  "homebrewYear": 37847,
   "discord": 421,
-  "contributors": 81,
-  "releases": 101,
-  "issuesFixed": 646,
+  "contributors": 83,
+  "releases": 104,
+  "issuesFixed": 662,
   "readOn": {
-    "stars": "2026-12-21",
-    "downloads": "2026-12-21",
-    "homebrewYear": "2026-12-21",
-    "discord": "2026-12-21",
-    "contributors": "2026-12-21",
-    "releases": "2026-12-21",
-    "issuesFixed": "2026-12-21",
-    "bestPractices": "2026-12-21",
-    "baseline": "2026-12-21",
-    "scorecard": "2026-12-21",
-    "coverage": "2026-12-21",
-    "field": "2026-12-21"
+    "stars": "2026-12-25",
+    "downloads": "2026-12-25",
+    "homebrewYear": "2026-12-25",
+    "discord": "2026-12-25",
+    "contributors": "2026-12-25",
+    "releases": "2026-12-25",
+    "issuesFixed": "2026-12-25",
+    "bestPractices": "2026-12-25",
+    "baseline": "2026-12-25",
+    "scorecard": "2026-12-25",
+    "coverage": "2026-12-25",
+    "field": "2026-12-25"
   },
   "people": [
     {
@@ -29,7 +29,7 @@
     {
       "login": "diazdesandi",
       "avatar": "https://avatars.githubusercontent.com/u/17421494?v=4",
-      "commits": 617
+      "commits": 629
     },
     {
       "login": "7a6163",
@@ -62,6 +62,11 @@
       "commits": 16
     },
     {
+      "login": "mackid1993",
+      "avatar": "https://avatars.githubusercontent.com/u/6147507?v=4",
+      "commits": 16
+    },
+    {
       "login": "looseboy",
       "avatar": "https://avatars.githubusercontent.com/u/1300794?v=4",
       "commits": 13
@@ -87,13 +92,13 @@
       "commits": 9
     },
     {
-      "login": "Mutzki13",
-      "avatar": "https://avatars.githubusercontent.com/u/116946734?v=4",
-      "commits": 8
-    },
-    {
       "login": "yatping",
       "avatar": "https://avatars.githubusercontent.com/u/15101928?v=4",
+      "commits": 9
+    },
+    {
+      "login": "Mutzki13",
+      "avatar": "https://avatars.githubusercontent.com/u/116946734?v=4",
       "commits": 8
     },
     {
@@ -127,6 +132,11 @@
       "commits": 5
     },
     {
+      "login": "arcaartem",
+      "avatar": "https://avatars.githubusercontent.com/u/1636649?v=4",
+      "commits": 4
+    },
+    {
       "login": "bytepl",
       "avatar": "https://avatars.githubusercontent.com/u/4518860?v=4",
       "commits": 4
@@ -150,6 +160,21 @@
       "login": "pengusto",
       "avatar": "https://avatars.githubusercontent.com/u/106893073?v=4",
       "commits": 4
+    },
+    {
+      "login": "jon-hotaisle",
+      "avatar": "https://avatars.githubusercontent.com/u/159235294?v=4",
+      "commits": 3
+    },
+    {
+      "login": "oenderg",
+      "avatar": "https://avatars.githubusercontent.com/u/76851476?v=4",
+      "commits": 3
+    },
+    {
+      "login": "oops-ai",
+      "avatar": "https://avatars.githubusercontent.com/u/255440804?v=4",
+      "commits": 3
     },
     {
       "login": "t4sh",
@@ -182,6 +207,11 @@
       "commits": 2
     },
     {
+      "login": "EncodeTS",
+      "avatar": "https://avatars.githubusercontent.com/u/16507370?v=4",
+      "commits": 2
+    },
+    {
       "login": "exsesx",
       "avatar": "https://avatars.githubusercontent.com/u/20399517?v=4",
       "commits": 2
@@ -189,11 +219,6 @@
     {
       "login": "jiayuqi7813",
       "avatar": "https://avatars.githubusercontent.com/u/63686458?v=4",
-      "commits": 2
-    },
-    {
-      "login": "jon-hotaisle",
-      "avatar": "https://avatars.githubusercontent.com/u/159235294?v=4",
       "commits": 2
     },
     {
@@ -237,11 +262,6 @@
       "commits": 2
     },
     {
-      "login": "a35hie",
-      "avatar": "https://avatars.githubusercontent.com/u/144263603?v=4",
-      "commits": 1
-    },
-    {
       "login": "AeroCrafter",
       "avatar": "https://avatars.githubusercontent.com/u/297073279?v=4",
       "commits": 1
@@ -252,43 +272,18 @@
       "commits": 1
     },
     {
-      "login": "andredlng",
-      "avatar": "https://avatars.githubusercontent.com/u/5942386?v=4",
-      "commits": 1
-    },
-    {
-      "login": "arcaartem",
-      "avatar": "https://avatars.githubusercontent.com/u/1636649?v=4",
-      "commits": 1
-    },
-    {
-      "login": "auspic7",
-      "avatar": "https://avatars.githubusercontent.com/u/36367286?v=4",
-      "commits": 1
-    },
-    {
-      "login": "BillChirico",
-      "avatar": "https://avatars.githubusercontent.com/u/13951316?v=4",
-      "commits": 1
-    },
-    {
-      "login": "cbguder",
-      "avatar": "https://avatars.githubusercontent.com/u/13085?v=4",
-      "commits": 1
-    },
-    {
       "login": "chaitanya-mutyala-git",
       "avatar": "https://avatars.githubusercontent.com/u/160207361?v=4",
       "commits": 1
     },
     {
-      "login": "commanderk33n",
-      "avatar": "https://avatars.githubusercontent.com/u/6609667?v=4",
+      "login": "cnicc",
+      "avatar": "https://avatars.githubusercontent.com/u/130982462?v=4",
       "commits": 1
     },
     {
-      "login": "davidnichols-ops",
-      "avatar": "https://avatars.githubusercontent.com/u/290871893?v=4",
+      "login": "coygeek",
+      "avatar": "https://avatars.githubusercontent.com/u/65363919?v=4",
       "commits": 1
     },
     {
@@ -297,13 +292,8 @@
       "commits": 1
     },
     {
-      "login": "eli-yip",
-      "avatar": "https://avatars.githubusercontent.com/u/40079533?v=4",
-      "commits": 1
-    },
-    {
-      "login": "EncodeTS",
-      "avatar": "https://avatars.githubusercontent.com/u/16507370?v=4",
+      "login": "dyxushuai",
+      "avatar": "https://avatars.githubusercontent.com/u/5157648?v=4",
       "commits": 1
     },
     {
@@ -312,13 +302,28 @@
       "commits": 1
     },
     {
-      "login": "hxu",
-      "avatar": "https://avatars.githubusercontent.com/u/38583?v=4",
+      "login": "fatmmouse",
+      "avatar": "https://avatars.githubusercontent.com/u/152198402?v=4",
+      "commits": 1
+    },
+    {
+      "login": "FormalSnake",
+      "avatar": "https://avatars.githubusercontent.com/u/90651091?v=4",
+      "commits": 1
+    },
+    {
+      "login": "gagan-baghel",
+      "avatar": "https://avatars.githubusercontent.com/u/78648366?v=4",
       "commits": 1
     },
     {
       "login": "johnnybakucz",
       "avatar": "https://avatars.githubusercontent.com/u/79059076?v=4",
+      "commits": 1
+    },
+    {
+      "login": "kmshiii",
+      "avatar": "https://avatars.githubusercontent.com/u/93958137?v=4",
       "commits": 1
     },
     {
@@ -337,8 +342,33 @@
       "commits": 1
     },
     {
+      "login": "MarcoTerzulli",
+      "avatar": "https://avatars.githubusercontent.com/u/48279455?v=4",
+      "commits": 1
+    },
+    {
+      "login": "Matlockhole",
+      "avatar": "https://avatars.githubusercontent.com/u/368238000?v=4",
+      "commits": 1
+    },
+    {
+      "login": "MattyB95",
+      "avatar": "https://avatars.githubusercontent.com/u/5563995?v=4",
+      "commits": 1
+    },
+    {
       "login": "mittal-gunjit",
       "avatar": "https://avatars.githubusercontent.com/u/115082306?v=4",
+      "commits": 1
+    },
+    {
+      "login": "mrclrchtr",
+      "avatar": "https://avatars.githubusercontent.com/u/16151098?v=4",
+      "commits": 1
+    },
+    {
+      "login": "Mujun05",
+      "avatar": "https://avatars.githubusercontent.com/u/147778917?v=4",
       "commits": 1
     },
     {
@@ -347,23 +377,8 @@
       "commits": 1
     },
     {
-      "login": "nk-tedo-001",
-      "avatar": "https://avatars.githubusercontent.com/u/144455088?v=4",
-      "commits": 1
-    },
-    {
-      "login": "oenderg",
-      "avatar": "https://avatars.githubusercontent.com/u/76851476?v=4",
-      "commits": 1
-    },
-    {
       "login": "OnurrUgur",
       "avatar": "https://avatars.githubusercontent.com/u/101659248?v=4",
-      "commits": 1
-    },
-    {
-      "login": "oops-ai",
-      "avatar": "https://avatars.githubusercontent.com/u/255440804?v=4",
       "commits": 1
     },
     {
@@ -382,13 +397,13 @@
       "commits": 1
     },
     {
-      "login": "SAY-5",
-      "avatar": "https://avatars.githubusercontent.com/u/240962040?v=4",
+      "login": "SakuraWang6",
+      "avatar": "https://avatars.githubusercontent.com/u/131519206?v=4",
       "commits": 1
     },
     {
-      "login": "ShiroKSH",
-      "avatar": "https://avatars.githubusercontent.com/u/218489957?v=4",
+      "login": "SAY-5",
+      "avatar": "https://avatars.githubusercontent.com/u/240962040?v=4",
       "commits": 1
     },
     {
@@ -402,13 +417,8 @@
       "commits": 1
     },
     {
-      "login": "subway-jack",
-      "avatar": "https://avatars.githubusercontent.com/u/82573713?v=4",
-      "commits": 1
-    },
-    {
-      "login": "TheBenMeadows",
-      "avatar": "https://avatars.githubusercontent.com/u/17035300?v=4",
+      "login": "Tsingv",
+      "avatar": "https://avatars.githubusercontent.com/u/34980893?v=4",
       "commits": 1
     },
     {
@@ -417,13 +427,13 @@
       "commits": 1
     },
     {
-      "login": "youradoptyd",
-      "avatar": "https://avatars.githubusercontent.com/u/328591558?v=4",
+      "login": "william-laverty",
+      "avatar": "https://avatars.githubusercontent.com/u/67033980?v=4",
       "commits": 1
     },
     {
-      "login": "ZeterMordio",
-      "avatar": "https://avatars.githubusercontent.com/u/90481663?v=4",
+      "login": "youradoptyd",
+      "avatar": "https://avatars.githubusercontent.com/u/328591558?v=4",
       "commits": 1
     }
   ],
@@ -462,12 +472,12 @@
   "assurance": {
     "bestPractices": "gold",
     "baseline": 3,
-    "scorecard": 9.2,
-    "coverage": 88,
+    "scorecard": 9.6,
+    "coverage": 86.7,
     "field": {
-      "projects": 15724,
-      "gold": 125,
-      "baseline3": 111
+      "projects": 15970,
+      "gold": 128,
+      "baseline3": 113
     }
   },
   "translators": [
@@ -476,8 +486,16 @@
       "flags": "🇮🇩",
       "people": [
         {
+          "name": "Adrao Apxan",
+          "username": "aarspar"
+        },
+        {
           "name": "Fauzan Alfi",
           "username": "fauzanalfi"
+        },
+        {
+          "name": "shiQi",
+          "username": "smile7pc"
         },
         {
           "name": "volcbs",
@@ -496,6 +514,10 @@
         {
           "name": "Matej Gottwald",
           "username": "wizaard88"
+        },
+        {
+          "name": "shiQi",
+          "username": "smile7pc"
         }
       ]
     },
@@ -534,6 +556,10 @@
         {
           "name": "Roland Schütz",
           "username": "RobMcRob24"
+        },
+        {
+          "name": "shiQi",
+          "username": "smile7pc"
         },
         {
           "name": "steppeBow",
@@ -582,6 +608,10 @@
           "username": "diazdesandi"
         },
         {
+          "name": "shiQi",
+          "username": "smile7pc"
+        },
+        {
           "name": "Tomás Pérez",
           "username": "tomy.perez"
         }
@@ -604,8 +634,16 @@
           "username": "corwrt"
         },
         {
+          "name": "Corentin Cras-Méneur",
+          "username": "cortig"
+        },
+        {
           "name": "Dahu-l-Arthropode",
           "username": "Dahu-l-Arthropode"
+        },
+        {
+          "name": "DaSNyB",
+          "username": "DaSNyB"
         },
         {
           "name": "fxmallen74",
@@ -630,6 +668,10 @@
         {
           "name": "rouxken",
           "username": "rouxken"
+        },
+        {
+          "name": "shiQi",
+          "username": "smile7pc"
         },
         {
           "name": "Théo Noël",
@@ -671,6 +713,10 @@
         {
           "name": "nisby",
           "username": "nisby"
+        },
+        {
+          "name": "shiQi",
+          "username": "smile7pc"
         }
       ]
     },
@@ -685,6 +731,10 @@
         {
           "name": "Reinhard Köppl",
           "username": "reinhardkoeppl"
+        },
+        {
+          "name": "shiQi",
+          "username": "smile7pc"
         },
         {
           "name": "subzonal-involutes",
@@ -711,6 +761,10 @@
         {
           "name": "SeBr28",
           "username": "SeBr28"
+        },
+        {
+          "name": "shiQi",
+          "username": "smile7pc"
         }
       ]
     },
@@ -737,6 +791,10 @@
         {
           "name": "Robert “Jędrula” Jędryszczak",
           "username": "ep09043"
+        },
+        {
+          "name": "shiQi",
+          "username": "smile7pc"
         }
       ]
     },
@@ -755,6 +813,10 @@
         {
           "name": "José Ricardo Fleury Oliveira",
           "username": "josericardo2"
+        },
+        {
+          "name": "shiQi",
+          "username": "smile7pc"
         },
         {
           "name": "Silvio Ferreira",
@@ -785,6 +847,10 @@
         {
           "name": "efehalilbeyoglu",
           "username": "efehalilbeyoglu"
+        },
+        {
+          "name": "shiQi",
+          "username": "smile7pc"
         }
       ]
     },
@@ -821,6 +887,10 @@
           "username": "str1k3r"
         },
         {
+          "name": "shiQi",
+          "username": "smile7pc"
+        },
+        {
           "name": "Snowman833",
           "username": "Snowman833"
         },
@@ -847,6 +917,10 @@
           "username": "sergey.bobrov83"
         },
         {
+          "name": "shiQi",
+          "username": "smile7pc"
+        },
+        {
           "name": "Slava Leleka",
           "username": "slava.leleka"
         },
@@ -867,6 +941,10 @@
         {
           "name": "Priesdelly Divinity",
           "username": "priesdelly"
+        },
+        {
+          "name": "shiQi",
+          "username": "smile7pc"
         }
       ]
     },
@@ -877,6 +955,10 @@
         {
           "name": "Nguyên Trọng Trần",
           "username": "nguyentrongdp192"
+        },
+        {
+          "name": "shiQi",
+          "username": "smile7pc"
         },
         {
           "name": "Tuan Nguyen",
@@ -907,6 +989,10 @@
         {
           "name": "Ryuichi Arafune",
           "username": "arafune"
+        },
+        {
+          "name": "shiQi",
+          "username": "smile7pc"
         },
         {
           "name": "Takeshi Nishimura",
@@ -945,6 +1031,10 @@
         {
           "name": "pybsh",
           "username": "pybsh"
+        },
+        {
+          "name": "shiQi",
+          "username": "smile7pc"
         }
       ]
     },
@@ -979,6 +1069,10 @@
         {
           "name": "Liu Weifeng",
           "username": "liuweifeng"
+        },
+        {
+          "name": "Max Zhang",
+          "username": "hqc8848"
         },
         {
           "name": "Noella",
@@ -1073,6 +1167,10 @@
         {
           "name": "Zhu",
           "username": "zhulameow"
+        },
+        {
+          "name": "謝昀捷",
+          "username": "jay950618"
         },
         {
           "name": "阿子",

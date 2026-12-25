@@ -169,9 +169,8 @@ export function RoadmapList({
             {here && <span className="text-sm font-medium text-(--product-ink)">You are here</span>}
           </div>
           {note && <p className="mt-1.5 max-w-2xl text-fd-muted-foreground text-pretty">{note}</p>}
-          {/* What is being finished now is ruled into cards, the one boxed thing on the
-              page, so it is what the eye lands on. Everything planned after it is set open
-              in columns by name, and a name opens on its sentence (hover-lines.tsx). */}
+          {/* What is being finished now is written out, a size up. Everything planned after it
+              is set in columns by name, and a name opens on its sentence (hover-lines.tsx). */}
           {state === 'now' ? (
             // An odd number in two columns would leave a hole at the end: the last takes the row.
             <div

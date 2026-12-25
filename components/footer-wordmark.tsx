@@ -144,7 +144,7 @@ const sunset = ['#6f32b9', '#e0679b', '#191d74', '#e52499', '#ffc193', '#ff746b'
 const christmas = ['#1d7a46', '#6fd39a', '#0b3d22', '#d7263d', '#ffd27a', '#8f1418'];
 
 /**
- * "thaw & floe" at the foot of the page. A field of characters drifts across
+ * "thaw & floe" on the page for an address that is no page. A field of characters drifts across
  * the band, lit from behind by a gradient of Thaw's oranges and Floe's blues, and the two names are set over it in the
  * site's own type, in the colour of the page: they read as clean shapes cut
  * out of the moving type. With reduced motion the field is one still frame.
@@ -383,7 +383,7 @@ export function FooterWordmark() {
     <>
       <div
         aria-hidden
-        className="absolute inset-0"
+        className="footer-light absolute inset-0"
         style={{
           background: `linear-gradient(100deg, ${colours[3]}, ${colours[4]} 30%, ${colours[1]} 68%, ${colours[0]})`,
         }}
@@ -391,7 +391,7 @@ export function FooterWordmark() {
       {shader && (
         <MeshGradient
           aria-hidden
-          className="absolute inset-0 size-full"
+          className="footer-light absolute inset-0 size-full"
           colors={colours}
           distortion={0.85}
           swirl={0.35}

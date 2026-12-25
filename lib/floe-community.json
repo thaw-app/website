@@ -1,30 +1,30 @@
 {
-  "stars": 319,
-  "downloads": 2984,
-  "homebrewYear": 88,
+  "stars": 334,
+  "downloads": 3150,
+  "homebrewYear": 123,
   "discord": 421,
   "contributors": 8,
   "releases": 16,
   "issuesFixed": 26,
   "readOn": {
-    "stars": "2026-12-21",
-    "downloads": "2026-12-21",
-    "homebrewYear": "2026-12-21",
-    "discord": "2026-12-21",
-    "contributors": "2026-12-21",
-    "releases": "2026-12-21",
-    "issuesFixed": "2026-12-21",
-    "bestPractices": "2026-12-21",
-    "baseline": "2026-12-21",
-    "scorecard": "2026-12-21",
-    "coverage": "2026-12-21",
-    "field": "2026-12-21"
+    "stars": "2026-12-25",
+    "downloads": "2026-12-25",
+    "homebrewYear": "2026-12-25",
+    "discord": "2026-12-25",
+    "contributors": "2026-12-25",
+    "releases": "2026-12-25",
+    "issuesFixed": "2026-12-25",
+    "bestPractices": "2026-12-25",
+    "baseline": "2026-12-25",
+    "scorecard": "2026-12-25",
+    "coverage": "2026-12-25",
+    "field": "2026-12-25"
   },
   "people": [
     {
       "login": "diazdesandi",
       "avatar": "https://avatars.githubusercontent.com/u/17421494?v=4",
-      "commits": 251
+      "commits": 254
     },
     {
       "login": "MintCollector",
@@ -34,7 +34,7 @@
     {
       "login": "milch",
       "avatar": "https://avatars.githubusercontent.com/u/279407?v=4",
-      "commits": 6
+      "commits": 7
     },
     {
       "login": "unsecretised",
@@ -78,11 +78,11 @@
     "bestPractices": "silver",
     "baseline": 3,
     "scorecard": 8.2,
-    "coverage": 88.9,
+    "coverage": 89.2,
     "field": {
-      "projects": 15724,
-      "gold": 125,
-      "baseline3": 111
+      "projects": 15970,
+      "gold": 128,
+      "baseline3": 113
     }
   },
   "translators": [],

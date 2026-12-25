@@ -10,12 +10,19 @@ export interface BarItem {
   /** Size of the item's artwork in points, without the slack around it. */
   w: number;
   h: number;
-  /** thaw is Thaw's own icon, clock the time, system one of Apple's, marker the New Items slot. */
+  /** thaw is Thaw's own icon, clock the time, system one of Apple's, marker the New Items slot,
+   * text an item that is words, as a calendar's or a player's can be. */
   kind?: string;
 }
 
 /** Every item by id, read from the real menu bar by reference/build-panes.cjs. */
-export const barItems = catalogue.items as Record<string, BarItem>;
+export const barItems: Record<string, BarItem> = {
+  ...(catalogue.items as Record<string, BarItem>),
+  // What the home page's call would rather not show (components/home/moments.tsx). No real app's.
+  'told-interview': { name: 'Job interview 3 PM', w: 0, h: 0, kind: 'text' },
+  'told-song': { name: '♫ Songs to Cry To', w: 0, h: 0, kind: 'text' },
+  'told-nap': { name: 'Nap in 9 min', w: 0, h: 0, kind: 'text' },
+};
 
 /**
  * Everything the menu bar does, in one place. The menu bar draws it, and the

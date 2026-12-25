@@ -1,0 +1,1060 @@
+/*
+ * The home page as of Thaw 3.1, in the app's own terms: round corners one inside another,
+ * capsules, the frost its items come and go under (RevealMotionPlan.swift) and the light that
+ * runs round an open bar (SearchFieldBeam.swift, its Sunset).
+ */
+:root:has(.home) {
+  --beam: #ff5537, #ffa02d, #ffc837, #ff9132, #fa4678, #eb3c5f, #ff5537;
+}
+
+@property --beam-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.home {
+  --gutter: 0.75rem;
+  --inset: max(1.5rem, min(2.5rem, 4vw));
+  gap: clamp(6rem, 11vw, 10rem);
+}
+
+.home-section {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3.5rem, 6vw, 5.5rem);
+  width: 100%;
+  padding-inline: var(--page-inset);
+}
+
+.home-heading {
+  scroll-margin-top: 6rem;
+  font-size: clamp(2.5rem, 5.5vw, 5rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.home-title {
+  font-size: clamp(1.625rem, 2.6vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.home-text {
+  max-width: 36rem;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.home-panel {
+  margin-inline: calc(var(--gutter) - var(--inset));
+  padding: clamp(1.5rem, 4vw, 3.5rem) calc(var(--inset) - var(--gutter));
+  border-radius: 1.75rem;
+  background: color-mix(in oklab, var(--color-fd-foreground) 5%, var(--color-fd-background));
+}
+
+/* ---- Stages ---- */
+
+.home-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  color: #fff;
+}
+
+/* What is said over the picture is lighter than on the page's own blue. */
+html:root:has(main.home) #nd-nav,
+html:root:has(main.home) .home-hero {
+  --color-fd-muted-foreground: #dbe7f7;
+}
+
+.home-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  /* The picture starts under the header, and the cover ends where the screen does. */
+  min-height: calc(100svh - var(--news, 0rem));
+  margin-top: -3.5rem;
+  padding: 0 var(--inset) 1.5rem;
+}
+
+:root:has(.site-news):not(.news-closed) .home-hero {
+  --news: 2.75rem;
+}
+
+.home-intro {
+  display: grid;
+  gap: 2rem 4rem;
+  width: 100%;
+  margin-top: auto;
+  padding-inline: calc(var(--page-inset) - var(--inset));
+}
+
+.home-get {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.home-proof {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  align-self: start;
+}
+
+.home-proof strong {
+  font-weight: 600;
+}
+
+.home-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  font-weight: 500;
+}
+
+.home-links > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+@media (min-width: 1024px) {
+  .home-intro {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+  .home-get {
+    max-width: 32rem;
+    padding-top: 0.375rem;
+  }
+  .home-links {
+    grid-column: 1 / -1;
+  }
+  .home-release {
+    margin-left: auto;
+  }
+}
+
+.home-horizon {
+  position: relative;
+  z-index: -1;
+  align-self: stretch;
+  overflow: clip;
+  margin: 0 calc(-1 * var(--inset)) -22vw;
+  background: #98a4c0;
+  mask-image: linear-gradient(#000 60%, rgb(0 0 0 / 0.5) 74%, transparent);
+}
+
+/* The whole photograph, never cropped or stretched in here, so that the ice's edge is always at
+   the same place in it. */
+.home-landscape {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 4 / 3;
+  margin-top: calc(4.75rem - 20vw);
+}
+
+.home-moving {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.2s;
+}
+
+.home-moving[data-playing="true"] {
+  opacity: 1;
+}
+
+.home-pause {
+  position: absolute;
+  z-index: 1;
+  top: 4.5rem;
+  right: var(--inset);
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  background: rgb(0 20 45 / 0.55);
+  color: #fff;
+}
+
+.home-pause svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* The top edge of iceberg.jpg, in the photograph's own coordinates. */
+.home-sky {
+  position: absolute;
+  inset: 0;
+  /* Its own layer: Chrome drops the clip of one drawn straight over a playing video. */
+  will-change: transform;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 61%,
+    81% 61%,
+    80.5% 43.1%,
+    76% 42.9%,
+    73% 42.5%,
+    72% 42.8%,
+    71% 42.9%,
+    70% 42.5%,
+    68% 42.9%,
+    65% 43.1%,
+    61% 43.4%,
+    59% 43.4%,
+    56% 43.2%,
+    53% 43.5%,
+    50% 44.3%,
+    48% 44.5%,
+    46% 44.9%,
+    43% 45.5%,
+    40% 46.5%,
+    39% 46.5%,
+    35% 47.6%,
+    33% 48.1%,
+    31% 48.2%,
+    29% 48.9%,
+    25% 50.2%,
+    21% 51.3%,
+    18% 52.1%,
+    17% 54.1%,
+    15% 56.6%,
+    14% 63%,
+    0 63%
+  );
+}
+
+.home-name {
+  position: absolute;
+  bottom: 51%;
+  left: 50%;
+  translate: -50%;
+  font-size: 22cqw;
+  line-height: 0.84;
+  color: #ff681c;
+  font-variation-settings: "YEAR" 1990;
+}
+
+@media (max-width: 40rem), (max-width: 64rem) and (orientation: portrait) {
+  .home-pause {
+    top: 47vw;
+  }
+  .home-horizon {
+    margin-bottom: -30vw;
+  }
+  .home-landscape {
+    width: 130%;
+    margin: -1.5rem -12% 0;
+  }
+  .home-name {
+    left: 47.7%;
+    font-size: 19cqw;
+  }
+}
+
+/* Floe's: the ridge of the mountains in ice-floes.jpg. */
+.home-hero-floe {
+  .home-horizon {
+    margin-bottom: -32vw;
+    background: #3b4150;
+    mask-image: linear-gradient(#000 50%, rgb(0 0 0 / 0.42) 66%, rgb(0 0 0 / 0.2) 80%, transparent);
+  }
+  .home-landscape {
+    aspect-ratio: 3 / 2;
+    margin-top: 0;
+  }
+  .home-sky {
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% 27.84%,
+      98.4375% 27.84%,
+      96.25% 28.87%,
+      93.75% 30.93%,
+      90% 33.93%,
+      87.8125% 35.43%,
+      85.625% 36.36%,
+      83.75% 37.49%,
+      80.625% 39.83%,
+      75% 38.61%,
+      73.4375% 37.3%,
+      71.25% 35.43%,
+      69.375% 33.83%,
+      66.875% 34.3%,
+      64.375% 35.43%,
+      61.875% 35.8%,
+      59.375% 34.86%,
+      57.1875% 33.36%,
+      55% 33.36%,
+      51.25% 33.74%,
+      48.125% 32.43%,
+      45.625% 31.58%,
+      43.75% 31.87%,
+      41.25% 33.93%,
+      38.75% 36.55%,
+      35.625% 37.21%,
+      32.5% 38.61%,
+      30.3125% 37.68%,
+      26.875% 38.89%,
+      23.75% 40.96%,
+      20.625% 42.64%,
+      18.125% 42.92%,
+      15.9375% 43.11%,
+      13.4375% 41.24%,
+      10.9375% 40.67%,
+      8.125% 41.24%,
+      3.75% 44.05%,
+      0% 45.45%
+    );
+  }
+  .home-name {
+    bottom: 59%;
+    font-size: 27cqw;
+    color: #f3e3b3;
+  }
+}
+
+@media (max-width: 40rem), (max-width: 64rem) and (orientation: portrait) {
+  .home-hero-floe {
+    .home-horizon {
+      margin-bottom: -32vw;
+    }
+    .home-landscape {
+      width: 150%;
+      margin: 1.75rem -24% 0;
+    }
+    .home-name {
+      left: 49.3%;
+      font-size: 20cqw;
+    }
+  }
+}
+
+@media (min-width: 40.01rem) and (max-width: 64rem) and (orientation: portrait) {
+  .home-landscape {
+    margin-top: 1rem;
+  }
+  .home-hero-floe .home-landscape {
+    margin-top: 3.5rem;
+  }
+}
+
+.home-hero h1 {
+  max-width: 36rem;
+  font-size: clamp(2rem, 3.4vw, 3rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.home-hero :is(h1, .home-get > p, .home-links),
+.home-lead {
+  text-shadow: 0 0 1rem color-mix(in srgb, var(--color-fd-background) 80%, transparent);
+}
+
+/* A laptop's window, with the browser's bars taken off its height. */
+@media (min-width: 1024px) and (max-height: 52rem) {
+  .home-hero {
+    padding-bottom: 1rem;
+  }
+  .home-horizon {
+    margin-bottom: calc(-24.5vw - 1rem);
+  }
+  .home-hero-floe .home-horizon {
+    margin-bottom: -34vw;
+  }
+  .home-intro {
+    row-gap: 1.25rem;
+  }
+  .home-hero h1 {
+    font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+  }
+}
+
+/* A shape sits clear of the screen's edge; the notch does not. */
+.home-crop .\@container {
+  height: 38px;
+}
+
+.home-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 3rem;
+  padding-inline: 1.375rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #111113;
+  font-weight: 600;
+  transition: background 0.12s ease-out;
+}
+
+.home-button:hover {
+  background: #ffe3c4;
+}
+
+.home-command > div {
+  height: 3rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.16);
+}
+
+.home-command button {
+  padding-block: 0;
+}
+
+.home-command button:first-child {
+  padding-left: 1.25rem;
+}
+
+.home-command button:last-child {
+  min-width: 0;
+  padding-inline: 0.75rem 1.125rem;
+  border: 0;
+}
+
+/* ---- Frost: items clear nearest the dot first, and frost over farthest first ---- */
+
+.home :is([data-section="hidden"], [data-section="alwaysHidden"]) .bar-item {
+  transition:
+    filter 0.32s cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 0.32s cubic-bezier(0.23, 1, 0.32, 1),
+    scale 0.32s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.home [data-section][aria-hidden="true"] .bar-item {
+  filter: blur(6px) brightness(1.6);
+  opacity: 0;
+  scale: 0.86;
+}
+
+.home [data-section] .bar-item:nth-last-child(2) {
+  transition-delay: 0.04s;
+}
+.home [data-section] .bar-item:nth-last-child(3) {
+  transition-delay: 0.08s;
+}
+.home [data-section] .bar-item:nth-last-child(4) {
+  transition-delay: 0.12s;
+}
+.home [data-section] .bar-item:nth-last-child(n + 5) {
+  transition-delay: 0.16s;
+}
+
+/* ---- The beam ---- */
+
+.home-beam {
+  position: relative;
+}
+
+.home-beam::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--beam-angle), transparent 25%, var(--beam), transparent);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+  transition: opacity 0.6s ease-out;
+}
+
+/* ---- One feature at a time (feature-picker.tsx) ---- */
+
+.home-showcase {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.home-picker {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.home-picker label {
+  position: relative;
+  flex-grow: 1;
+  padding: 0.75rem;
+  border-radius: 999px;
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+}
+
+.home-picker label:hover {
+  background: var(--color-fd-accent);
+}
+
+.home-picker label:has(:checked) {
+  background: #fff;
+  color: #002e5b;
+}
+
+.home-picker label:has(:focus-visible) {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.home-showcase .home-stage {
+  height: clamp(23rem, 38vw, 38rem);
+}
+
+.home-showcase > p {
+  max-width: 68ch;
+  font-size: 1.125rem;
+  text-wrap: pretty;
+}
+
+@media (max-width: 40rem) {
+  .home-picker {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .home-picker label {
+    display: grid;
+    place-items: center;
+    padding: 0.75rem 0.5rem;
+    font-size: 0.9375rem;
+  }
+
+  .home-picker label:first-of-type {
+    grid-column: 1 / -1;
+  }
+}
+
+.home-hero-bar {
+  position: relative;
+  z-index: 1;
+}
+
+.home-hero-bar .\@container {
+  height: 38px;
+}
+
+/* A window too narrow for the menus and the notch crops the bar at its left. */
+@media (min-width: 640px) and (max-width: 1279.98px) {
+  .home-hero-bar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 1040px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .home-hero-bar {
+    zoom: 1.2;
+  }
+}
+
+@media (min-width: 125rem) {
+  .home-hero-bar {
+    zoom: 1.4;
+  }
+}
+
+.home-hint {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 50%;
+  translate: -50%;
+  min-height: 44px;
+  padding-inline: 1.25rem;
+  border-radius: 999px;
+  background: rgb(0 20 45 / 0.72);
+  color: #fff;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+
+.home-hint:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---- Scenes ---- */
+
+/* A whole menu bar, shown from its right end. */
+.home-crop {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  min-width: 100%;
+}
+
+@media (min-width: 768px) {
+  .home-crop {
+    width: 1120px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .home-crop {
+    zoom: 1.2;
+  }
+}
+
+.home-layout {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-content: center;
+  padding-top: 2.5rem;
+  --rim: rgb(255 255 255 / 0.2);
+}
+
+.home-layout > div {
+  width: calc((100vw - 5rem) / 0.82);
+  zoom: min(0.76, calc(100vw / 33rem));
+}
+
+@media (min-width: 640px) {
+  .home-layout > div {
+    width: 30rem;
+    zoom: 1.15;
+  }
+}
+
+@media (min-width: 1024px) {
+  .home-layout > div {
+    zoom: 1.6;
+  }
+}
+
+.home-search {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 24rem;
+  font-size: 0.875rem;
+}
+
+.home-search-field {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 3rem;
+  padding-inline: 1.125rem;
+  border-radius: 999px;
+  background: rgb(20 20 23 / 0.88);
+}
+
+.home-search-field input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  font-size: 1rem;
+  outline: none;
+}
+
+.home-search-field input::placeholder {
+  color: rgb(255 255 255 / 0.65);
+}
+
+.home-search ul {
+  overflow: hidden;
+  padding: 0.375rem;
+  border-radius: 1.25rem;
+  backdrop-filter: blur(20px);
+}
+
+.home-search li {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 2.25rem;
+  padding-inline: 0.5rem 0.75rem;
+  border-radius: 0.875rem;
+}
+
+.home-search li:first-child {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.home-controls {
+  position: absolute;
+  inset: 2.5rem 1rem 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.home-segments {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  backdrop-filter: blur(20px);
+}
+
+.home-segments > button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding-inline: 1rem;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  transition: background 0.12s ease-out;
+}
+
+.home-segments > button:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+
+.home-segments > button[aria-pressed="true"] {
+  background: rgb(255 255 255 / 0.22);
+  font-weight: 600;
+}
+
+.home-segments > .home-swatch {
+  padding: 0;
+}
+
+.home-swatch span {
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 999px;
+}
+
+/* ---- What the page shares with the others, without their ruled cells ---- */
+
+.home .crossed {
+  gap: 0.5rem;
+  border: 0;
+}
+
+.home .crossed > * {
+  overflow: hidden;
+  border: 0;
+  border-radius: 1.125rem;
+  background: color-mix(in oklab, var(--color-fd-foreground) 5%, var(--color-fd-background));
+}
+
+.home .crossed > *::after {
+  content: none;
+}
+
+.home .crossed a {
+  padding: 1.125rem;
+}
+
+.home-install .not-prose {
+  margin: 0;
+}
+
+.home-install .not-prose > div {
+  overflow: hidden;
+  border-radius: 1.75rem;
+}
+
+.home-install [role="tabpanel"] > :last-child {
+  overflow: hidden;
+  border-radius: 0.875rem;
+}
+
+.home > section.border-t {
+  border-top: 0;
+  padding-block: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .home-name {
+      animation: home-melt linear both;
+      animation-timeline: scroll();
+      animation-range: 0 70svh;
+    }
+
+    @keyframes home-melt {
+      from {
+        font-variation-settings: "YEAR" 1990;
+      }
+      to {
+        font-variation-settings: "YEAR" 2050;
+      }
+    }
+  }
+
+  .home-beam::after {
+    animation: home-beam 3.2s linear infinite;
+  }
+
+  @keyframes home-beam {
+    to {
+      --beam-angle: 360deg;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home [data-section] .bar-item {
+    transition: none;
+  }
+}
+
+.home-verified > h2 {
+  scroll-margin-top: 6rem;
+  font-size: clamp(1.625rem, 2.6vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+/* ---- A call, in three moments (moments.tsx) ---- */
+
+.home-moments {
+  display: grid;
+  gap: 2rem;
+}
+
+.home-moments li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 2px solid var(--color-fd-border);
+  color: var(--color-fd-muted-foreground);
+  transition: color 0.25s;
+}
+
+.home-moments li[data-current="true"] {
+  border-color: var(--color-fd-foreground);
+  color: var(--color-fd-foreground);
+}
+
+/* The rule fills as its moment plays. */
+.home-moments li[data-playing="true"] {
+  border-color: var(--color-fd-border);
+}
+
+.home-moments li[data-playing="true"]::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--color-fd-foreground);
+  transform-origin: left;
+  animation: home-moment 4.5s linear both;
+}
+
+@keyframes home-moment {
+  from {
+    scale: 0 1;
+  }
+}
+
+.home-moments button {
+  align-self: start;
+  min-height: 2rem;
+  font-size: 0.9375rem;
+  text-align: start;
+}
+
+/* The whole moment is its button. */
+.home-moments button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+@media (min-width: 48rem) {
+  .home-moments {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* The bar up close, from its right end: what it says is what the scene is about. */
+.home-moment-bar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  width: 100%;
+  zoom: min(0.84, calc(100vw / 30rem));
+}
+
+.home-moment-bar .\@container {
+  height: 38px;
+}
+
+@media (min-width: 40rem) {
+  .home-moment-bar {
+    width: 1280px;
+    zoom: 1.25;
+  }
+}
+@media (min-width: 80rem) {
+  [aria-labelledby="calls"] .home-moment-bar {
+    zoom: 1.7;
+  }
+}
+.home-call {
+  position: absolute;
+  inset: 6.5rem 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1.25rem;
+  padding: 0 1.25rem 1.5rem;
+}
+
+.home-call-slide {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  width: min(100%, 44rem);
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  border-radius: 0.875rem;
+  background: #f4f1ea;
+  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.4);
+  opacity: 0;
+  translate: 0 1.5rem;
+  scale: 0.97;
+  transition:
+    opacity 0.35s,
+    translate 0.5s cubic-bezier(0.23, 1, 0.32, 1),
+    scale 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.home-call[data-on="true"] .home-call-slide {
+  opacity: 1;
+  translate: 0;
+  scale: 1;
+}
+
+.home-call-slide p {
+  color: rgb(0 46 91 / 0.75);
+  font-size: 1.0625rem;
+}
+
+.home-call-slide p:first-child {
+  color: #002e5b;
+  font-size: clamp(1.75rem, 5vw, 3.5rem);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.home-call-bar {
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+  background: rgb(20 20 24 / 0.86);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+
+.home-call-bar p:not(:empty) {
+  padding-inline: 1.25rem 1rem;
+}
+
+.home-call-bar button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 1.25rem;
+  border-radius: inherit;
+  background: #fff;
+  color: #111113;
+  font-weight: 500;
+}
+
+.home-call[data-on="true"] .home-call-bar button {
+  background: #ff681c;
+  color: #1a0a00;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-call-slide {
+    translate: 0;
+    scale: 1;
+    transition: none;
+  }
+}
+
+/* ---- One sentence over a whole screen of ice ---- */
+
+.home-line {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2rem;
+  min-height: min(60rem, 100svh);
+  padding: 6rem var(--page-inset) clamp(3rem, 7vw, 6rem);
+}
+
+.home-line > img {
+  z-index: -1;
+  object-fit: cover;
+  mask-image: linear-gradient(transparent, #000 18%, #000 60%, transparent);
+}
+
+.home-line > :is(h1, p:first-of-type) {
+  max-width: 11ch;
+  font-weight: 400;
+  font-size: clamp(3.25rem, 11vw, 11rem);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+/* As a page's cover it starts under the header, and has no edge there to fade. */
+.home-line-cover {
+  margin-top: -3.5rem;
+}
+
+.home-line-cover > img {
+  mask-image: linear-gradient(#000 55%, transparent);
+}
+
+.home-line.home-line-cover > h1 {
+  max-width: 18ch;
+  font-size: clamp(2.75rem, 8vw, 8rem);
+}
+
+.home-close {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2rem;
+  padding: 4rem var(--inset) clamp(5rem, 10vw, 9rem);
+  text-align: center;
+}

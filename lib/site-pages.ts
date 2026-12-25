@@ -6,8 +6,9 @@
 export const sitePages = {
   home: {
     label: 'Thaw',
-    title: 'The open source menu bar manager for macOS.',
-    shared: 'Take back your menu bar. Free under GPL-3.0, with no tracking and no account.',
+    title: 'A menu bar for what you’re doing.',
+    shared:
+      'Thaw is the open source menu bar manager for macOS. Free under GPL-3.0, with no tracking and no account.',
   },
   floe: {
     label: 'Floe',
@@ -69,6 +70,11 @@ export const sitePages = {
     title: 'Privacy only works if the security around it does.',
     shared: 'What SLSA, the OpenSSF badges and the Scorecard are, and where Floe stands.',
     product: 'floe' as const,
+  },
+  calls: {
+    label: 'Thaw on a call',
+    title: 'Share your screen, not your menu bar.',
+    shared: 'Zen Mode puts your hidden items away for the call, and brings them back after it.',
   },
   trust: {
     label: 'Trust',
