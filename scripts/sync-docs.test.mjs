@@ -9,7 +9,6 @@ import {
   longDate,
   parseTag,
   peopleIn,
-  readmeBody,
   releaseBoilerplate,
   retry,
   rewriteLinks,
@@ -303,116 +302,6 @@ test('an emoji shortcode becomes the emoji, except in code or when it is not one
   expect(emojiShortcodes('A new beta :grin:.')).toBe('A new beta 😁.');
   expect(emojiShortcodes('Run `:grin:` at 10:30:15, or :not_one:')).toBe(
     'Run `:grin:` at 10:30:15, or :not_one:',
-  );
-});
-
-test("a README is shown install first, with the site's own parts only where it has them", () => {
-  const readme = [
-    '# App',
-    'A header.',
-    '## Features',
-    '- One',
-    '## Install',
-    'Download it.',
-    '## License',
-    'Free.',
-    '',
-  ].join('\n');
-  const leaves = { readmeLeavesOut: ['License'] };
-  expect(readmeBody(readme, leaves)).toBe('## Install\nDownload it.\n## Features\n- One\n');
-  expect(
-    readmeBody(readme, {
-      ...leaves,
-      readmeParts: { features: '<FeatureList />', last: '<Assurance />' },
-    }),
-  ).toBe('## Install\nDownload it.\n## Features\n<FeatureList />\n\n<Assurance />\n');
-  // An install section with no commands gives way to the site's own box whole.
-  expect(readmeBody(readme, { ...leaves, readmeParts: { install: '<Box />' } })).toBe(
-    '## Install\n\n<Box />\n\n## Features\n- One\n',
-  );
-  // The site's list gets in however the README writes its section.
-  const parts = { readmeParts: { features: '<FeatureList />' } };
-  expect(readmeBody('## Features\n* One\n* Two\n', parts)).toBe('## Features\n<FeatureList />\n');
-  expect(readmeBody('## Features\nIt has many.\n', parts)).toBe(
-    '## Features\n\n<FeatureList />\nIt has many.\n',
-  );
-});
-
-test('the folded full feature list is left out whole, with any fold inside it', () => {
-  const readme = [
-    '## Features',
-    '- One',
-    '<details>',
-    '<summary>Full list</summary>',
-    '- Two',
-    '<details>',
-    '<summary>A table</summary>',
-    'Rows.',
-    '</details>',
-    '- Three',
-    '</details>',
-    '',
-    '## Install',
-    'Download it.',
-    '',
-  ].join('\n');
-  expect(readmeBody(readme, { readmeParts: { features: '<FeatureList />' } })).toBe(
-    '## Install\nDownload it.\n## Features\n<FeatureList />\n',
-  );
-});
-
-test('the line offering the disk image goes, as the tabs have a Disk image tab', () => {
-  const readme = [
-    '## Install',
-    '',
-    '```sh',
-    'brew install thaw',
-    '```',
-    '',
-    'Or download the disk image from the [releases](https://example.com) and drag Thaw to Applications.',
-    '',
-  ].join('\n');
-  const parts = { install: '<InstallTabs />' };
-  expect(readmeBody(readme, { readmeParts: parts })).toBe('## Install\n\n<InstallTabs />\n\n');
-});
-
-test('the site keeps its feature list and leaves out the install badges, whatever the README has', () => {
-  const readme = [
-    '## Install',
-    '',
-    '<p>',
-    '  <picture><source srcset="a.svg" /><img alt="Versions" src="b.svg" /></picture>',
-    '</p>',
-    '',
-    '```sh',
-    'brew install thaw',
-    '```',
-    '',
-    'Or download it.',
-    '',
-    '## Contributing',
-    'Read the guide.',
-    '',
-  ].join('\n');
-  const parts = { install: '<InstallTabs />', features: '<FeatureList />', last: '<Assurance />' };
-  expect(readmeBody(readme, { readmeParts: parts })).toBe(
-    [
-      '## Install',
-      '',
-      '<InstallTabs />',
-      '',
-      'Or download it.',
-      '',
-      '## Features',
-      '',
-      '<FeatureList />',
-      '',
-      '## Contributing',
-      'Read the guide.',
-      '',
-      '<Assurance />',
-      '',
-    ].join('\n'),
   );
 });
 

@@ -9,7 +9,7 @@ import { wearHat } from './conure-hat';
 // again with one touch.
 const patience = 5000;
 const found = 'conure-shootout-found';
-export function foundBefore() {
+function foundBefore() {
   try {
     return localStorage.getItem(found) !== null;
   } catch {

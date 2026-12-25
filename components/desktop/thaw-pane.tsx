@@ -70,7 +70,7 @@ export interface PaneItem {
   small?: boolean;
 }
 
-export interface PaneTab {
+interface PaneTab {
   name: string;
   height: number;
   items: PaneItem[];

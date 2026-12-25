@@ -161,6 +161,9 @@ const config = {
       { source: '/docs', destination: '/docs/thaw', permanent: false },
       // The roadmap was a docs page first; links to it there still arrive.
       { source: '/docs/thaw/roadmap', destination: '/roadmap', permanent: true },
+      // Each README had a docs page, though its product's own page was the one to read.
+      { source: '/docs/thaw/readme', destination: '/', permanent: true },
+      { source: '/docs/floe/readme', destination: '/floe', permanent: true },
       // A release was filed under its version first (/changelog/3.0.0/3.0.0-beta.2), in the
       // docs and then here. Its address is now its tag alone.
       {

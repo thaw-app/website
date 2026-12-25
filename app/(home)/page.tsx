@@ -18,7 +18,7 @@ import '@/components/home/home.css';
 import { InstallTabs } from '@/components/install-tabs';
 import { JsonLd } from '@/components/json-ld';
 import { ProductHuntMark } from '@/components/product-hunt-mark';
-import { TryIt } from '@/components/product-landing';
+import { TryIt } from '@/components/try-it';
 import community from '@/lib/community.json';
 import { installWays } from '@/lib/install';
 import { latestStable, pageAlternates } from '@/lib/releases';

@@ -32,7 +32,7 @@ function productAt(pathname: string): ProductSlug {
  * reads the address to know whose page it is on. The other product is a link at the end of
  * the header's pages (lib/layout.shared.tsx), not a list opened from here.
  */
-export function ProductName({ className }: ComponentProps<'a'>) {
+function ProductName({ className }: ComponentProps<'a'>) {
   const current = productAt(usePathname());
   return (
     <Link

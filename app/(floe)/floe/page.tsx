@@ -6,7 +6,7 @@ import { HomeHero } from '@/components/home/hero';
 import { HomeInstall } from '@/components/home/parts';
 import '@/components/home/home.css';
 import { JsonLd } from '@/components/json-ld';
-import { TryIt } from '@/components/product-landing';
+import { TryIt } from '@/components/try-it';
 import { floeDownload, floeFeatures, floeInstallCommand } from '@/lib/floe-features';
 import { latestStable, pageAlternates } from '@/lib/releases';
 import { products, repoUrl, siteUrl } from '@/lib/shared';

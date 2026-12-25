@@ -4,8 +4,8 @@
 /** A sheet's width over its height. */
 export const RATIO = 800 / 620;
 export const FULL = { COLS: 27, ROWS: 21 };
-export const TALL = { COLS: 21, ROWS: 27 };
-export const COARSE = { COLS: 14, ROWS: 11 };
+const TALL = { COLS: 21, ROWS: 27 };
+const COARSE = { COLS: 14, ROWS: 11 };
 
 export interface SheetDesign {
   source: string;
@@ -63,7 +63,7 @@ const PLACES: ([string, [string, string]] | null)[] = [
   ['droppy', DYES.droppy],
   null,
 ];
-export const pattern = (prefix: string, count: number, start = 0): SheetDesign[] => {
+const pattern = (prefix: string, count: number, start = 0): SheetDesign[] => {
   let next = 0;
   return Array.from({ length: count }, (_, i) => {
     const place = PLACES[(start + i) % PLACES.length];

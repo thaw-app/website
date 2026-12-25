@@ -9,7 +9,7 @@ one domain. Built with [Fumadocs](https://fumadocs.dev) on Next.js.
 | `/community`  | The project in numbers, where its people are, the team, contributors and translators. Floe's is `/floe/community`                                                        |
 | `/verified`   | What each security badge on the home page means, and who vouches for it                                                                                                  |
 | `/built-with` | The stack, the services, the licences and every package, with thanks                                                                                                     |
-| `/floe`       | Floe's page: the same parts as the home page, built from Floe's README, with Floe's launcher open in the demo                                                            |
+| `/floe`       | Floe's page: the same parts as the home page, with Floe's launcher open in the demo                                                                                      |
 | `/roadmap`    | What is being worked on, what is next and what has shipped; written in `content/site/roadmap.mdx`. Floe's is `/floe/roadmap`, written in `content/site/floe-roadmap.mdx` |
 | `/changelog`  | Every release of Thaw, with what each lists as new and fixed; a release is at `/changelog/<tag>`, and Floe's are under `/changelog/floe`                                 |
 | `/docs/thaw`  | Thaw documentation                                                                                                                                                       |

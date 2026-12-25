@@ -86,7 +86,7 @@ export interface Settings {
   seed: number;
 }
 
-export const defaults: Settings = {
+const defaults: Settings = {
   style: 'plain',
   aura: 'sunset',
   blobs: 5,

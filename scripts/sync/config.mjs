@@ -67,24 +67,6 @@ const products = [
       issues: 'roadmap-issues.json',
       requests: 'roadmap-requests.json',
     },
-    // What the home page draws itself in the README's place: the install commands, the
-    // feature list, and at its end how the project is run.
-    readmeParts: { install: '<InstallTabs />', features: '<FeatureList />', last: '<Assurance />' },
-    // README sections the home page leaves out: it links to the docs itself, the contributors
-    // are on the community page, and contributing and the licence are in the footer.
-    readmeLeavesOut: [
-      'Project documentation',
-      'Contributors',
-      'Contributing',
-      'License',
-      // The home page has one job, getting Thaw installed; these two are in the docs and on
-      // the community page.
-      'Integrations',
-      'Languages',
-      // What Transparency lists is said where it applies: free and GPL-3.0 beside the
-      // headline, Screen Recording under Install, no tracking in the footer.
-      'Transparency',
-    ],
     // Releases tagged in words: what their group is called, and the version it is listed under.
     namedGroups: {
       'macos-27-preview': {
@@ -163,7 +145,7 @@ const products = [
       'CHANGELOG.md': 'changelog',
       'FREQUENT_ISSUES.md': 'frequent-issues',
       '.github/GOVERNANCE.md': 'governance',
-      // Shown on the home page, not in the docs sidebar.
+      // No page of its own: a link to it goes to the home page.
       'README.md': 'readme',
     },
   },
@@ -188,24 +170,6 @@ const products = [
       page: 'floe-roadmap.mdx',
       issues: 'floe-roadmap-issues.json',
       requests: 'floe-roadmap-requests.json',
-    },
-    // Floe's README is laid out as Thaw's is, and its page leaves out what the home page
-    // does, for the same reasons. Its roadmap is a page of its own, written in
-    // content/site/floe-roadmap.mdx.
-    readmeLeavesOut: [
-      'Project documentation',
-      'Contributors',
-      'Contributing',
-      'License',
-      'Integrations',
-      'Transparency',
-      'Roadmap',
-    ],
-    // Its page has a download box and feature cells of its own (components/floe-parts.tsx).
-    readmeParts: {
-      install: '<FloeInstall />',
-      features: '<FloeFeatures />',
-      last: '<FloeAssurance />',
     },
     titles: {
       architecture: 'Architecture',
@@ -232,7 +196,7 @@ const products = [
     },
     extraPages: {
       'CHANGELOG.md': 'changelog',
-      // Shown at /floe, not in the docs sidebar.
+      // No page of its own: a link to it goes to /floe.
       'README.md': 'readme',
     },
   },
@@ -283,6 +247,5 @@ export {
   libFile,
   products,
   project,
-  root,
   shared,
 };

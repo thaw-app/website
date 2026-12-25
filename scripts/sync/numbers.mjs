@@ -347,12 +347,4 @@ async function communityNumbers(product, published, people, root) {
   writeFileSync(file, `${JSON.stringify(numbers, null, 2)}\n`);
 }
 
-export {
-  appDownloads,
-  communityNumbers,
-  contributors,
-  settle,
-  shouldCountCountries,
-  translators,
-  whereFrom,
-};
+export { appDownloads, communityNumbers, contributors, settle, shouldCountCountries };

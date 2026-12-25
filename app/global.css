@@ -760,36 +760,6 @@ html > body[data-scroll-locked] {
   height: 1lh;
 }
 
-/* The README on the home page: its folded feature list and its table of languages. A line
-   that opens (components/hover-lines.tsx) is not one of its folds, and styles itself. */
-.readme details:not(.line) {
-  margin-block: 1.25rem;
-  border-block: 1px solid var(--color-fd-border);
-}
-
-.readme details:not(.line) > summary {
-  cursor: pointer;
-  padding-block: 0.75rem;
-  color: var(--color-fd-muted-foreground);
-}
-
-.readme details:not(.line) > summary:hover {
-  color: var(--color-fd-foreground);
-}
-
-/* The README's own tables only: one a component draws (inside .not-prose) styles itself. */
-.readme table:not(.not-prose *) {
-  width: 100%;
-  margin-block: 1.25rem;
-  border-collapse: collapse;
-  font-size: 0.9375rem;
-}
-
-.readme td:not(.not-prose *) {
-  padding: 0.5rem 0.75rem 0.5rem 0;
-  border-bottom: 1px solid var(--color-fd-border);
-}
-
 /* The roadmap's lists: a hollow mark for what is planned, a tick for what shipped. */
 .roadmap ul {
   display: flex;
@@ -1852,10 +1822,8 @@ html.innovator h1.font-display {
 }
 
 /* The name over a section, the same on every page (components/section-label.tsx): a small
-   quiet label with its rule running on from it to the edge. The home page's sections are
-   headings in the synced README, so they take the same look from here. */
-.section-label,
-.readme > h2 {
+   quiet label with its rule running on from it to the edge. */
+.section-label {
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -1866,35 +1834,11 @@ html.innovator h1.font-display {
   color: var(--color-fd-muted-foreground);
 }
 
-.section-label::after,
-.readme > h2::after {
+.section-label::after {
   content: "";
   flex: 1;
   height: 1px;
   background: var(--color-fd-border);
-}
-
-/* On the home page the sections follow one another in running text, so they bring their
-   own room; elsewhere the page's own gaps do it. */
-/* The same room over a section as over a part of one ("Also in Thaw"), so the page keeps
-   one step from the install box to its foot. */
-.readme > h2 {
-  margin-top: 2.5rem;
-  margin-bottom: 1.25rem;
-}
-
-.readme .section-label {
-  margin-top: 2.5rem;
-  margin-bottom: 1.25rem;
-}
-
-/* The first section is how to get Thaw, which needs no name over it. */
-.readme > h2:first-child {
-  display: none;
-}
-
-.readme > h2:first-child + * {
-  margin-top: 0;
 }
 
 /* The header is a sheet of frosted glass the page scrolls under. Saturated a little, as the
