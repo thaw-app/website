@@ -25,6 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ['/floe/roadmap', newest.floe],
     ['/floe/community', Object.values(floeCommunity.readOn).sort().at(-1)],
     ['/floe/verified', Object.values(floeCommunity.readOn).sort().at(-1)],
+    ['/features', newest.thaw],
     ['/community', read],
     ['/verified', read],
     ['/trust', undefined],

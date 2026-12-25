@@ -71,6 +71,7 @@ const feet: Record<ProductSlug, Foot> = {
           { text: 'Install', href: '/#install' },
           { text: 'Try it in your browser', href: '/#try' },
           { text: 'Questions', href: '/faq' },
+          { text: 'Features', href: '/features' },
           { text: 'Changelog', href: '/changelog' },
           { text: 'Release feed', href: feedUrl('thaw') },
           { text: 'Roadmap', href: '/roadmap' },

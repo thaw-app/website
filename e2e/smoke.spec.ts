@@ -110,6 +110,40 @@ test('the Verified page has one page for each product, and the way to the other'
   ).toBeVisible();
 });
 
+test('the features page narrows its cards to a search', async ({ page }) => {
+  await page.goto('/features');
+  const cards = page.getByRole('main').getByRole('heading', { level: 3 });
+  const first = await cards.count();
+  expect(await page.locator('.features-card').count()).toBeGreaterThan(100);
+  await expect(async () => {
+    await page.getByRole('searchbox', { name: 'Search features' }).fill('zen calls');
+    await expect(cards).toHaveCount(1, { timeout: 1000 });
+  }).toPass();
+  await expect(cards).toContainText('Zen Mode on calls');
+  await page.getByRole('searchbox', { name: 'Search features' }).fill('zzz');
+  await page.getByRole('button', { name: 'Clear the search' }).click();
+  await expect(cards).toHaveCount(first);
+});
+
+test('a group of features takes the place of the one before it', async ({ page }) => {
+  await page.goto('/features');
+  const groups = page.getByRole('main').getByRole('heading', { level: 2 });
+  const nav = page.getByRole('navigation', { name: 'Feature groups' });
+  const last = nav.getByRole('link').last();
+  const title = await last.innerText();
+  await expect(async () => {
+    await last.click();
+    await expect(groups).toHaveText([title], { timeout: 1000 });
+  }).toPass();
+  await expect(last).toHaveAttribute('aria-current', 'true');
+  await expect(nav).toBeInViewport();
+  // Its address opens on it, and a search still looks through every group.
+  await page.reload();
+  await expect(groups).toHaveText([title]);
+  await page.getByRole('searchbox', { name: 'Search features' }).fill('menu');
+  await expect.poll(() => groups.count()).toBeGreaterThan(1);
+});
+
 test('the trust page sums up each app from its docs, and links to them', async ({ page }) => {
   await page.goto('/trust');
   for (const name of ['Thaw', 'Punkto', 'Floe', 'Services']) {
@@ -144,6 +178,7 @@ test('the pages a visitor moves between all answer', async ({ page }) => {
     '/floe/community',
     '/floe/verified',
     '/trust',
+    '/features',
     '/community',
     '/verified',
     '/roadmap',

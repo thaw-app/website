@@ -97,6 +97,7 @@ const config = {
         '/floe/roadmap',
         '/floe/community',
         '/floe/verified',
+        '/features',
         '/faq',
         '/roadmap',
         '/roadmap/thawui',

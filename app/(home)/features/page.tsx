@@ -1,0 +1,34 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { AllFeatures } from '@/components/all-features';
+import { PageShell } from '@/components/page-shell';
+import { pageAlternates } from '@/lib/releases';
+import { docsRoute } from '@/lib/shared';
+import { sitePages } from '@/lib/site-pages';
+
+export const metadata: Metadata = {
+  alternates: pageAlternates('/features', '/features.md'),
+  openGraph: { images: '/og/site/features/image.png' },
+  title: 'Everything Thaw can do',
+  description:
+    'Every feature of Thaw, the menu bar manager for macOS, by what it is for: hiding, layout, the Thaw Bar, search, appearance, profiles and automation.',
+};
+
+export default function FeaturesPage() {
+  return (
+    <PageShell>
+      <header className="flex flex-col gap-5 pt-6">
+        <h1 className="font-display text-5xl font-semibold tracking-tighter text-balance sm:text-7xl">
+          {sitePages.features.title}
+        </h1>
+        <p className="text-fd-muted-foreground text-pretty">
+          This is Thaw 3, for macOS 27.{' '}
+          <Link href={`${docsRoute}/thaw/versions`} className="tap text-fd-foreground link">
+            See which Thaw your Mac gets
+          </Link>
+        </p>
+      </header>
+      <AllFeatures />
+    </PageShell>
+  );
+}

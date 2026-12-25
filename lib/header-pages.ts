@@ -5,6 +5,7 @@ import { changelogRoute, changelogUrl, docsRoute } from './shared';
 export const pagesOf = {
   thaw: [
     { text: 'Docs', url: `${docsRoute}/thaw`, active: 'nested-url' as const },
+    { text: 'Features', url: '/features' },
     { text: 'Changelog', url: changelogRoute, active: 'nested-url' as const },
     { text: 'Roadmap', url: '/roadmap' },
     { text: 'Community', url: '/community' },

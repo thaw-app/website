@@ -43,6 +43,7 @@ import {
 } from '@/lib/shared';
 import { sitePages } from '@/lib/site-pages';
 import { docsLlms, source } from '@/lib/source';
+import { allFeatures } from '@/lib/thaw-all-features';
 import { thawFaq } from '@/lib/thaw-faq';
 import { thawAlso, thawFeatures, thawWorksWith } from '@/lib/thaw-features';
 import {
@@ -348,6 +349,19 @@ function trustParts(slug: ProductSlug) {
   ];
 }
 
+function featuresPage() {
+  return page(
+    sitePages.features.title.replace(/\.$/, ''),
+    `This is Thaw 3, for macOS 27. ${link('Which Thaw runs on which macOS', `${docsRoute}/thaw/versions`)}.`,
+    ...allFeatures.flatMap((group) => [
+      `## ${group.title}`,
+      group.features.map(
+        (feature) => `- **${feature.name}${feature.beta ? ' (3.1 beta)' : ''}.** ${feature.about}`,
+      ),
+    ]),
+  );
+}
+
 function trustPage() {
   return page(
     sitePages.trust.title.replace(/\.$/, ''),
@@ -409,6 +423,7 @@ const pages: Record<string, () => string | Promise<string>> = {
   '/floe/community': floeCommunityPage,
   '/verified': () => verifiedPage('thaw'),
   '/floe/verified': () => verifiedPage('floe'),
+  '/features': featuresPage,
   '/trust': trustPage,
   '/built-with': builtWith,
   [changelogUrl('thaw')]: () => changelog('thaw'),

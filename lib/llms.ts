@@ -57,6 +57,11 @@ const optional: Link[] = [
     'Thaw in numbers, where to find the people behind it, and who has contributed.',
   ],
   [
+    'Everything Thaw can do',
+    '/features',
+    'Every feature of Thaw 3, by what it is for, and which are only in the 3.1 beta.',
+  ],
+  [
     'What Verified means',
     '/verified',
     'What SLSA, the OpenSSF badges, the Scorecard and test coverage are, who vouches for each, and where Thaw stands.',

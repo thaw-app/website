@@ -88,6 +88,9 @@ Every page but the home page and the docs shares one frame and one width.
 - Features are a sheet to read down: ten numbered cells of one size, then
   everything else by name under what it is for. No pictures of the app there;
   the demo is where it is shown.
+- /features is everything Thaw does on plain cards, after Notion's page of the same kind, at the
+  owner's request: by what it is for, with a search. Its cards are round and unruled, and the
+  beam round the search is its one ornament. What only the beta has is marked.
 - The site's search is drawn as Floe's launcher, round corners included: the
   one place outside the demo that is not square, because it is Floe's panel.
 - The community page shows where the project's stars, issues and pull requests

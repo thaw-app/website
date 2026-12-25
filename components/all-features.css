@@ -1,0 +1,180 @@
+/* /features, after Notion's list of everything it does: plain cards on the page's own ground. The
+   search is the one thing that is lit, with the beam Thaw 3.1 runs round its own. */
+
+.features-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 3.5rem;
+  padding-inline: 1.25rem;
+  border-radius: 999px;
+  background: var(--color-fd-secondary);
+}
+
+.features-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: none;
+  font-size: 1.125rem;
+  outline: none;
+}
+
+.features-search input::placeholder {
+  color: var(--color-fd-muted-foreground);
+  opacity: 1;
+}
+
+.features-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+@property --features-beam {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.features-search::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 2px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--features-beam),
+    transparent 0 55%,
+    #ff5537,
+    #ff9a2e,
+    #ffd27a,
+    transparent
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: features-beam 6s linear infinite;
+}
+
+.features-search:focus-within::after {
+  background: linear-gradient(90deg, #ff5537, #ff9a2e);
+}
+
+@keyframes features-beam {
+  to {
+    --features-beam: 360deg;
+  }
+}
+
+.features-nav {
+  position: sticky;
+  top: 3.5rem;
+  z-index: 10;
+  display: flex;
+  gap: 1.5rem;
+  margin-block: 1rem 1.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--color-fd-background);
+  border-bottom: 1px solid var(--color-fd-border);
+}
+
+.features-nav a {
+  display: flex;
+  align-items: center;
+  height: 3rem;
+  flex: none;
+  font-size: 0.9375rem;
+  color: var(--color-fd-muted-foreground);
+}
+
+.features-nav a:hover,
+.features-nav a[aria-current] {
+  color: var(--color-fd-foreground);
+}
+
+.features-nav a[aria-current] {
+  box-shadow: inset 0 -2px var(--color-fd-foreground);
+}
+
+.features-grid {
+  display: grid;
+  gap: 0.75rem;
+  padding-bottom: 3rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+}
+
+.features-title {
+  padding: 0.75rem 0.5rem 0.75rem 0;
+}
+
+.features-title h2 {
+  font-size: 1.875rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.features-title p {
+  margin-top: 0.5rem;
+}
+
+.features-card {
+  padding: 1.25rem;
+  min-height: 9rem;
+  border-radius: 0.875rem;
+  background: color-mix(in oklab, var(--color-fd-foreground) 4%, var(--color-fd-background));
+}
+
+.dark .features-card {
+  background: color-mix(in oklab, var(--color-fd-foreground) 9%, var(--color-fd-background));
+}
+
+.features-card h3 {
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.features-card > p {
+  margin-top: 0.375rem;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--color-fd-muted-foreground);
+  text-wrap: pretty;
+}
+
+.features-beta {
+  display: inline-block;
+  margin-left: 0.25rem;
+  padding: 0.0625rem 0.5rem;
+  border-radius: 999px;
+  background: var(--color-fd-background);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--product-ink);
+}
+
+@media (max-width: 639px) {
+  .features-search input {
+    font-size: 1rem;
+  }
+  .features-search [data-unit] {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .features-title {
+    padding-top: 1.5rem;
+  }
+  .features-card {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .features-search::after {
+    animation: none;
+  }
+}

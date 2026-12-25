@@ -49,6 +49,11 @@ export const sitePages = {
     title: 'What’s next for the year ahead.',
     shared: 'What is being worked on now, what comes next, and what has shipped.',
   },
+  features: {
+    label: 'Features',
+    title: 'Everything Thaw can do.',
+    shared: 'Every feature, by what it is for, with a search to find the one you want.',
+  },
   faq: {
     label: 'FAQ',
     title: 'Frequently asked questions.',
