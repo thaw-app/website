@@ -22,7 +22,7 @@ import { docsRoute } from '@/lib/shared';
 // not on an empty field.
 const suggestions: SearchItemType[] = [
   ['Install Thaw', '/'],
-  ['Try Thaw in your browser', '/#try'],
+  // ['Try Thaw in your browser', '/#try'],
   ['Thaw documentation', `${docsRoute}/thaw`],
   ['Frequent issues', `${docsRoute}/thaw/frequent-issues`],
   ['Changelog', '/changelog'],

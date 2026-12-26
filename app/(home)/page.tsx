@@ -10,15 +10,15 @@ import vercelOssLight from '@/assets/vercel-oss-light.png';
 import { Assurance } from '@/components/assurance';
 import { ClaudeMark } from '@/components/claude-mark';
 import { FaqPrompt, faqData } from '@/components/faq';
+// import { HomeAnatomy } from '@/components/home/anatomy';
 import { HomeFeatures } from '@/components/home/features';
 import { HomeHero } from '@/components/home/hero';
-import { CallMoments } from '@/components/home/moments';
 import { HomeInstall } from '@/components/home/parts';
 import '@/components/home/home.css';
 import { InstallTabs } from '@/components/install-tabs';
 import { JsonLd } from '@/components/json-ld';
 import { ProductHuntMark } from '@/components/product-hunt-mark';
-import { TryIt } from '@/components/try-it';
+// import { TryIt } from '@/components/try-it';
 import community from '@/lib/community.json';
 import { installWays } from '@/lib/install';
 import { latestStable, pageAlternates } from '@/lib/releases';
@@ -97,7 +97,7 @@ export default function HomePage() {
         picture={iceberg}
         letters={letters.className}
         title={sitePages.home.title}
-        lead="Thaw is the open source menu bar manager for macOS. Keep the icons you need in view and the rest a click away."
+        lead="Take back your menu bar. Hide what you don’t need, and find anything in a keystroke."
         terms="Free under GPL-3.0, with no tracking and no account. When a new macOS comes out, you get an update, not an upgrade to buy."
         download={`${repoUrl('thaw')}/releases/latest`}
         commands={installWays[0].commands}
@@ -106,46 +106,7 @@ export default function HomePage() {
 
       <HomeFeatures />
 
-      <CallMoments>
-        <Link href="/for/calls" className="tap text-lg font-medium link">
-          Thaw on a call
-        </Link>
-      </CallMoments>
-
-      {/* The programmes that support Thaw's development, and where it was featured: one
-          under another, as three side by side do not fit the column. */}
-      <div className="home-section !flex-row flex-wrap items-center !gap-x-10 !gap-y-3">
-        <a
-          href="https://vercel.com/open-source-program"
-          aria-label="Vercel OSS Program"
-          className="tap transition-opacity hover:opacity-70"
-        >
-          <Image src={vercelOssLight} alt="" width={240} className="h-5 w-auto dark:hidden" />
-          <Image src={vercelOssDark} alt="" width={240} className="hidden h-5 w-auto dark:block" />
-        </a>
-        {/* Anthropic has no badge for this programme, so this one is laid out like
-          Vercel's. The wording is the one the maintainers' READMEs use. */}
-        <a
-          href="https://claude.com/contact-sales/claude-for-oss"
-          aria-label="Claude Open Source Program"
-          className="tap flex items-center gap-2.5 text-fd-foreground transition-opacity hover:opacity-70"
-        >
-          <ClaudeMark className="size-5" />
-          <span className={`${badgeFont.className} text-base leading-none font-medium`}>
-            Claude Open Source Program
-          </span>
-        </a>
-        <a
-          href="https://www.producthunt.com/products/thaw-2"
-          aria-label="Featured on Product Hunt"
-          className="tap flex items-center gap-2.5 text-fd-foreground transition-opacity hover:opacity-70"
-        >
-          <ProductHuntMark className="size-5" />
-          <span className="text-[15px] leading-none font-medium">Featured on Product Hunt</span>
-        </a>
-      </div>
-
-      <TryIt
+      {/* <TryIt
         product="thaw"
         things={[
           'Click the dot in the menu bar',
@@ -153,11 +114,9 @@ export default function HomePage() {
           'Switch on the Thaw Bar',
         ]}
         phone="This is Thaw, rebuilt in the browser. It is too small to use on a phone: open this page on a Mac to click around in it."
-      />
+      /> */}
 
-      <HomeInstall>
-        <InstallTabs />
-      </HomeInstall>
+      {/* <HomeAnatomy /> */}
 
       <section className="home-section">
         <div className="flex flex-col gap-6">
@@ -182,7 +141,48 @@ export default function HomePage() {
         <div className="home-verified">
           <Assurance />
         </div>
+        {/* The programmes that support Thaw's development, and where it was featured: one
+            under another, as three side by side do not fit the column. */}
+        <div className="flex flex-wrap items-center gap-x-10 gap-y-3">
+          <a
+            href="https://vercel.com/open-source-program"
+            aria-label="Vercel OSS Program"
+            className="tap transition-opacity hover:opacity-70"
+          >
+            <Image src={vercelOssLight} alt="" width={240} className="h-5 w-auto dark:hidden" />
+            <Image
+              src={vercelOssDark}
+              alt=""
+              width={240}
+              className="hidden h-5 w-auto dark:block"
+            />
+          </a>
+          {/* Anthropic has no badge for this programme, so this one is laid out like
+            Vercel's. The wording is the one the maintainers' READMEs use. */}
+          <a
+            href="https://claude.com/contact-sales/claude-for-oss"
+            aria-label="Claude Open Source Program"
+            className="tap flex items-center gap-2.5 text-fd-foreground transition-opacity hover:opacity-70"
+          >
+            <ClaudeMark className="size-5" />
+            <span className={`${badgeFont.className} text-base leading-none font-medium`}>
+              Claude Open Source Program
+            </span>
+          </a>
+          <a
+            href="https://www.producthunt.com/products/thaw-2"
+            aria-label="Featured on Product Hunt"
+            className="tap flex items-center gap-2.5 text-fd-foreground transition-opacity hover:opacity-70"
+          >
+            <ProductHuntMark className="size-5" />
+            <span className="text-[15px] leading-none font-medium">Featured on Product Hunt</span>
+          </a>
+        </div>
       </section>
+
+      <HomeInstall>
+        <InstallTabs />
+      </HomeInstall>
 
       {/* What people ask before installing has a page of its own; these are the first of
             them, and the way to it. */}

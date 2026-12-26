@@ -1,0 +1,283 @@
+/*
+ * Floe's page in the terms of Thaw's (home.css): the same cover, the same scenes and the same
+ * two sizes of title, with Floe's launcher and its settings where Thaw has a menu bar. Every
+ * rule here names Floe, as a stylesheet stays with a visitor who goes on to Thaw's page.
+ */
+
+/* ---- The cover, which says as little as Thaw's: its title in the text's own light weight,
+   one sentence, and beside them the download and the command, on glass ---- */
+
+.home-hero.home-hero-floe {
+  padding-bottom: 3rem;
+}
+
+.home-hero.home-hero-floe h1 {
+  font-family: var(--font-sans);
+  font-size: clamp(1.625rem, 2.3vw, 2.125rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.home-hero.home-hero-floe .home-command > div {
+  background: rgb(255 255 255 / 0.16);
+  backdrop-filter: blur(14px) saturate(1.4);
+}
+
+@media (min-width: 1024px) {
+  .home-hero.home-hero-floe .home-intro {
+    align-items: end;
+  }
+}
+
+@media (max-width: 40rem), (max-width: 64rem) and (orientation: portrait) {
+  /* There is less under the picture than a tall phone has room for, so the cover ends where
+     its words do and the page goes on. */
+  .home-hero.home-hero-floe {
+    min-height: 0;
+    padding-bottom: 2.5rem;
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 52rem) {
+  .home-hero.home-hero-floe {
+    padding-bottom: 2.25rem;
+  }
+}
+
+/* ---- What the page shares with Thaw's, in Floe's colours ---- */
+
+/* Cream where Thaw has orange. */
+.home[data-tone="floe"] .home-scene-number {
+  color: var(--product-tone);
+}
+
+/* What sits under a section is in the smaller of the page's two sizes of title. */
+.home[data-tone="floe"]:has(.home-scenes) section > div > h2.home-title {
+  font-size: var(--home-title-minor);
+  letter-spacing: -0.03em;
+}
+
+/* The command and the download are round, as the command in Thaw's tabs is. */
+.home[data-tone="floe"] .home-install .not-prose > div > div:first-child > :is(div, a) {
+  overflow: hidden;
+  border-radius: 0.875rem;
+}
+
+/* ---- The pieces of Floe's scenes (floe-scenes.tsx) ---- */
+
+.floe-piece {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 30rem;
+}
+
+/* The launcher at the width its panel has on a Mac. */
+.floe-piece-launcher {
+  max-width: 46.875rem;
+}
+
+/* Glass over one flat colour is only that colour, so behind each piece is the light of Floe's
+   cover out of focus: the blue of its icon, the green of the ice and the cream of the name. */
+.floe-piece::before {
+  content: "";
+  position: absolute;
+  inset: -1.5rem -1rem;
+  z-index: -1;
+  background:
+    radial-gradient(42% 58% at 14% 26%, rgb(79 147 255 / 0.34), transparent),
+    radial-gradient(40% 52% at 52% 62%, rgb(169 209 191 / 0.26), transparent),
+    radial-gradient(42% 58% at 88% 78%, rgb(243 227 179 / 0.26), transparent);
+  filter: blur(26px);
+  pointer-events: none;
+}
+
+/* The panel to the measurements of Floe's own (launcher.tsx): corners of 24, the field set in
+   by 12, rows 36 high with a 24-point icon. */
+.floe-launcher {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  width: 100%;
+  padding: 0.75rem;
+  border-radius: 1.5rem;
+  font-size: 0.9375rem;
+  transition:
+    opacity 0.2s ease-out,
+    scale 0.26s cubic-bezier(0.2, 0.9, 0.25, 1.08),
+    visibility 0.2s;
+}
+
+/* Closed, it keeps its room, so the page under it stays where it is. */
+.floe-launcher[data-open="false"] {
+  opacity: 0;
+  scale: 0.96;
+  visibility: hidden;
+}
+
+.floe-field {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 2.75rem;
+  padding-inline: 0.875rem;
+  border-radius: 0.75rem;
+  background: rgb(255 255 255 / 0.07);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15);
+}
+
+/* The ring Floe's field takes, in its blue. */
+.floe-field:focus-within {
+  box-shadow: inset 0 0 0 2px #6aa5ff;
+}
+
+.floe-field input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  font-size: 1.0625rem;
+  outline: none;
+}
+
+.floe-field input::placeholder {
+  color: rgb(255 255 255 / 0.6);
+}
+
+.floe-field input::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* Room for its two groups of four, so what is typed does not move the page. */
+.floe-found {
+  height: 23rem;
+  overflow: hidden;
+}
+
+.floe-found-title {
+  padding: 0.625rem 0.375rem;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  color: rgb(255 255 255 / 0.62);
+}
+
+.floe-found li {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 2.25rem;
+  padding-inline: 0.5rem;
+  border-radius: 0.75rem;
+}
+
+.floe-found li[data-current] {
+  background: rgb(255 255 255 / 0.13);
+}
+
+.floe-found-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 0.3125rem;
+  background: rgb(255 255 255 / 0.09);
+}
+
+.floe-found-owner {
+  flex: none;
+  font-size: 0.75rem;
+  color: rgb(255 255 255 / 0.62);
+}
+
+.floe-piece .home-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.floe-piece .home-hint kbd {
+  font-family: var(--font-sans);
+  font-size: inherit;
+  color: rgb(255 255 255 / 0.7);
+}
+
+/* Groups of Floe's settings, each a piece of glass under its name. */
+.floe-settings {
+  align-items: stretch;
+  gap: 1.25rem;
+  font-size: 0.9375rem;
+  text-align: start;
+}
+
+.floe-settings h4 {
+  margin-bottom: 0.5rem;
+  padding-inline: 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.floe-group {
+  padding-inline: 0.875rem;
+  border-radius: 1rem;
+}
+
+.floe-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.625rem 1.5rem;
+  min-height: 3rem;
+  padding-block: 0.6875rem;
+}
+
+/* A phone has no room for a shortcut's control beside its name, so it goes under it. */
+@media (max-width: 639.98px) {
+  .floe-setting[data-kind="hotkey"] {
+    flex-direction: column;
+    align-items: start;
+  }
+}
+
+.floe-setting + .floe-setting {
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+}
+
+.floe-setting-detail,
+.floe-group-foot {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: rgb(255 255 255 / 0.66);
+  text-wrap: pretty;
+}
+
+.floe-setting-detail {
+  margin-top: 0.1875rem;
+}
+
+.floe-group-foot {
+  margin-top: 0.5rem;
+  padding-inline: 0.875rem;
+}
+
+/* The controls are the window's own, drawn a little larger than a Mac draws them. */
+.floe-setting-control {
+  flex: none;
+  zoom: 1.2;
+}
+
+/* What a row only says is in the page's size, and in the fainter tone. */
+.floe-setting-control:has(.floe-setting-value) {
+  zoom: 1;
+  color: rgb(255 255 255 / 0.66);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floe-launcher {
+    transition: none;
+  }
+}

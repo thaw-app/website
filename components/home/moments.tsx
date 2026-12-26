@@ -1,9 +1,7 @@
 'use client';
 
 import { PhoneOff, Video } from 'lucide-react';
-import Image from 'next/image';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import cave from '@/assets/ice-cave.jpg';
 import { MenuBar, ThawBar } from '@/components/desktop/menu-bar';
 import {
   initialMenuBar,
@@ -12,6 +10,9 @@ import {
 } from '@/components/desktop/menu-bar-model';
 import { type Appearance, defaultAppearance } from '@/components/desktop/model';
 
+/** The bar in one piece, as there is no screen round it here. */
+export const whole: Appearance = { ...defaultAppearance, shape: 'full' };
+
 interface Moment {
   name: string;
   title: string;
@@ -19,7 +20,7 @@ interface Moment {
 }
 
 /** The moments under a scene. Choosing one shows it there. */
-function MomentList({
+export function MomentList({
   moments,
   at,
   playing = false,
@@ -48,13 +49,11 @@ function MomentList({
 /** A menu bar that answers to its dot unless it is locked, as Zen Mode locks it. */
 function MomentBar({
   sections,
-  appearance = defaultAppearance,
   shown,
   onShown,
   locked = false,
 }: {
   sections: MenuBarModel['sections'];
-  appearance?: Appearance;
   shown: boolean;
   onShown: (shown: boolean) => void;
   locked?: boolean;
@@ -74,11 +73,11 @@ function MomentBar({
     if (!locked && type === 'toggle-hidden') onShown(!shown);
   };
   return (
-    <div className="home-moment-bar" data-shown={shown}>
+    <div className="home-piece-bar home-piece-plain" data-shown={shown}>
       <MenuBar
         model={model}
         dispatch={act}
-        appearance={appearance}
+        appearance={whole}
         showIcon
         hideMenus
         settingsOpen={false}
@@ -92,7 +91,7 @@ function MomentBar({
 // What Zen Mode does is as in MenuBarManager.toggleZenMode in Thaw. What turns it on in a call is the
 // camera or the microphone: Thaw cannot tell that another app is sharing the screen, only that
 // macOS itself is sharing or mirroring it (PresentationMonitor.swift).
-const call: Moment[] = [
+export const call: Moment[] = [
   {
     name: 'Before the call',
     title: 'It’s only you',
@@ -110,14 +109,14 @@ const call: Moment[] = [
   },
 ];
 
-const callSections: MenuBarModel['sections'] = {
+export const callSections: MenuBarModel['sections'] = {
   visible: ['wifi', 'thaw', 'control-center', 'clock'],
   hidden: ['told-interview', 'told-song', 'told-nap'],
   alwaysHidden: [],
 };
 
 // Each moment's time on screen, the first time through.
-const lasts = 4500;
+export const lasts = 4500;
 
 /** A call in three moments: a menu bar nobody would want to share, and Zen Mode putting it away. */
 export function CallMoments({ children }: { children?: ReactNode }) {
@@ -168,16 +167,7 @@ export function CallMoments({ children }: { children?: ReactNode }) {
       </h2>
       <div className="flex flex-col gap-8">
         <div ref={scene}>
-          {/* An ice cave in Iceland, by Davide Cantelli: CC0, from Wikimedia Commons. */}
-          <div className="home-stage dark h-[24rem] sm:h-[34rem]">
-            <Image
-              src={cave}
-              alt=""
-              fill
-              sizes="100vw"
-              placeholder="blur"
-              className="-z-10 object-cover"
-            />
+          <div className="home-piece dark">
             <MomentBar
               sections={callSections}
               shown={shown}
@@ -188,21 +178,15 @@ export function CallMoments({ children }: { children?: ReactNode }) {
               locked={onCall}
             />
             <div className="home-call" data-on={onCall}>
-              <div aria-hidden className="home-call-slide">
-                <p>Where we go next</p>
-                <p>Plan for the new year</p>
-              </div>
-              <div className="home-call-bar">
-                <p role="status">{onCall ? 'Zen Mode is on' : ''}</p>
-                <button type="button" className="press" onClick={() => choose(onCall ? 2 : 1)}>
-                  {onCall ? (
-                    <PhoneOff aria-hidden className="size-4" />
-                  ) : (
-                    <Video aria-hidden className="size-4" />
-                  )}
-                  {onCall ? 'Leave the call' : 'Join the call'}
-                </button>
-              </div>
+              <p role="status">{onCall ? 'Zen Mode is on' : ''}</p>
+              <button type="button" className="press" onClick={() => choose(onCall ? 2 : 1)}>
+                {onCall ? (
+                  <PhoneOff aria-hidden className="size-4" />
+                ) : (
+                  <Video aria-hidden className="size-4" />
+                )}
+                {onCall ? 'Leave the call' : 'Join the call'}
+              </button>
             </div>
           </div>
         </div>

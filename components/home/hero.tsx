@@ -40,6 +40,12 @@ export function HomeHero({
 }) {
   const { name } = products[product];
   const stable = latestStable(product);
+  // Thaw's cover carries its title, one sentence and the two ways to get it: the release is in
+  // the news over the header, and the terms and the numbers in the page's foot. Floe's is the
+  // same: its release and what to know first are where it is installed, and its terms in the
+  // page's foot. What a fuller cover holds is still below, for a product whose cover is not spare.
+  // const spare: boolean = product === 'thaw';
+  const spare: boolean = product === 'thaw' || product === 'floe';
   return (
     <section className={`home-hero home-hero-${product}`} aria-labelledby="home-title">
       {scene ?? (
@@ -80,8 +86,8 @@ export function HomeHero({
               <CopyCommand commands={commands} />
             </div>
           </div>
-          <p className="max-w-lg text-fd-muted-foreground text-pretty">{terms}</p>
-          {proof && proof.length > 0 && (
+          {!spare && <p className="max-w-lg text-fd-muted-foreground text-pretty">{terms}</p>}
+          {!spare && proof && proof.length > 0 && (
             <Link href="/community" className="home-proof tap">
               {proof.map(({ value, unit }) => (
                 <span key={unit}>
@@ -91,23 +97,27 @@ export function HomeHero({
             </Link>
           )}
         </div>
-        <div className="home-links">
-          <a href="#features" className="tap">
-            Features <ArrowDown aria-hidden className="size-4" />
-          </a>
-          <a href="#try" className="tap">
-            Try it in your browser <ArrowDown aria-hidden className="size-4" />
-          </a>
-          {stable && (
-            <Link
-              href={`${product === 'thaw' ? '/changelog' : `/changelog/${product}`}/${stable.tag}`}
-              className="tap home-release"
-            >
-              <span className="text-fd-muted-foreground">Latest release</span> {name} {stable.tag}
-              <span className="link ml-2">What’s new</span>
-            </Link>
-          )}
-        </div>
+        {!spare && (
+          <div className="home-links">
+            <a href="#features" className="tap">
+              Features <ArrowDown aria-hidden className="size-4" />
+            </a>
+            {product !== 'thaw' && (
+              <a href="#try" className="tap">
+                Try it in your browser <ArrowDown aria-hidden className="size-4" />
+              </a>
+            )}
+            {stable && (
+              <Link
+                href={`${product === 'thaw' ? '/changelog' : `/changelog/${product}`}/${stable.tag}`}
+                className="tap home-release"
+              >
+                <span className="text-fd-muted-foreground">Latest release</span> {name} {stable.tag}
+                <span className="link ml-2">What’s new</span>
+              </Link>
+            )}
+          </div>
+        )}
       </div>
     </section>
   );

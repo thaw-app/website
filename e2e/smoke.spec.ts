@@ -55,7 +55,7 @@ test('joining the call puts the hidden items away, and leaving it brings them ba
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/for/calls');
   const calls = page.getByRole('region', { name: 'Everyone can read your menu bar.' });
-  const bar = calls.locator('.home-moment-bar');
+  const bar = calls.locator('.home-piece-bar');
   await expect(bar).toHaveAttribute('data-shown', 'true');
 
   await calls.getByRole('button', { name: 'Join the call' }).click();
@@ -98,44 +98,110 @@ for (const path of ['/', '/floe']) {
   });
 }
 
-test('five features can be used where the home page describes them', async ({ page }) => {
+test('each feature has a scene with a menu bar of its own', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const features = page.getByRole('region', { name: 'Features' });
-  const show = (name: string) => features.locator('.home-picker').getByText(name).click();
-  const stage = features.locator('.home-stage:visible');
-  await expect(stage).toHaveCount(1);
+  const scene = (name: string) =>
+    features
+      .locator('.home-scene')
+      .filter({ has: page.getByRole('heading', { name, exact: true }) });
+  const barOf = (name: string) => scene(name).locator('.home-scene-bar[data-shown]');
+  // A scene shows itself once its piece is well inside the window.
+  const reach = (name: string) =>
+    scene(name)
+      .locator('.home-scene-piece')
+      .evaluate((piece) => piece.scrollIntoView({ block: 'center' }));
 
-  await stage.getByRole('button', { name: 'Click the dot in the menu bar' }).click();
-  await expect(stage.locator('[data-shown]')).toHaveAttribute('data-shown', /true|false/);
+  // It tidies itself once, and then answers to the visitor.
+  const hide = scene('Hide what you don’t need');
+  await reach('Hide what you don’t need');
+  await expect(barOf('Hide what you don’t need')).toHaveAttribute('data-shown', 'false');
+  await hide.getByRole('button', { name: 'Click the dot in the menu bar' }).click();
+  await expect(barOf('Hide what you don’t need')).toHaveAttribute('data-shown', 'true');
 
-  await show('Search from the keyboard');
-  const search = stage.getByRole('searchbox', { name: 'Search menu bar items' });
-  await search.fill('droppy');
-  await expect(stage.getByRole('listitem')).toHaveCount(1);
-  await search.fill('nothing is called this');
-  await expect(stage.getByRole('listitem')).toHaveText('No results');
+  const search = scene('Search from the keyboard');
+  const field = search.getByRole('searchbox', { name: 'Search menu bar items' });
+  await field.fill('droppy');
+  await expect(search.locator('.home-search').getByRole('listitem')).toHaveCount(1);
+  await field.fill('nothing is called this');
+  await expect(search.locator('.home-search').getByRole('listitem')).toHaveText('No results');
 
-  await show('Style the bar');
-  await stage.getByRole('button', { name: 'Full' }).click();
-  await expect(stage.getByRole('button', { name: 'Full' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(stage.getByRole('button', { name: 'Split' })).toHaveAttribute(
+  // Zen Mode locks the ways to bring the items back until the call is over.
+  const zen = scene('Zen Mode');
+  const zenBar = barOf('Zen Mode');
+  await reach('Zen Mode');
+  await expect(zenBar).toContainText('Job interview 3 PM');
+  await expect(zen.getByRole('status')).toHaveText('Zen Mode is on');
+  await expect(zen.getByRole('button', { name: 'On the call' })).toHaveAttribute(
     'aria-pressed',
-    'false',
+    'true',
   );
+  await zenBar.locator('[data-id="thaw"]').click();
+  await expect(zenBar).toHaveAttribute('data-shown', 'false');
+  await zen.getByRole('button', { name: 'Leave the call' }).click();
+  await expect(zenBar).toHaveAttribute('data-shown', 'true');
+  await expect(zen.getByRole('heading', { name: 'As you left it' })).toBeVisible();
+  await zen.getByRole('button', { name: 'On the call' }).click();
+  await expect(zenBar).toHaveAttribute('data-shown', 'false');
 
-  await show('Layout editor');
-  const item = stage.locator('[data-item="floe"]');
-  const place = () =>
-    item.evaluate((element) => [...(element.parentElement?.children ?? [])].indexOf(element));
-  const before = await place();
+  // What is moved in the editor moves in the bar over it.
+  const order = () =>
+    barOf('Layout editor')
+      .locator('[data-section="visible"] [data-id]')
+      .evaluateAll((items) => items.map((item) => (item as HTMLElement).dataset.id).join());
+  const before = await order();
+  const item = scene('Layout editor').locator('[data-item="floe"]');
+  await expect(item).toBeVisible();
   await item.focus();
   await page.keyboard.press('ArrowRight');
-  await expect.poll(place).not.toBe(before);
+  await expect.poll(order).not.toBe(before);
 
-  // The choice is one stop on the keyboard, and what was typed is kept.
-  await features.getByRole('radio', { name: 'Layout editor' }).focus();
-  await page.keyboard.press('ArrowLeft');
-  await expect(search).toHaveValue('nothing is called this');
+  await scene('Profiles').getByRole('button', { name: 'Personal' }).click();
+  await expect(
+    barOf('Profiles').locator('[data-section="visible"] [data-id="flux"]'),
+  ).toBeVisible();
+
+  const full = scene('Style the bar').getByRole('button', { name: 'Full' });
+  await full.click();
+  await expect(full).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('each of Floe’s features has a scene with a piece of the app', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/floe');
+  const features = page.getByRole('region', { name: 'Features' });
+  const scene = (name: string) =>
+    features
+      .locator('.home-scene')
+      .filter({ has: page.getByRole('heading', { name, exact: true }) });
+  await expect(features.locator('.home-scene')).toHaveCount(6);
+
+  // The launcher answers to what is typed, a quicklink's keyword included.
+  const search = scene('One hotkey, one search');
+  const field = search.getByRole('searchbox', { name: 'Search apps and commands' });
+  const found = search.locator('.floe-found').getByRole('listitem');
+  await field.fill('settings');
+  await expect(found.first()).toContainText('Thaw Settings');
+  await field.fill('g ice');
+  await expect(found.first()).toContainText('Search Google for “ice”');
+  // Its shortcut closes it and opens it again.
+  const shortcut = search.getByRole('button', { name: /Open Floe/ });
+  await shortcut.click();
+  await expect(field).toBeHidden();
+  await shortcut.click();
+  await expect(field).toBeVisible();
+
+  // A row of settings is the app's own, and its switch moves.
+  const raycast = scene('Runs Raycast extensions').getByRole('switch', {
+    name: 'Include extensions installed in Raycast',
+  });
+  await expect(raycast).toHaveAttribute('aria-checked', 'true');
+  await raycast.click();
+  await expect(raycast).toHaveAttribute('aria-checked', 'false');
+  await expect(
+    scene('Ask AI').getByRole('switch', { name: 'Only use AI that runs on this Mac' }),
+  ).toBeVisible();
 });
 
 test('every Verified value sits under its own name', async ({ page }) => {
@@ -226,7 +292,10 @@ test('the features page narrows its cards to a search', async ({ page }) => {
 
 test('a group of features takes the place of the one before it', async ({ page }) => {
   await page.goto('/features');
-  const groups = page.getByRole('main').getByRole('heading', { level: 2 });
+  const groups = page
+    .getByRole('main')
+    .getByRole('heading', { level: 2 })
+    .filter({ hasNotText: 'Works with' });
   const nav = page.getByRole('navigation', { name: 'Feature groups' });
   const last = nav.getByRole('link').last();
   const title = await last.innerText();
@@ -377,6 +446,7 @@ test('the demo loads on a screen that can use it, and a phone gets a picture', a
   page,
   isMobile,
 }) => {
+  test.fixme(true, 'the demo is off on Thaw’s home page for now (app/(home)/page.tsx)');
   await page.goto('/');
   const frame = page.locator('.desktop-wallpaper');
   // The scripts fetched from here on, once the page's own have loaded. A line only the
@@ -562,16 +632,23 @@ test('the papel picado comes down after November 4, and the drawings come back',
   });
   // The last minute of the 4th, and the first of the 5th.
   await page.clock.setFixedTime(new Date(2026, 10, 4, 23, 59));
-  await page.goto('/');
+  // The icon in characters is at the foot of the page that is not there, and nowhere else.
+  await page.goto('/no-such-page');
   await expect(page.locator('.papel-picado')).toBeVisible();
   await expect(page.locator('.foot-icon canvas.ascii-cube')).toBeHidden();
+  await page.goto('/');
+  await expect(page.locator('.papel-picado')).toBeVisible();
   await page.waitForLoadState('networkidle');
   await page.clock.setFixedTime(new Date(2026, 10, 5, 0, 1));
   await page.goto('about:blank');
   fetched.length = 0;
+  await page.goto('/no-such-page');
+  await expect(page.locator('.foot-icon canvas.ascii-cube')).toBeVisible();
+  await expect(page.locator('.papel-picado')).toBeHidden();
   for (const path of ['/', '/floe']) {
     await page.goto(path);
-    await expect(page.locator('.foot-icon canvas.ascii-cube')).toBeVisible();
+    await expect(page.locator('.foot-melted')).toBeVisible();
+    await expect(page.locator('.foot-icon')).toHaveCount(0);
     await expect(page.locator('.papel-picado')).toBeHidden();
     await expect(page.locator('.papel-strip')).toBeHidden();
     await expect(page.locator('.papel-banner')).toBeHidden();
@@ -793,7 +870,7 @@ test('Christmas runs from December 12 to January 6, with snow round each icon th
   ] as const) {
     await page.clock.setFixedTime(at);
     await page.goto('/');
-    await expect(page.locator('.foot-icon canvas.ascii-cube')).toBeVisible();
+    await expect(page.locator('.foot-melted')).toBeVisible();
     if (on) {
       await expect(root).toHaveAttribute('data-christmas', '');
       await expect(snow).toBeVisible();
@@ -812,6 +889,7 @@ test('Christmas runs from December 12 to January 6, with snow round each icon th
     .evaluateAll((metas) => metas.map((meta) => meta.getAttribute('content')));
   expect(bars.slice(0, 2).sort()).toEqual(['#0a120e', '#fcfaf5']);
   // The snow lies over the icon, and a point on the icon is still the icon's.
+  await page.goto('/no-such-page?season=christmas');
   await page.locator('.foot-icon canvas.ascii-cube').scrollIntoViewIfNeeded();
   const box = await page.locator('.foot-icon canvas.ascii-cube').boundingBox();
   if (!box) throw new Error('no icon');
@@ -1152,6 +1230,7 @@ test('the demo’s Thaw window switches page tabs, picks pills, and toggles reve
   page,
   isMobile,
 }) => {
+  test.fixme(true, 'the demo is off on Thaw’s home page for now (app/(home)/page.tsx)');
   test.skip(isMobile, 'a phone gets a picture of the demo');
   await page.goto('/#try');
   const window = page.locator('.thaw-window');

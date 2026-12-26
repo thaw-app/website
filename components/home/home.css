@@ -32,7 +32,7 @@
   font-size: clamp(2.5rem, 5.5vw, 5rem);
   font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
 }
 
 .home-title {
@@ -54,16 +54,6 @@
   padding: clamp(1.5rem, 4vw, 3.5rem) calc(var(--inset) - var(--gutter));
   border-radius: 1.75rem;
   background: color-mix(in oklab, var(--color-fd-foreground) 5%, var(--color-fd-background));
-}
-
-/* ---- Stages ---- */
-
-.home-stage {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border-radius: 1.75rem;
-  color: #fff;
 }
 
 /* What is said over the picture is lighter than on the page's own blue. */
@@ -149,7 +139,7 @@ html:root:has(main.home) .home-hero {
   overflow: clip;
   margin: 0 calc(-1 * var(--inset)) -22vw;
   background: #98a4c0;
-  mask-image: linear-gradient(#000 60%, rgb(0 0 0 / 0.5) 74%, transparent);
+  mask-image: linear-gradient(#000 62%, rgb(0 0 0 / 0.6) 77%, rgb(0 0 0 / 0.36) 90%, transparent);
 }
 
 /* The whole photograph, never cropped or stretched in here, so that the ice's edge is always at
@@ -253,6 +243,7 @@ html:root:has(main.home) .home-hero {
   }
   .home-horizon {
     margin-bottom: -30vw;
+    mask-image: linear-gradient(#000 60%, rgb(0 0 0 / 0.5) 74%, transparent);
   }
   .home-landscape {
     width: 130%;
@@ -356,13 +347,64 @@ html:root:has(main.home) .home-hero {
   font-size: clamp(2rem, 3.4vw, 3rem);
   font-weight: 600;
   line-height: 1.04;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
   text-wrap: balance;
+}
+
+/* Thaw's cover says less: its title in the text's own light weight, one sentence, and beside
+   them the download and the command, on glass. */
+.home-hero-thaw {
+  padding-bottom: 3rem;
+}
+
+.home-hero.home-hero-thaw h1 {
+  font-family: var(--font-sans);
+  font-size: clamp(1.625rem, 2.3vw, 2.125rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.home-hero.home-hero-thaw .home-command > div {
+  background: rgb(255 255 255 / 0.16);
+  backdrop-filter: blur(14px) saturate(1.4);
+}
+
+@media (min-width: 1024px) {
+  .home-hero-thaw .home-intro {
+    align-items: end;
+  }
+}
+
+@media (max-width: 40rem), (max-width: 64rem) and (orientation: portrait) {
+  /* There is less under the picture than a tall phone has room for, so the cover ends where
+     its words do and the page goes on. */
+  .home-hero-thaw {
+    min-height: 0;
+    padding-bottom: 2.5rem;
+  }
+  .home-hero-thaw .home-landscape {
+    margin-top: 3.25rem;
+  }
+  .home-hero-thaw .home-pause {
+    top: calc(47vw + 4.75rem);
+  }
 }
 
 .home-hero :is(h1, .home-get > p, .home-links),
 .home-lead {
-  text-shadow: 0 0 1rem color-mix(in srgb, var(--color-fd-background) 80%, transparent);
+  text-shadow:
+    0 0 0.375rem color-mix(in srgb, var(--color-fd-background) 70%, transparent),
+    0 0 1rem var(--color-fd-background);
+}
+
+/* Over moving water, the small print needs the full ink and the command a darker ground. */
+.home-hero .home-get > p {
+  color: var(--color-fd-foreground);
+}
+.home-hero .home-command > div {
+  --color-fd-muted-foreground: var(--color-fd-foreground);
+  background: color-mix(in srgb, var(--color-fd-background) 62%, transparent);
 }
 
 /* A laptop's window, with the browser's bars taken off its height. */
@@ -382,11 +424,9 @@ html:root:has(main.home) .home-hero {
   .home-hero h1 {
     font-size: clamp(1.75rem, 2.6vw, 2.5rem);
   }
-}
-
-/* A shape sits clear of the screen's edge; the notch does not. */
-.home-crop .\@container {
-  height: 38px;
+  .home-hero-thaw {
+    padding-bottom: 2.25rem;
+  }
 }
 
 .home-button {
@@ -476,110 +516,681 @@ html:root:has(main.home) .home-hero {
   transition: opacity 0.6s ease-out;
 }
 
-/* ---- One feature at a time (feature-picker.tsx) ---- */
+/* ---- The way to every other feature ---- */
 
-.home-showcase {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem;
-}
-
-.home-picker {
+.home-more {
   display: flex;
   flex-wrap: wrap;
+  align-items: end;
   justify-content: space-between;
-  gap: 0.25rem;
+  gap: 2rem 4rem;
+}
+
+.home-more > p {
+  max-width: 18.5rem;
+}
+
+/* ---- The Mac with its keyboard off, and the way to the page that opens it (anatomy.tsx) ---- */
+
+.home-anatomy {
+  display: grid;
+  align-items: center;
+  gap: 2.5rem 2rem;
+}
+
+.home-anatomy-said {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.home-anatomy-picture {
+  display: block;
+  margin-inline: calc(var(--page-inset) * -0.5);
+}
+
+@media (min-width: 64rem) {
+  .home-anatomy {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  }
+
+  .home-anatomy-picture {
+    margin-inline: 0;
+  }
+
+  .home-anatomy-picture svg {
+    max-height: min(84svh, 48rem);
+  }
+}
+
+/* ---- The features as scenes down the page, each with a menu bar of its own
+   (feature-scenes.tsx) ---- */
+
+.home-scenes {
+  display: flex;
+  flex-direction: column;
+}
+
+.home-scene {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.25rem;
+  padding-block: clamp(3.5rem, 8vw, 7rem);
+  border-top: 1px solid var(--color-fd-border);
+}
+
+.home-scenes > .home-scene:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.home-scene-words {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
   min-width: 0;
 }
 
-.home-picker label {
-  position: relative;
-  flex-grow: 1;
-  padding: 0.75rem;
-  border-radius: 999px;
-  font-weight: 500;
-  text-align: center;
-  cursor: pointer;
+.home-scene-title {
+  font-family: var(--font-title, var(--font-sans));
+  font-size: clamp(1.75rem, 3.1vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
 }
 
-.home-picker label:hover {
-  background: var(--color-fd-accent);
+.home-scene-number {
+  display: block;
+  margin-bottom: 0.875rem;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  color: #ff8a3c;
 }
 
-.home-picker label:has(:checked) {
-  background: #fff;
-  color: #002e5b;
-}
-
-.home-picker label:has(:focus-visible) {
-  outline: 2px solid #fff;
-  outline-offset: 3px;
-}
-
-.home-showcase .home-stage {
-  height: clamp(23rem, 38vw, 38rem);
-}
-
-.home-showcase > p {
-  max-width: 68ch;
-  font-size: 1.125rem;
+.home-scene-words > p,
+.home-scene-moments {
+  max-width: 34rem;
+  font-size: clamp(1.0625rem, 1.35vw, 1.25rem);
+  line-height: 1.4;
   text-wrap: pretty;
 }
 
-@media (max-width: 40rem) {
-  .home-picker {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .home-picker label {
-    display: grid;
-    place-items: center;
-    padding: 0.75rem 0.5rem;
-    font-size: 0.9375rem;
-  }
-
-  .home-picker label:first-of-type {
-    grid-column: 1 / -1;
-  }
+.home-scene-words > p {
+  color: color-mix(in oklab, var(--color-fd-foreground) 75%, transparent);
 }
 
-.home-hero-bar {
+.home-scene-piece {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  min-width: 0;
+  color: #fff;
+}
+
+/* The bar's shape sits nine points in from its ends, and it ends where the words do. */
+.home-scene-bar {
   position: relative;
   z-index: 1;
+  align-self: stretch;
+  margin-inline: -9px;
 }
 
-.home-hero-bar .\@container {
+/* Glass over one flat colour is only that colour, so behind each glass bar is the light of
+   the cover: the ice, the sky over it and the name's orange, out of focus. */
+.home-scene-bar:has(.\@container > .menu-glass)::before {
+  content: "";
+  position: absolute;
+  inset: -1.25rem 0 auto;
+  z-index: -1;
+  height: calc(38px + 2.5rem);
+  background:
+    radial-gradient(38% 60% at 12% 50%, rgb(150 208 255 / 0.55), transparent),
+    radial-gradient(34% 55% at 50% 50%, rgb(232 168 214 / 0.42), transparent),
+    radial-gradient(38% 60% at 88% 50%, rgb(255 132 54 / 0.55), transparent);
+  filter: blur(14px);
+  pointer-events: none;
+}
+
+.home-scene-bar .\@container {
   height: 38px;
 }
 
-/* A window too narrow for the menus and the notch crops the bar at its left. */
-@media (min-width: 640px) and (max-width: 1279.98px) {
-  .home-hero-bar {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 1040px;
+.home-scene-bar:not([data-menus]) [class~="md:inline"],
+.home-scene-bar[data-notch="false"] .droppy-notch {
+  display: none;
+}
+
+/* Beside a notch there is room for four. */
+.home-scene-bar[data-notch="true"]
+  [data-section="visible"]
+  :is([data-id="floe"], [data-id="droppy"]) {
+  display: none;
+}
+
+.home-scene-bar[data-notch="false"] [class*="50cqw"] {
+  max-width: none;
+}
+
+/* The bar as it was over the bar as Thaw keeps it, each under what it is. */
+.home-scene-pair {
+  display: grid;
+  gap: 2rem;
+  align-self: stretch;
+}
+
+.home-scene-pair p {
+  margin-bottom: 0.625rem;
+  font-size: 0.8125rem;
+  color: var(--color-fd-muted-foreground);
+}
+
+/* The three that share a row are told in less. */
+.home-scenes-rest {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4rem 3.5rem;
+  padding-top: clamp(3.5rem, 8vw, 7rem);
+  border-top: 1px solid var(--color-fd-border);
+}
+
+.home-scenes-rest > .home-scene {
+  gap: 1.75rem;
+  padding-block: 0;
+  border-top: 0;
+}
+
+.home-scenes-rest .home-scene-words {
+  gap: 0.625rem;
+}
+
+/* Thaw's home has two sizes of title: a section's, which is a scene's, and a smaller one for
+   what sits under a section. Only the name is larger, on the cover and in the footer. */
+.home:has(.home-scenes) {
+  --home-title: clamp(1.75rem, 3.1vw, 2.75rem);
+  --home-title-minor: clamp(1.375rem, 1.9vw, 1.625rem);
+}
+
+.home:has(.home-scenes) .home-scene-title {
+  font-size: var(--home-title);
+}
+
+.home:has(.home-scenes) :is(.home-heading, section > div > h2.font-display) {
+  font-size: var(--home-title);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.home:has(.home-scenes) :is(.home-scenes-rest .home-scene-title, .home-verified > h2) {
+  font-size: var(--home-title-minor);
+  letter-spacing: -0.03em;
+}
+
+.home-scenes-rest .home-scene-title {
+  font-size: clamp(1.375rem, 1.9vw, 1.625rem);
+  letter-spacing: -0.03em;
+}
+
+.home-scenes-rest .home-scene-words > p {
+  max-width: 26rem;
+  font-size: 1rem;
+}
+
+@media (max-width: 639.98px) {
+  .home-scene-bar :is([data-id="floe"], [data-id="droppy"]):not([aria-hidden] *) {
+    display: none;
+  }
+
+  .home-scene-bar {
+    zoom: min(1, calc(100vw / 26rem));
+  }
+
+  /* What these items say is longer than an icon, and all of it is to be read. */
+  .home-scene-bar[data-long] {
+    zoom: calc(100vw / 31rem);
+  }
+
+  /* Room for the Thaw Bar, which opens under the bar. */
+  .home-scene-bar + * {
+    margin-top: 1.25rem;
   }
 }
 
-@media (min-width: 1280px) {
-  .home-hero-bar {
+@media (min-width: 64rem) {
+  .home-scene:is([data-kind="side"], [data-kind="small"]) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(2.5rem, 6vw, 6rem);
+    align-items: center;
+  }
+
+  .home-scene[data-kind="wide"] {
+    gap: 3.5rem;
+  }
+
+  .home-scene[data-kind="wide"] > .home-scene-words {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(2.5rem, 6vw, 6rem);
+    align-items: end;
+  }
+
+  /* A call's moments start level with its name, as they are taller than it. */
+  .home-scene[data-kind="wide"] > .home-scene-words:has(.home-scene-moments) {
+    align-items: start;
+  }
+}
+
+@media (min-width: 64rem) and (max-width: 79.98rem) {
+  .home-scene:not([data-kind="wide"]) .home-scene-bar {
+    zoom: 0.88;
+  }
+
+  .home-scenes-rest .home-layout > div {
+    zoom: 1;
+  }
+}
+
+/* Side by side, the three start their pieces on one line whatever their words run to. */
+@media (min-width: 80rem) {
+  .home-scenes-rest {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .home-scenes-rest > .home-scene {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+    grid-row: span 2;
+    align-items: start;
+  }
+
+  .home-scenes-rest .home-scene-bar {
+    zoom: 0.9;
+  }
+
+  .home-scenes-rest .home-layout > div {
+    zoom: min(0.8, calc((100vw - 16rem) / 90rem));
+  }
+}
+
+@media (min-width: 90rem) {
+  .home-scene:not([data-kind="small"]) .home-scene-bar {
+    zoom: 1.2;
+  }
+
+  .home-scenes-rest .home-scene-bar {
+    zoom: 1;
+  }
+}
+
+@media (min-width: 125rem) {
+  .home-scene:not([data-kind="small"]) .home-scene-bar {
+    zoom: 1.5;
+  }
+
+  .home-scene:not([data-kind="small"]) .home-scene-piece > :not(.home-scene-bar, .home-scene-pair) {
+    zoom: 1.35;
+  }
+}
+
+/* ---- The features as a record's tracks, and one menu bar that plays the chosen one
+   (feature-tracks.tsx) ---- */
+
+.home-show {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The rows and the bar are laid out together, so on a phone the bar can open under its row. */
+.home-tracks {
+  display: contents;
+}
+
+.home-tracks > li {
+  order: calc(var(--i) * 2);
+  border-top: 1px solid var(--color-fd-border);
+}
+
+.home-tracks > li:last-child {
+  border-bottom: 1px solid var(--color-fd-border);
+}
+
+/* Other ways of doing what the row does, under its name and in from its number. */
+.home-tracks ul {
+  padding-bottom: 0.6rem;
+}
+
+.home-tracks button {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  width: 100%;
+  min-height: 2.75rem;
+  padding-block: 0.7rem;
+  font-family: var(--font-title, var(--font-sans));
+  font-size: clamp(1.25rem, 1.9vw, 2rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-align: start;
+  color: color-mix(in oklab, var(--color-fd-foreground) 55%, transparent);
+  transition: color 0.15s;
+}
+
+.home-tracks ul button {
+  min-height: 2.25rem;
+  padding-block: 0.3rem;
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.home-tracks button:hover,
+.home-tracks button[aria-current="true"],
+.home-tracks > [data-current="true"] > h3 button {
+  color: var(--color-fd-foreground);
+}
+
+.home-track-number {
+  flex: none;
+  width: 2ch;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  color: var(--color-fd-muted-foreground);
+  transition: color 0.15s;
+}
+
+.home-tracks > [data-current="true"] > h3 .home-track-number {
+  color: #ff8a3c;
+}
+
+.home-show-demo {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  order: calc(var(--at) * 2 + 1);
+  min-width: 0;
+  padding-block: 0.75rem 2.25rem;
+  color: #fff;
+}
+
+/* The bar is liquid glass, as macOS 27 draws it: clear, lit along its upper edge, and the
+   colour of the page under it. What is said under the bar is on the same glass. */
+:is(.home-show-demo, .home-scene-piece).dark :is(.home-hint, .home-call) {
+  border: 1px solid;
+}
+
+:is(.home-show-demo, .home-scene-piece).dark :is(.menu-glass, .home-hint, .home-call) {
+  --bar-item-hover: rgb(255 255 255 / 0.16);
+  --bar-item-held: rgb(255 255 255 / 0.26);
+  border-color: rgb(255 255 255 / 0.2);
+  background: linear-gradient(rgb(255 255 255 / 0.17), rgb(255 255 255 / 0.06));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.32),
+    inset 0 -1px 0 rgb(255 255 255 / 0.06),
+    0 10px 28px -14px rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(20px) saturate(1.7);
+}
+
+/* In a scene the glass is made the way Liquid Glass is: it has no colour of its own. A
+   little white, what is behind it made brighter and richer, and a rim lit from the upper
+   left that comes back at the lower right. */
+.home-scene-piece.dark :is(.menu-glass, .home-hint, .home-call) {
+  border-color: transparent;
+  background: linear-gradient(rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.06));
+  box-shadow:
+    inset 0 0 0.5rem rgb(255 255 255 / 0.1),
+    0 0.5rem 2rem rgb(0 0 0 / 0.2);
+  backdrop-filter: blur(8px) saturate(1.8) brightness(1.2);
+}
+
+.home-scene-piece.dark :is(.menu-glass, .home-hint, .home-call):not(.absolute) {
+  position: relative;
+}
+
+.home-scene-piece.dark :is(.menu-glass, .home-hint, .home-call)::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    115deg,
+    rgb(255 255 255 / 0.85),
+    rgb(255 255 255 / 0.22) 16%,
+    rgb(255 255 255 / 0.08) 45%,
+    rgb(255 255 255 / 0.08) 62%,
+    rgb(255 255 255 / 0.5)
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* What is cut to its own edge keeps its rim inside it. */
+.home-scene-piece.dark :is(.home-search ul, .absolute).menu-glass::after {
+  inset: 0;
+}
+
+.home-show-words,
+.home-show-pieces {
+  display: grid;
+}
+
+.home-show-words > *,
+.home-show-pieces > div {
+  grid-area: 1 / 1;
+  min-width: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.2s,
+    visibility 0.2s;
+}
+
+.home-show-words > [data-current="true"],
+.home-show-pieces > [data-current="true"] {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0.12s;
+}
+
+.home-show-words > * {
+  align-self: end;
+  max-width: 38rem;
+  font-size: clamp(1.0625rem, 1.4vw, 1.625rem);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.home-show-pieces > div {
+  display: flex;
+  justify-content: center;
+  align-items: start;
+}
+
+/* The bar's shape sits nine points in from its ends, and it ends where the words do. */
+.home-show-bar {
+  position: relative;
+  z-index: 1;
+  margin-inline: -9px;
+}
+
+.home-show-bar .\@container {
+  height: 38px;
+}
+
+.home-show-bar [class~="md:inline"],
+.home-show-demo[data-notch="false"] .droppy-notch {
+  display: none;
+}
+
+/* Beside a notch there is room for four. */
+.home-show-demo[data-notch="true"]
+  .home-show-bar
+  [data-section="visible"]
+  :is([data-id="floe"], [data-id="droppy"]) {
+  display: none;
+}
+
+.home-show-demo[data-notch="false"] .home-show-bar [class*="50cqw"] {
+  max-width: none;
+}
+
+@media (max-width: 639.98px) {
+  .home-show-bar :is([data-id="floe"], [data-id="droppy"]):not([aria-hidden] *) {
+    display: none;
+  }
+
+  .home-show-bar {
+    zoom: min(1, calc(100vw / 26rem));
+  }
+
+  .home-show-pieces {
+    padding-top: 1.25rem;
+  }
+}
+
+/* Under its row, the bar takes the room of its own feature and no other's. */
+@media (max-width: 63.98rem) {
+  .home-show-words > :not([data-current="true"]),
+  .home-show-pieces > :not([data-current="true"]) {
+    display: none;
+  }
+}
+
+@media (min-width: 64rem) {
+  .home-show {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(2.5rem, 6vw, 6rem);
+    align-items: start;
+  }
+
+  .home-tracks > li {
+    grid-row: calc(var(--i) + 1);
+    grid-column: 1;
+  }
+
+  .home-show-demo {
+    position: sticky;
+    top: 6rem;
+    grid-row: 1 / span var(--count);
+    grid-column: 2;
+    padding-block: 0;
+  }
+
+  .home-show-words {
+    min-height: 9rem;
+  }
+}
+
+@media (min-width: 64rem) and (max-width: 79.98rem) {
+  .home-show-bar {
+    zoom: 0.88;
+  }
+}
+
+@media (min-width: 90rem) {
+  .home-show-bar {
     zoom: 1.2;
   }
 }
 
 @media (min-width: 125rem) {
-  .home-hero-bar {
-    zoom: 1.4;
+  .home-show-bar {
+    zoom: 1.5;
+  }
+
+  .home-show-pieces {
+    zoom: 1.35;
+  }
+}
+
+.home-piece {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  color: #fff;
+}
+
+/* A bar too wide for the window is seen from its right end. */
+.home-piece-bar {
+  position: relative;
+  align-self: flex-end;
+  /* A shape sits nine points in from the bar's ends: the words over it start where it does. */
+  width: calc(100% + 18px);
+  margin-inline: -9px;
+  min-height: 5.5rem;
+}
+
+.home-piece-bar .\@container {
+  height: 38px;
+}
+
+/* With no screen round it, there is no notch either, unless the notch is the point. */
+.home-piece-plain .droppy-notch {
+  display: none;
+}
+
+.home-piece-plain [class*="50cqw"] {
+  max-width: none;
+}
+
+/* A phone's bar has room for one item fewer, and would show a sliver of it. */
+@media (max-width: 639.98px) {
+  .home-piece-plain [data-section="visible"] [data-id="floe"] {
+    display: none;
+  }
+}
+
+@media (max-width: 379.98px) {
+  .home-piece-plain [data-section="visible"] [data-id="droppy"] {
+    display: none;
+  }
+}
+
+@media (min-width: 640px) {
+  .home-piece:has(.home-piece-bar) {
+    overflow-x: clip;
+    overflow-clip-margin: 1rem;
+  }
+
+  .home-piece-bar {
+    width: max(100% + 18px, 1040px);
+  }
+
+  .home-piece-plain {
+    min-height: 0;
+  }
+}
+
+@media (min-width: 1280px) {
+  .home-piece-bar {
+    zoom: 1.25;
+    width: calc(100% + 18px);
+  }
+}
+
+@media (min-width: 125rem) {
+  .home-piece-bar {
+    zoom: 1.5;
   }
 }
 
 .home-hint {
-  position: absolute;
-  bottom: 1.25rem;
-  left: 50%;
-  translate: -50%;
   min-height: 44px;
   padding-inline: 1.25rem;
   border-radius: 999px;
@@ -594,36 +1205,12 @@ html:root:has(main.home) .home-hero {
   text-underline-offset: 4px;
 }
 
-/* ---- Scenes ---- */
-
-/* A whole menu bar, shown from its right end. */
-.home-crop {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 100%;
-  min-width: 100%;
-}
-
-@media (min-width: 768px) {
-  .home-crop {
-    width: 1120px;
-  }
-}
-
-@media (min-width: 1440px) {
-  .home-crop {
-    zoom: 1.2;
-  }
-}
+/* ---- The pieces ---- */
 
 .home-layout {
-  position: absolute;
-  inset: 0;
   display: grid;
-  align-content: center;
   justify-content: center;
-  padding-top: 2.5rem;
+  width: 100%;
   --rim: rgb(255 255 255 / 0.2);
 }
 
@@ -635,13 +1222,7 @@ html:root:has(main.home) .home-hero {
 @media (min-width: 640px) {
   .home-layout > div {
     width: 30rem;
-    zoom: 1.15;
-  }
-}
-
-@media (min-width: 1024px) {
-  .home-layout > div {
-    zoom: 1.6;
+    zoom: min(1.25, calc(100vw / 52rem));
   }
 }
 
@@ -650,8 +1231,8 @@ html:root:has(main.home) .home-hero {
   flex-direction: column;
   gap: 0.5rem;
   width: 100%;
-  max-width: 24rem;
-  font-size: 0.875rem;
+  max-width: 30rem;
+  font-size: 1rem;
 }
 
 .home-search-field {
@@ -697,11 +1278,8 @@ html:root:has(main.home) .home-hero {
 }
 
 .home-controls {
-  position: absolute;
-  inset: 2.5rem 1rem 0;
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 0.75rem;
 }
@@ -744,18 +1322,16 @@ html:root:has(main.home) .home-hero {
   border-radius: 999px;
 }
 
-/* ---- What the page shares with the others, without their ruled cells ---- */
+/* ---- What the page shares with the others, without their boxes ---- */
 
 .home .crossed {
-  gap: 0.5rem;
+  column-gap: clamp(1.5rem, 4vw, 4rem);
+  row-gap: 2rem;
   border: 0;
 }
 
 .home .crossed > * {
-  overflow: hidden;
   border: 0;
-  border-radius: 1.125rem;
-  background: color-mix(in oklab, var(--color-fd-foreground) 5%, var(--color-fd-background));
 }
 
 .home .crossed > *::after {
@@ -763,7 +1339,25 @@ html:root:has(main.home) .home-hero {
 }
 
 .home .crossed a {
-  padding: 1.125rem;
+  gap: 0.5rem;
+  padding: 0;
+}
+
+.home .crossed a:hover {
+  background: none;
+}
+
+.home .crossed a:hover > span:first-child {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.home-verified .crossed + p {
+  margin-top: 1.75rem;
+}
+
+.home-verified .crossed .font-display {
+  font-size: clamp(1.5rem, 2.4vw, 2.25rem);
 }
 
 .home-install .not-prose {
@@ -771,8 +1365,21 @@ html:root:has(main.home) .home-hero {
 }
 
 .home-install .not-prose > div {
-  overflow: hidden;
-  border-radius: 1.75rem;
+  border: 0;
+}
+
+.home-install .not-prose > div > * {
+  padding-inline: 0;
+}
+
+.home-install .not-prose > div > p,
+.home-install .not-prose > div > :has(> ul) {
+  border-top: 0;
+}
+
+.home-install li {
+  border: 0;
+  padding-inline: 0 1.5rem;
 }
 
 .home-install [role="tabpanel"] > :last-child {
@@ -893,81 +1500,81 @@ html:root:has(main.home) .home-hero {
   }
 }
 
+/* A call's three moments, where a feature's words are: their names in a row, and under
+   them what the one being shown says. */
+:is(.home-show-words, .home-scene-moments) .home-moments {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 0.75rem;
+}
+
+:is(.home-show-words, .home-scene-moments) .home-moments li {
+  display: contents;
+}
+
+:is(.home-show-words, .home-scene-moments) .home-moments li::before {
+  content: none;
+}
+
+:is(.home-show-words, .home-scene-moments) .home-moments button {
+  position: relative;
+  grid-row: 1;
+  align-self: stretch;
+  min-height: 2.75rem;
+  padding-top: 0.5rem;
+  border-top: 2px solid var(--color-fd-border);
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+:is(.home-show-words, .home-scene-moments) .home-moments [data-current="true"] button {
+  border-color: var(--color-fd-foreground);
+}
+
+:is(.home-show-words, .home-scene-moments) .home-moments button::after {
+  inset: -2px 0 auto;
+  height: 2px;
+}
+
+:is(.home-show-words, .home-scene-moments) .home-moments [data-playing="true"] button {
+  border-color: var(--color-fd-border);
+}
+
+:is(.home-show-words, .home-scene-moments) .home-moments [data-playing="true"] button::after {
+  background: var(--color-fd-foreground);
+  transform-origin: left;
+  animation: home-moment 4.5s linear both;
+}
+
+:is(.home-show-words, .home-scene-moments) .home-moments :is(h3, p) {
+  display: none;
+  grid-column: 1 / -1;
+  max-width: none;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+:is(.home-show-words, .home-scene-moments) .home-moments [data-current="true"] :is(h3, p) {
+  display: block;
+}
+
+:is(.home-show-words, .home-scene-moments) .home-moments h3 {
+  margin-top: 0.5rem;
+}
+
+/* Room for the longest of the three, so their names stay where they are as it plays. */
+:is(.home-show-words, .home-scene-moments) .home-moments p {
+  min-height: 4.35em;
+}
+
 /* The bar up close, from its right end: what it says is what the scene is about. */
-.home-moment-bar {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 1;
-  width: 100%;
-  zoom: min(0.84, calc(100vw / 30rem));
-}
-
-.home-moment-bar .\@container {
-  height: 38px;
-}
-
-@media (min-width: 40rem) {
-  .home-moment-bar {
-    width: 1280px;
-    zoom: 1.25;
+/* What these items say is longer than an icon, and all of it is to be read. */
+@media (max-width: 639.98px) {
+  [aria-labelledby="calls"] .home-piece-bar {
+    zoom: calc(100vw / 30rem);
   }
 }
-@media (min-width: 80rem) {
-  [aria-labelledby="calls"] .home-moment-bar {
-    zoom: 1.7;
-  }
-}
+
 .home-call {
-  position: absolute;
-  inset: 6.5rem 0 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 1.25rem;
-  padding: 0 1.25rem 1.5rem;
-}
-
-.home-call-slide {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  width: min(100%, 44rem);
-  padding: clamp(1.25rem, 4vw, 2.5rem);
-  border-radius: 0.875rem;
-  background: #f4f1ea;
-  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.4);
-  opacity: 0;
-  translate: 0 1.5rem;
-  scale: 0.97;
-  transition:
-    opacity 0.35s,
-    translate 0.5s cubic-bezier(0.23, 1, 0.32, 1),
-    scale 0.5s cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.home-call[data-on="true"] .home-call-slide {
-  opacity: 1;
-  translate: 0;
-  scale: 1;
-}
-
-.home-call-slide p {
-  color: rgb(0 46 91 / 0.75);
-  font-size: 1.0625rem;
-}
-
-.home-call-slide p:first-child {
-  color: #002e5b;
-  font-size: clamp(1.75rem, 5vw, 3.5rem);
-  letter-spacing: -0.03em;
-  line-height: 1.05;
-}
-
-.home-call-bar {
   display: flex;
   align-items: center;
   border-radius: 999px;
@@ -976,11 +1583,11 @@ html:root:has(main.home) .home-hero {
   white-space: nowrap;
 }
 
-.home-call-bar p:not(:empty) {
+.home-call p:not(:empty) {
   padding-inline: 1.25rem 1rem;
 }
 
-.home-call-bar button {
+.home-call button {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -992,14 +1599,66 @@ html:root:has(main.home) .home-hero {
   font-weight: 500;
 }
 
-.home-call[data-on="true"] .home-call-bar button {
+.home-call[data-on="true"] button,
+.home-call-scene[data-on="true"] .home-call button {
   background: #ff681c;
   color: #1a0a00;
 }
 
+/* The call in the list of features: the slide being shared, and the call's bar under it. */
+.home-call-scene {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+}
+
+.home-call-slide {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  width: min(100%, 22rem);
+  aspect-ratio: 16 / 9;
+  padding: 1.25rem;
+  border: 1px solid var(--color-fd-border);
+  border-radius: 0.75rem;
+  color: var(--color-fd-muted-foreground);
+  scale: 0.96;
+  transition:
+    background-color 0.35s,
+    border-color 0.35s,
+    color 0.35s,
+    box-shadow 0.35s,
+    scale 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Shared: the slide is lit, and everyone on the call is looking at it. */
+.home-call-scene[data-on="true"] .home-call-slide {
+  border-color: transparent;
+  background: #f4f1ea;
+  box-shadow: 0 1.5rem 3rem -1rem rgb(0 0 0 / 0.5);
+  color: #002e5b;
+  scale: 1;
+}
+
+.home-call-slide p {
+  font-size: 0.9375rem;
+  opacity: 0.75;
+}
+
+.home-call-slide p:first-child {
+  opacity: 1;
+  font-family: var(--font-title, var(--font-sans));
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .home-call-slide {
-    translate: 0;
     scale: 1;
     transition: none;
   }

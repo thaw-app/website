@@ -120,6 +120,60 @@ const sections = [
   { title: 'Commands', owners: ['Floe', 'Docs', 'thaw-app', 'Community'] },
 ];
 
+/**
+ * What the launcher lists for what is typed, in its order. The scenes on Floe's page ask the
+ * same of it (components/home/floe-scenes.tsx).
+ */
+export function findCommands(query: string, quicklinks: Quicklink[]): Command[] {
+  const text = query.trim();
+  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = (found: string) => words.every((word) => found.toLowerCase().includes(word));
+  const matched = commands.filter((command) =>
+    matches(`${command.title} ${command.owner} ${command.keywords ?? ''}`),
+  );
+  if (!text) return matched;
+
+  // Quicklinks three ways, as in the app (QuicklinkSearchProvider): `keyword rest` on top,
+  // by name or keyword among the results, and the fallbacks at the bottom.
+  const search = (link: Quicklink, rest: string, section?: string): Command => ({
+    title: `Search ${link.name} for “${rest}”`,
+    owner: 'Quicklink',
+    icon: Search,
+    href: link.url.replaceAll('{query}', encodeURIComponent(rest)),
+    section,
+  });
+  const keyed = quicklinks.find((link) => text.startsWith(`${link.keyword} `));
+  const named: Command[] = quicklinks
+    .filter((link) => matches(`${link.name} ${link.keyword}`))
+    .map((link) => ({
+      title: link.name,
+      owner: 'Quicklink',
+      icon: LinkIcon,
+      href: link.url.replaceAll('{query}', ''),
+    }));
+  return [
+    ...(keyed ? [search(keyed, text.slice(keyed.keyword.length + 1))] : []),
+    ...matched,
+    ...named,
+    ...quicklinks.filter((link) => link.isFallback).map((link) => search(link, text, 'Fallbacks')),
+  ];
+}
+
+/** With nothing typed the list is in Floe's two groups; a search is one flat list. */
+export function groupCommands(query: string, results: Command[]) {
+  return query
+    ? [
+        { title: '', rows: results.filter((command) => !command.section) },
+        { title: 'Fallbacks', rows: results.filter((command) => command.section) },
+      ].filter((group) => group.rows.length)
+    : sections
+        .map((section) => ({
+          title: section.title,
+          rows: results.filter((command) => section.owners.includes(command.owner)),
+        }))
+        .filter((group) => group.rows.length);
+}
+
 /** A key, drawn as Floe draws one in its bottom bar. */
 function KeyCap({ children }: { children: string }) {
   return (
@@ -155,42 +209,7 @@ export function Launcher({
   // Which remembered search the Up arrow last brought back, counted from the oldest.
   const [recalled, setRecalled] = useState<number | null>(null);
 
-  const results = useMemo(() => {
-    const text = query.trim();
-    const words = text.toLowerCase().split(/\s+/).filter(Boolean);
-    const matches = (found: string) => words.every((word) => found.toLowerCase().includes(word));
-    const matched = commands.filter((command) =>
-      matches(`${command.title} ${command.owner} ${command.keywords ?? ''}`),
-    );
-    if (!text) return matched;
-
-    // Quicklinks three ways, as in the app (QuicklinkSearchProvider): `keyword rest` on top,
-    // by name or keyword among the results, and the fallbacks at the bottom.
-    const search = (link: Quicklink, rest: string, section?: string): Command => ({
-      title: `Search ${link.name} for “${rest}”`,
-      owner: 'Quicklink',
-      icon: Search,
-      href: link.url.replaceAll('{query}', encodeURIComponent(rest)),
-      section,
-    });
-    const keyed = quicklinks.find((link) => text.startsWith(`${link.keyword} `));
-    const named: Command[] = quicklinks
-      .filter((link) => matches(`${link.name} ${link.keyword}`))
-      .map((link) => ({
-        title: link.name,
-        owner: 'Quicklink',
-        icon: LinkIcon,
-        href: link.url.replaceAll('{query}', ''),
-      }));
-    return [
-      ...(keyed ? [search(keyed, text.slice(keyed.keyword.length + 1))] : []),
-      ...matched,
-      ...named,
-      ...quicklinks
-        .filter((link) => link.isFallback)
-        .map((link) => search(link, text, 'Fallbacks')),
-    ];
-  }, [query, quicklinks]);
+  const results = useMemo(() => findCommands(query, quicklinks), [query, quicklinks]);
   // Compact shows only the search bar until something is typed.
   const compact = settings.layout === 'Compact' && !query;
   const fieldRadius =
@@ -234,18 +253,7 @@ export function Launcher({
     }
   }
 
-  // With nothing typed the list is in Floe's two groups; a search is one flat list.
-  const groups = query
-    ? [
-        { title: '', rows: results.filter((command) => !command.section) },
-        { title: 'Fallbacks', rows: results.filter((command) => command.section) },
-      ].filter((group) => group.rows.length)
-    : sections
-        .map((section) => ({
-          title: section.title,
-          rows: results.filter((command) => section.owners.includes(command.owner)),
-        }))
-        .filter((group) => group.rows.length);
+  const groups = groupCommands(query, results);
 
   return (
     <div

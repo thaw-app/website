@@ -2,12 +2,13 @@ import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import iceFloes from '@/assets/ice-floes.jpg';
 import { FloeAssurance, FloeInstall, FloeMore } from '@/components/floe-parts';
+import { FloeFeatures } from '@/components/home/floe-features';
 import { HomeHero } from '@/components/home/hero';
 import { HomeInstall } from '@/components/home/parts';
 import '@/components/home/home.css';
 import { JsonLd } from '@/components/json-ld';
 import { TryIt } from '@/components/try-it';
-import { floeDownload, floeFeatures, floeInstallCommand } from '@/lib/floe-features';
+import { floeDownload, floeInstallCommand } from '@/lib/floe-features';
 import { latestStable, pageAlternates } from '@/lib/releases';
 import { products, repoUrl, siteUrl } from '@/lib/shared';
 import { sitePages } from '@/lib/site-pages';
@@ -66,6 +67,9 @@ export default function FloePage() {
         commands={[floeInstallCommand]}
       />
 
+      <FloeFeatures />
+
+      {/* The features as six short texts in three columns, until December 2026.
       <section className="home-section" aria-labelledby="features">
         <h2 id="features" className="home-heading font-display">
           Features
@@ -78,7 +82,7 @@ export default function FloePage() {
             </li>
           ))}
         </ul>
-      </section>
+      </section> */}
 
       <TryIt
         product="floe"
@@ -94,15 +98,21 @@ export default function FloePage() {
         <FloeMore />
       </section>
 
+      {/* What can be checked about Floe comes before how to install it, as on Thaw's page. It
+          was after it until December 2026.
       <HomeInstall>
         <FloeInstall />
-      </HomeInstall>
+      </HomeInstall> */}
 
       <section className="home-section">
         <div className="home-verified">
           <FloeAssurance />
         </div>
       </section>
+
+      <HomeInstall>
+        <FloeInstall />
+      </HomeInstall>
     </main>
   );
 }

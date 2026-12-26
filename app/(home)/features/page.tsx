@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AllFeatures } from '@/components/all-features';
+import { WorksWith } from '@/components/feature-list';
 import { PageShell } from '@/components/page-shell';
 import { pageAlternates } from '@/lib/releases';
 import { docsRoute } from '@/lib/shared';
 import { sitePages } from '@/lib/site-pages';
+import { thawWorksWith } from '@/lib/thaw-features';
 
 export const metadata: Metadata = {
   alternates: pageAlternates('/features', '/features.md'),
@@ -27,6 +29,12 @@ export default function FeaturesPage() {
         </p>
       </header>
       <AllFeatures />
+      <section className="flex flex-col gap-8 lg:col-span-full" aria-labelledby="works-with">
+        <h2 id="works-with" className="font-display text-3xl font-semibold tracking-tight">
+          Works with
+        </h2>
+        <WorksWith items={thawWorksWith} className="grid-cols-2 sm:grid-cols-3" />
+      </section>
     </PageShell>
   );
 }

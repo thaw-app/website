@@ -61,7 +61,9 @@ export function FloeInstall() {
 export function FloeMore() {
   return (
     <>
-      <HomeRow title="Also in Floe" panel>
+      {/* On a ground of its own until December 2026: Thaw's page has no boxes, so Floe's has none.
+      <HomeRow title="Also in Floe" panel> */}
+      <HomeRow title="Also in Floe">
         <NameGroups groups={floeAlso} />
       </HomeRow>
       <HomeRow title="Works with">
