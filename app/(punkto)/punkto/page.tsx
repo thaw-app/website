@@ -37,7 +37,15 @@ const details: { title: string; text: ReactNode }[] = [
   },
   {
     title: 'Stays on your Mac.',
-    text: 'What it reads about your menu bar stays there. It goes online only to check for updates.',
+    text: (
+      <>
+        What it reads about your menu bar stays there. It goes online only to check for updates.{' '}
+        <Link href="/trust#punkto" className={link}>
+          See what it can access
+        </Link>
+        .
+      </>
+    ),
   },
   {
     title: 'Works with Droppy.',
