@@ -13,7 +13,7 @@ export const metadata = { title: 'Not found' };
 export default function NotFound() {
   return (
     <SiteFrame>
-      <PageShell>
+      <PageShell plain>
         {/* Frost on the ground behind the words, which melts where the pointer goes. */}
         <Frost />
         <PageHeader label="404" title="There is no page at this address." bare className="relative">
@@ -43,7 +43,7 @@ export default function NotFound() {
         </PageHeader>
       </PageShell>
       <FooterArt />
-      <SiteFooter />
+      <SiteFooter drawn />
     </SiteFrame>
   );
 }

@@ -12,7 +12,8 @@
 /*
  * The site is set in Innovator Grotesk where the build had its files (scripts/fetch-fonts.mjs),
  * and in Schibsted Grotesk where it did not. It has two weights here: Medium stands in for
- * everything bolder.
+ * everything bolder. Titles are SemiBold, a face under a name of its own, so that nothing else
+ * that asks for a bold weight changes with them.
  */
 @font-face {
   font-family: "Innovator Grotesk";
@@ -28,8 +29,21 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Innovator Grotesk Title";
+  src: url("/fonts/InnovatorGrotesk-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
 html.innovator {
   --font-text: "Innovator Grotesk", "Schibsted Grotesk";
+  --font-title: "Innovator Grotesk Title", var(--font-sans);
+}
+
+:is(h1, h2):not(.section-label, footer *, [data-tone="punkto"] *) {
+  font-family: var(--font-title, var(--font-sans));
+  font-weight: 600;
 }
 
 /*
@@ -1870,11 +1884,6 @@ h1.font-display {
   letter-spacing: -0.03em;
 }
 
-html.innovator h1.font-display {
-  font-weight: 400;
-  letter-spacing: -0.04em;
-}
-
 /*
  * What is read at length, the docs and the release notes, is set a little larger and looser than
  * the rest of the site.
@@ -1972,6 +1981,14 @@ html.innovator h1.font-display {
 
   #nd-nav > nav > div > ul a {
     padding-inline: 0.25rem;
+  }
+}
+
+/* The ninth name has room beside the others in a wide window. In a narrower one the way to that
+   page is from the home page and the footer. */
+@media (min-width: 40rem) and (max-width: 69.99rem) {
+  #nd-nav > nav > div > ul :is(li:has(> a[href="/anatomy"]), a[href="/anatomy"]) {
+    display: none;
   }
 }
 
@@ -2201,6 +2218,11 @@ html.innovator h1.font-display {
   width: 100%;
 }
 
+/* What is in it goes the whole way across: the layout stops it at 900px of its own. */
+#nd-page > * {
+  max-width: none;
+}
+
 @media (min-width: 1280px) {
   #nd-notebook-layout {
     /* biome-ignore lint/complexity/noImportantStyles: the layout sets this to 0 for such a page with a rule of its own that comes later */
@@ -2272,14 +2294,40 @@ html.innovator h1.font-display {
   }
 }
 
+/* The running text is a step towards the page's blue, so the full white is left to the
+   headings, the links and what is in bold. */
+#nd-page .prose {
+  --tw-prose-body: color-mix(
+    in oklab,
+    var(--color-fd-foreground) 55%,
+    var(--color-fd-muted-foreground)
+  );
+}
+
+#nd-page .prose code:not(pre code, a code, :is(h2, h3, h4) code) {
+  color: color-mix(in oklab, var(--color-fd-foreground) 80%, var(--color-fd-muted-foreground));
+}
+
 /* Headings under the title are pulled together as the site's display type is, less as they
-   get smaller. */
+   get smaller, and each sits nearer to what it opens than to what it follows. */
 #nd-page .prose h2 {
-  letter-spacing: -0.02em;
+  margin-top: 4rem;
+  margin-bottom: 1rem;
+  font-size: clamp(1.625rem, 1.4rem + 0.8vw, 2rem);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
 }
 
 #nd-page .prose h3 {
-  letter-spacing: -0.01em;
+  margin-top: 2.5rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.375rem;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+#nd-page .prose > :is(h2, h3):first-child {
+  margin-top: 1.5rem;
 }
 
 /* A block of code has a strip over it with its language and its copy button, set like the

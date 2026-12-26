@@ -116,12 +116,15 @@ How a free-text location becomes a country is in `scripts/countries.mjs`: a
 country's name, a US state, or a town on its list. Add a town there when a
 common one is going uncounted.
 
-Four files are made by hand-run scripts and committed, not built each time:
+Some files are made by hand-run scripts and committed, not built each time:
 
 - `assets/desktop-still.png` and `assets/desktop-still-floe.png`, the pictures of the
   demo a phone is shown in its place on the home page and on Floe's, by
   `node scripts/capture-demo.mjs` against a running site. Take them again when the
   demo changes.
+- `public/covers/`, the moving covers of the two front pages, by
+  `python3 scripts/moving-covers.py thaw public/covers` (or `floe`) from the photographs
+  in `assets/`. It needs numpy, OpenCV and ffmpeg.
 - `lib/world-map.json`, the dotted map, by `node scripts/build-world-map.mjs`
   from the outline in `scripts/data/`.
 - `components/desktop/thaw-panes.json`, Thaw's settings panes in the demo, by

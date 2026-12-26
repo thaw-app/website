@@ -41,15 +41,15 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
 
   return (
     <>
-      {/* A column of reading width, at the left of the space it has: lines of about ninety
-          characters at most, and room beside them. */}
+      {/* All the room between the sidebar and the list of headings, up to a width where a
+          line can still be followed back to the next one. */}
       <DocsPage
         // Headings to the third level: a fourth makes the list longer than the window.
         toc={toc.filter((heading) => heading.depth <= 3)}
         full={page.data.full}
         // A page with no headings to list gives that column back to its text.
         tableOfContent={{ enabled: toc.some((heading) => heading.depth <= 3) }}
-        className="max-w-[52rem]"
+        className="max-w-[72rem]"
       >
         {/* global.css reads this to give the page its product's colour. */}
         <span hidden data-product={page.slugs[0]} />
@@ -57,7 +57,7 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
         <span id="content" />
         {/* The title, with what can be done with the page beside it and not on a row of its own. */}
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-          <DocsTitle className="text-4xl leading-[1.15] tracking-tight">
+          <DocsTitle className="text-4xl leading-[1.1] tracking-tight sm:text-5xl">
             {pageTitle(page)}
           </DocsTitle>
           <div className="flex flex-row items-center gap-2 pt-1">

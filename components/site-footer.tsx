@@ -1,11 +1,34 @@
+import localFont from 'next/font/local';
 import community from '@/lib/community.json';
 import floeCommunity from '@/lib/floe-community.json';
 import { feedUrl } from '@/lib/releases';
 import { changelogUrl, docsRoute, links, type ProductSlug, products, repoUrl } from '@/lib/shared';
-import { AsciiName } from './ascii-name';
+import { AsciiField } from './ascii-field';
+import { AsciiLetters, AsciiName } from './ascii-name';
 import { IntentLink } from './intent-link';
 import { PapelBanner } from './papel-banner';
+import { PapelPicado } from './papel-picado';
+import { Snowfall } from './snowfall';
 import './site-footer.css';
+
+// Climate Crisis, the letters of each product's name on its cover (its page says how each was
+// cut down). They are at the foot of a page, so they are not fetched ahead of it.
+const thawLetters = localFont({
+  src: '../assets/fonts/ClimateCrisis-Thaw.woff2',
+  display: 'block',
+  preload: false,
+  adjustFontFallback: false,
+});
+const floeLetters = localFont({
+  src: '../assets/fonts/ClimateCrisis-Floe.woff2',
+  display: 'block',
+  preload: false,
+  adjustFontFallback: false,
+});
+const letters: Record<ProductSlug, string> = {
+  thaw: thawLetters.className,
+  floe: floeLetters.className,
+};
 
 interface Foot {
   about: string;
@@ -100,8 +123,9 @@ const feet: Record<ProductSlug, Foot> = {
         title: 'Thaw',
         links: [
           { text: 'Install', href: '/#install' },
-          { text: 'Try it in your browser', href: '/#try' },
+          // { text: 'Try it in your browser', href: '/#try' },
           { text: 'Features', href: '/features' },
+          { text: 'The anatomy of the menu bar', href: '/anatomy' },
           { text: 'Thaw on a call', href: '/for/calls' },
           { text: 'Questions', href: '/faq' },
           { text: 'Floe, the launcher', href: '/floe' },
@@ -207,14 +231,24 @@ const feet: Record<ProductSlug, Foot> = {
 
 /**
  * The foot of every page outside the docs: the product and its numbers, the map of the site, and
- * at the very bottom its name and its icon in characters, together as wide as the page.
+ * at the very bottom its name as wide as the page, in the letters of its cover, drawn in
+ * characters. It stands on the colour it has on the cover, which the page's own runs into.
+ * Over the name there is papel picado in its season, and snow falls on it at Christmas.
  */
-export function SiteFooter({ product = 'thaw' }: { product?: ProductSlug }) {
+export function SiteFooter({
+  product = 'thaw',
+  drawn,
+}: {
+  product?: ProductSlug;
+  /** The name and the icon in characters, as the foot was before: for the not-found page. */
+  drawn?: boolean;
+}) {
   const { about, license, columns, policies, numbers: counted } = feet[product];
   const { name, branch } = products[product];
   const repo = repoUrl(product);
   return (
-    <footer className="site-footer">
+    <footer className="site-footer" data-product={product}>
+      {drawn && <AsciiField />}
       <PapelBanner />
       <div className="flex flex-col justify-between gap-x-16 gap-y-14 px-(--page-inset,1.5rem) pt-20 lg:pt-28 xl:flex-row">
         <div className="flex flex-col items-start gap-5">
@@ -291,7 +325,18 @@ export function SiteFooter({ product = 'thaw' }: { product?: ProductSlug }) {
       </div>
 
       <div className="foot-name" data-product={product}>
-        <AsciiName product={product} name={name} />
+        {drawn ? (
+          <AsciiName product={product} name={name} />
+        ) : (
+          <>
+            <div className="in-season">
+              <PapelPicado product={product} />
+            </div>
+            <Snowfall>
+              <AsciiLetters name={name} className={`foot-melted ${letters[product]}`} />
+            </Snowfall>
+          </>
+        )}
       </div>
     </footer>
   );

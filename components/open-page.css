@@ -135,6 +135,33 @@ html:root:has(#nd-notebook-layout [data-product="floe"]) #nd-notebook-layout {
   padding: clamp(3rem, 7vw, 5.5rem) max(1.5rem, calc(50% - 33rem)) 3rem;
 }
 
+/* The water of the cover under a page's title (page-shell.tsx): from under the header down, and
+   out into the page before the title's last line. */
+.open-page:has(> .page-water) {
+  position: relative;
+  isolation: isolate;
+}
+
+.open-page > .page-water {
+  position: absolute;
+  inset: -3.5rem 0 auto;
+  z-index: -1;
+  grid-area: auto;
+  height: clamp(17rem, 14rem + 16vw, 31rem);
+  mask-image: linear-gradient(#000 22%, transparent);
+  pointer-events: none;
+}
+
+.page-water img {
+  object-fit: cover;
+  object-position: top;
+}
+
+/* Floe's floes are white, so they are let through only as far as the cover lets them. */
+.open-page[data-tone="floe"] > .page-water {
+  mask-image: linear-gradient(rgb(0 0 0 / 0.42), transparent);
+}
+
 .part {
   display: flex;
   flex-direction: column;
@@ -146,11 +173,16 @@ html:root:has(#nd-notebook-layout [data-product="floe"]) #nd-notebook-layout {
   gap: 1rem;
 }
 
+/* What is read over the water is as light as on the cover. */
+.open-page:has(> .page-water) .part-head {
+  --color-fd-muted-foreground: #dbe7f7;
+}
+
 .open-page h1 {
   font-size: clamp(2.25rem, 4.2vw, 5.5rem);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.04;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.03em;
 }
 
 .open-page .section-label {

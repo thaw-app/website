@@ -1,12 +1,34 @@
 /* The foot of a page (site-footer.tsx) starts in the page's own colour and gets darker on the way
    down to the name. */
 .site-footer {
+  position: relative;
+  isolation: isolate;
   overflow: clip;
   background: linear-gradient(
     to bottom,
     var(--color-fd-background),
     color-mix(in oklab, var(--color-fd-background) 72%, black)
   );
+}
+
+/* The characters it lies on, in the icon's colour, coming in under the top edge. */
+.foot-field {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  color: #f08a1c;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, #000 16rem);
+}
+
+html[data-christmas] .foot-field {
+  color: #ff6b61;
+}
+
+html:root .site-footer[data-product="floe"] .foot-field {
+  color: #a9d1bf;
 }
 
 .foot-rules {
@@ -97,6 +119,88 @@
   margin-inline: 0;
 }
 
+.foot-name > .in-season .papel-picado {
+  height: 21cqw;
+  margin-inline: 0;
+}
+
+/* The name as on the cover, whole, and drawn in characters from those letters (ascii-name.tsx).
+   Until it is drawn it is the letters themselves, in the page's colour. Its letters reach past
+   its line, over the papel picado that hangs above it in season, so only the drawing takes
+   touches. */
+.foot-melted {
+  position: relative;
+  font-size: 26.5cqw;
+  line-height: 0.8;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--color-fd-background);
+  /* font-variation-settings: "YEAR" 2050; */
+  font-variation-settings: "YEAR" 1990;
+  pointer-events: none;
+}
+
+.foot-melted[data-drawn="true"] {
+  color: transparent;
+}
+
+.foot-melted > canvas {
+  position: absolute;
+  inset: 0;
+  max-width: none;
+  pointer-events: auto;
+}
+
+.foot-name[data-product="floe"] .foot-melted {
+  font-size: 34cqw;
+}
+
+/* The foot ends on the colour of the name on the cover, Thaw's orange and Floe's cream. The
+   page's colour runs into it above the name through two colours of that cover: the violet and
+   the pink of Thaw's sky, and the greens of Floe's ice. */
+.foot-name:has(.foot-melted) {
+  --fade: clamp(7rem, 19vw, 16rem);
+  --ground: #ff681c;
+  --far: rgb(120 70 150);
+  --near: rgb(226 110 150);
+  margin: 0;
+  padding: clamp(8rem, 21vw, 18rem) var(--page-inset, 1.5rem) clamp(1.5rem, 4vw, 3.5rem);
+  /* background: linear-gradient(transparent, #ff681c clamp(5rem, 13vw, 11rem)); */
+  background: linear-gradient(
+    in oklab,
+    transparent,
+    color-mix(in srgb, var(--far) 22%, transparent) calc(var(--fade) * 0.14),
+    color-mix(in srgb, var(--far) 70%, transparent) calc(var(--fade) * 0.36),
+    color-mix(in srgb, var(--near) 90%, transparent) calc(var(--fade) * 0.66),
+    var(--ground) var(--fade)
+  );
+}
+
+.foot-name[data-product="floe"]:has(.foot-melted) {
+  --ground: #f3e3b3;
+  --far: rgb(58 128 110);
+  --near: rgb(169 209 191);
+}
+
+/* Until December 2026 the name was melted: it melted as it came into view, where the browser
+   could, and the page ended on the far end of the letters' axis.
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .foot-melted {
+      animation: foot-melt linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+
+    @keyframes foot-melt {
+      from {
+        font-variation-settings: "YEAR" 1990;
+      }
+    }
+  }
+}
+*/
+
 /* The icon lit for the page's blue, which swallows the tile's darker reds and oranges. */
 html:root .site-footer .foot-name .ascii-cube:not(.ascii-floe) {
   --cube-floor: 0.85;
@@ -139,4 +243,22 @@ html:root .site-footer .foot-name .ascii-cube.ascii-floe {
       }
     }
   }
+}
+
+/* The name in characters, in the page's colour on the foot's: four depths of it. */
+html:root .site-footer .foot-name .foot-melted .ascii-cube.ascii-cube {
+  --cube-floor: 0.85;
+  --cube-fill-top: initial;
+  --cube-fill-bottom: initial;
+  --cube-1: rgb(0 26 54 / 0.62);
+  --cube-2: rgb(0 26 54 / 0.78);
+  --cube-3: rgb(0 26 54 / 0.9);
+  --cube-4: #001a36;
+}
+
+html:root .site-footer .foot-name[data-product="floe"] .foot-melted .ascii-cube.ascii-cube {
+  --cube-1: rgb(0 40 34 / 0.62);
+  --cube-2: rgb(0 40 34 / 0.78);
+  --cube-3: rgb(0 40 34 / 0.9);
+  --cube-4: #002822;
 }

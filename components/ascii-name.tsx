@@ -64,6 +64,42 @@ function lettersMask(word: HTMLElement, cell: number) {
   );
 }
 
+/** How many characters stand in one em of a name drawn alone: as many as beside its icon. */
+const perEm = 105;
+
+/**
+ * A product's name alone, drawn in characters from the letters the page sets it in. It is those
+ * letters until their font is here to be drawn from.
+ */
+export function AsciiLetters({ name, className = '' }: { name: string; className?: string }) {
+  const word = useRef<HTMLParagraphElement>(null);
+  const [letters, setLetters] = useState<string[] | null>(null);
+
+  useEffect(() => {
+    const element = word.current;
+    if (!element) return;
+    let gone = false;
+    const measure = () => {
+      if (gone) return;
+      const cell = Number.parseFloat(getComputedStyle(element).fontSize) / perEm;
+      setLetters(lettersMask(element, cell < narrowest ? cell * 2 : cell));
+    };
+    const sized = new ResizeObserver(() => document.fonts.ready.then(measure));
+    sized.observe(element);
+    return () => {
+      gone = true;
+      sized.disconnect();
+    };
+  }, []);
+
+  return (
+    <p ref={word} aria-hidden className={className} data-drawn={letters !== null}>
+      {name}
+      {letters && <AsciiCube mask={letters} label="" />}
+    </p>
+  );
+}
+
 /**
  * A product's name and its icon, drawn in the same characters. The name is text until its font is
  * here to be drawn from. In the icon's place there is papel picado in its season, and snow falls
@@ -76,7 +112,11 @@ export function AsciiName({ product, name }: { product: ProductSlug; name: strin
   const [letters, setLetters] = useState<string[] | null>(null);
   const [small, setSmall] = useState(false);
 
-  const drawn = useMemo(() => (small ? halved(mask) : mask), [mask, small]);
+  // The tile round the drawing is left out: the footer's own field of characters is there.
+  const drawn = useMemo(
+    () => (small ? halved(mask) : mask).map((row) => row.replaceAll('0', ' ')),
+    [mask, small],
+  );
 
   useEffect(() => {
     if (!word.current || !icon.current) return;
