@@ -113,6 +113,7 @@ const config = {
         '/verified',
         '/for/calls',
         '/trust',
+        '/anatomy',
         '/built-with',
         '/changelog/:path*',
       ].map((source) => ({ source, headers: [{ key: 'Vary', value: 'Accept' }] })),

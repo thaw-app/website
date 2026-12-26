@@ -1,0 +1,678 @@
+/*
+ * /anatomy. Without scripts, or with motion turned down, it is a page of pictures: the whole Mac,
+ * then each part beside its text. With both, the picture stays put and opens as the text goes by.
+ */
+.anatomy,
+.anatomy-picture {
+  --lit: 0.86;
+  --unlit: 0.86;
+}
+
+.anatomy {
+  display: grid;
+  gap: clamp(3rem, 6vw, 5rem);
+}
+
+:is(.anatomy, .anatomy-picture) svg {
+  overflow: visible;
+  color: #fff;
+  font-family: var(--font-display);
+}
+
+/* The drawing on another page: it stays as it is, and the page it is on places it. */
+.anatomy-picture > svg {
+  display: block;
+  width: 100%;
+}
+
+.anatomy-figure > svg {
+  display: block;
+  width: 100%;
+  max-height: 88svh;
+}
+
+.anatomy-steps {
+  display: grid;
+  gap: clamp(4rem, 9vw, 8rem);
+}
+
+.anatomy-step {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+}
+
+.anatomy .anatomy-crop {
+  width: 100%;
+  max-height: 80svh;
+  overflow: hidden;
+  mask-image:
+    linear-gradient(to right, transparent, #000 12%, #000 88%, transparent),
+    linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+  mask-composite: intersect;
+}
+
+@media (scripting: none) {
+  .anatomy .anatomy-try {
+    display: none;
+  }
+}
+
+.anatomy-said {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+}
+
+.anatomy-said h2 {
+  font-size: clamp(2.25rem, 4.2vw, 5.5rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.anatomy-said > p {
+  max-width: 27rem;
+  font-size: clamp(1.0625rem, 1.25vw, 1.5rem);
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.anatomy-said > p + p {
+  color: var(--color-fd-muted-foreground);
+}
+
+.anatomy-more {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+/* ---- The one thing to do ---- */
+
+/* The layers a step names, from the top down. One is shown in the drawing while it is pointed
+   at. */
+.anatomy-layers {
+  max-width: 27rem;
+  border-top: 1px solid var(--color-fd-border);
+}
+
+.anatomy-layers button {
+  display: grid;
+  grid-template-columns: 2.25rem 1fr;
+  column-gap: 0.25rem;
+  width: 100%;
+  padding-block: 0.8rem;
+  text-align: start;
+  border-bottom: 1px solid var(--color-fd-border);
+  color: var(--color-fd-muted-foreground);
+  cursor: pointer;
+}
+
+.anatomy-layers span:first-child {
+  padding-top: 0.2rem;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.anatomy-layers b {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-fd-foreground);
+}
+
+.anatomy-layers span:last-child {
+  grid-column: 2;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.anatomy-layers button[data-on] {
+  color: var(--color-fd-foreground);
+}
+
+.anatomy-try {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+  max-width: 27rem;
+}
+
+.anatomy-try ul {
+  width: 100%;
+}
+
+.anatomy-try li button {
+  display: grid;
+  grid-template-columns: 1.25rem 1fr auto;
+  gap: 0.875rem;
+  align-items: center;
+  width: 100%;
+  min-height: 3rem;
+  text-align: start;
+  font-size: 1.125rem;
+  letter-spacing: -0.01em;
+  border-bottom: 1px solid var(--color-fd-border);
+  cursor: pointer;
+}
+
+.anatomy-try li svg {
+  width: 1.25rem;
+}
+
+.anatomy-where {
+  color: var(--color-fd-muted-foreground);
+}
+
+.anatomy-try li button[aria-checked="false"] .anatomy-where {
+  color: var(--product-tone);
+}
+
+.anatomy-reveal {
+  min-height: 2.75rem;
+  padding-inline: 1.25rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #002e5b;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.anatomy-reveal:disabled {
+  background: rgb(255 255 255 / 0.14);
+  color: rgb(255 255 255 / 0.7);
+  cursor: default;
+}
+
+.anatomy-try [role="status"] {
+  min-height: 4.5em;
+  line-height: 1.5;
+  color: var(--color-fd-muted-foreground);
+}
+
+/* ---- The drawing ---- */
+
+.an-mac {
+  --ground: var(--color-fd-background);
+  --solid: #fff;
+  stroke: #fff;
+  stroke-opacity: var(--lit);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.an-mac path {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.1px;
+}
+
+.an-tone-0 {
+  fill: color-mix(in oklab, var(--solid) 1%, var(--ground));
+}
+.an-tone-1 {
+  fill: color-mix(in oklab, var(--solid) 3%, var(--ground));
+}
+.an-tone-2 {
+  fill: color-mix(in oklab, var(--solid) 6%, var(--ground));
+}
+.an-tone-3 {
+  fill: color-mix(in oklab, var(--solid) 10%, var(--ground));
+}
+.an-tone-4 {
+  fill: color-mix(in oklab, var(--solid) 13%, var(--ground));
+}
+.an-tone-5 {
+  fill: color-mix(in oklab, var(--solid) 17%, var(--ground));
+}
+.an-tone-6 {
+  fill: color-mix(in oklab, var(--solid) 21%, var(--ground));
+}
+.an-tone-7 {
+  fill: color-mix(in oklab, var(--solid) 25%, var(--ground));
+}
+
+.an-hot {
+  --solid: #ff9a2e;
+  stroke: #ffc27f;
+}
+.an-hot .an-tone-0,
+.an-hot .an-tone-1 {
+  fill: color-mix(in oklab, var(--solid) 52%, var(--ground));
+}
+.an-hot :is(.an-tone-2, .an-tone-3, .an-tone-4) {
+  fill: color-mix(in oklab, var(--solid) 72%, var(--ground));
+}
+.an-hot :is(.an-tone-5, .an-tone-6, .an-tone-7) {
+  fill: var(--solid);
+}
+.an-ice-window {
+  fill: color-mix(in oklab, #ff9a2e 30%, var(--ground));
+}
+.an-mac .an-glint {
+  fill: #ffd9ad;
+  stroke: none;
+}
+.an-ring {
+  fill: var(--solid);
+}
+
+.an-ink {
+  fill: currentColor;
+  stroke: none;
+}
+.an-ink path {
+  stroke-width: revert-layer;
+  vector-effect: none;
+}
+.an-ink :is(g, path)[fill="none"] {
+  stroke: currentColor;
+}
+
+.an-mac path.an-row {
+  stroke-width: 1.6px;
+}
+.an-fine path,
+path.an-fine {
+  stroke-opacity: calc(var(--lit) * 0.6);
+}
+.an-mac .an-faint {
+  stroke-opacity: 0.28;
+}
+.an-mac {
+  --case-top: color-mix(in oklab, white 32%, var(--ground));
+  --case-light: color-mix(in oklab, white 36%, var(--ground));
+  --case-back: color-mix(in oklab, white 22%, var(--ground));
+  --case-front: color-mix(in oklab, white 16%, var(--ground));
+  --case-side: color-mix(in oklab, white 4%, var(--ground));
+  --key-top: color-mix(in oklab, white 14%, var(--ground));
+  --key-front: color-mix(in oklab, white 5%, var(--ground));
+}
+
+.an-mac .an-clutch {
+  --solid: var(--case-light);
+}
+.an-ports,
+.an-keyboard,
+.an-trackpad {
+  stroke-opacity: 0.48;
+}
+.an-trackpad {
+  fill: var(--case-top);
+  stroke-width: 0.4;
+}
+.an-keyboard rect,
+.an-keyboard use {
+  stroke-width: 0.45;
+}
+.an-keyboard .an-legend {
+  fill: none;
+  stroke: currentColor;
+  stroke-opacity: 0.85;
+  stroke-width: 0.85;
+}
+.an-mac .an-legend path {
+  vector-effect: none;
+  stroke-width: inherit;
+}
+.an-legend text {
+  stroke: none;
+  fill: currentColor;
+  fill-opacity: 0.86;
+  text-anchor: middle;
+  font-family: system-ui, sans-serif;
+  font-weight: 500;
+}
+/* A face in a round corner, mixed for its own angle. Its line is its own colour, so that two
+   of them side by side show no gap. What is Thaw's keeps its three oranges, and a knob its
+   dark top. */
+.an-mac .an-soft:not(.an-hot *, .an-knob *) {
+  fill: color-mix(in oklab, var(--solid) var(--mix), var(--ground));
+  stroke: color-mix(in oklab, var(--solid) var(--mix), var(--ground));
+  stroke-opacity: 1;
+  stroke-width: 0.5px;
+}
+.an-mac .an-bevel {
+  stroke-opacity: calc(var(--lit) * 0.42);
+}
+.an-mac .an-butt {
+  stroke-linecap: butt;
+}
+.an-bezel {
+  fill: color-mix(in oklab, #000 42%, var(--ground));
+}
+.an-lid {
+  --glass: color-mix(in oklab, #000 20%, var(--ground));
+  --horizon: color-mix(in oklab, white 9%, var(--ground));
+}
+.an-ice {
+  fill: color-mix(in oklab, #fff 14%, var(--ground));
+}
+.an-sea {
+  fill: color-mix(in oklab, #fff 5%, var(--ground));
+}
+.an-bench,
+.an-lane {
+  fill: color-mix(in oklab, #000 24%, var(--ground));
+}
+.an-dark {
+  fill: color-mix(in oklab, #000 45%, var(--ground));
+}
+.an-mac .an-pipe {
+  stroke-width: 3.2;
+  vector-effect: none;
+}
+.an-mac .an-pipe-core {
+  stroke: color-mix(in oklab, var(--solid) 16%, var(--ground));
+  stroke-opacity: 1;
+  stroke-width: 2.2;
+  vector-effect: none;
+}
+.an-switch-on,
+.an-mac .an-led {
+  fill: #fff;
+}
+.an-mac .an-led {
+  stroke: none;
+}
+/* A layer the text is pointing at: its lines at full strength, its faces lighter. */
+.an-mac [data-part] path {
+  transition:
+    fill 0.2s,
+    stroke-opacity 0.2s;
+}
+.anatomy[data-pick="os"] [data-part="os"] path,
+.anatomy[data-pick="agent"] [data-part="agent"] path,
+.anatomy[data-pick="bar"] [data-part="bar"] path {
+  stroke-opacity: 1;
+}
+.anatomy[data-pick="os"] [data-part="os"] path[class*="an-tone"],
+.anatomy[data-pick="agent"] [data-part="agent"] path[class*="an-tone"],
+.anatomy[data-pick="bar"] [data-part="bar"] path[class*="an-tone"] {
+  fill: color-mix(in oklab, var(--solid) 34%, var(--ground));
+}
+/* What shows only while the layers are lifted apart: their shadows, and the stretch of pipe
+   between two of them. */
+.an-apart {
+  opacity: 0;
+}
+.an-mac .an-shade {
+  fill: #000;
+  fill-opacity: 0.4;
+  stroke: none;
+}
+/* The Mac's own parts lie low and dim, under what the page is about. */
+.an-mac .an-low {
+  --solid: color-mix(in oklab, #fff 36%, var(--ground));
+}
+.an-knob .an-tone-7,
+.an-knob .an-tone-6 {
+  fill: var(--ground);
+}
+
+.an-move {
+  transform: translate(var(--x), var(--y));
+}
+
+/* With the inside of the Mac drawn, and without scripts or motion, the keyboard is off from the
+   start. */
+.an-mac:has(.an-inside) .an-deck {
+  display: none;
+}
+/* The layers of the bar, each one step further out of the screen than the one behind it. */
+.an-strip {
+  transform: translate(calc(var(--at) * -21px), calc(var(--at) * 13px));
+}
+[data-strip="os"] {
+  --at: 1;
+}
+[data-strip="agent"] {
+  --at: 2;
+}
+[data-strip="bar"] {
+  --at: 3;
+}
+[data-strip="thaw"] {
+  --at: 4;
+}
+
+/* What can be put away says so under a pointer: its lines come up to full white. */
+@media (hover: hover) {
+  .anatomy [data-app]:hover {
+    stroke-opacity: 1;
+  }
+}
+
+.anatomy :is([data-app], [data-item="thaw"], [data-item="shottr"], [data-item="flux"]),
+.anatomy :is([data-item="load"], [data-item="memory"], [data-item="droppy"]) {
+  cursor: pointer;
+}
+
+@media (min-width: 64rem) {
+  .anatomy-step {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .anatomy .anatomy-crop {
+    display: none;
+  }
+
+  .anatomy {
+    display: block;
+  }
+
+  .anatomy-head {
+    padding-bottom: 2.5rem;
+  }
+
+  .anatomy-figure {
+    position: sticky;
+    z-index: 1;
+    top: 3.5rem;
+    margin-inline: calc(var(--page-inset) * -1);
+    height: 50svh;
+    overflow: hidden;
+    background: var(--color-fd-background);
+  }
+
+  .anatomy-figure::after {
+    position: absolute;
+    inset: auto 0 0;
+    height: 2.5rem;
+    background: linear-gradient(to bottom, transparent, var(--color-fd-background));
+    content: "";
+    pointer-events: none;
+  }
+
+  .anatomy-figure > svg {
+    height: 100%;
+    max-height: none;
+  }
+
+  .anatomy-steps {
+    gap: 0;
+  }
+
+  .anatomy-step {
+    align-content: start;
+    min-height: 78svh;
+    padding-block: 2.5rem 8rem;
+  }
+
+  .an-camera {
+    transform: var(--look-phone);
+    transition: transform 1.1s cubic-bezier(0.5, 0, 0.1, 1);
+  }
+
+  .an-strip {
+    transition:
+      transform 0.9s cubic-bezier(0.3, 0, 0.1, 1),
+      opacity 0.3s;
+  }
+
+  /* A layer comes out when the text gets to it. Until then it is behind the one that is out,
+     and not seen. */
+  .anatomy:is([data-step="mac"], [data-step="bar"], [data-step="items"]) {
+    & .an-strip {
+      --at: 0;
+    }
+    & .an-strip:not(.an-bar) {
+      opacity: 0;
+    }
+  }
+  .anatomy:is([data-step="bar"], [data-step="items"]) :is(.an-bar, [data-strip="thaw"]) {
+    --at: 1;
+  }
+  .anatomy[data-step="agent"] [data-strip="thaw"] {
+    --at: 3;
+    opacity: 0;
+  }
+  .an-mac:has(.an-inside) .an-deck {
+    display: inline;
+    opacity: 0;
+    transform: translate(-150px, 96px);
+    visibility: hidden;
+    transition:
+      transform 1s cubic-bezier(0.6, 0, 0.4, 1),
+      opacity 0.4s 0.5s,
+      visibility 0s 1s;
+  }
+
+  .an-inside > * {
+    transition:
+      transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.4s;
+    transition-delay: 0.45s;
+  }
+
+  .anatomy:is([data-step="mac"], [data-step="bar"]) {
+    & .an-mac:has(.an-inside) .an-deck {
+      opacity: 1;
+      transform: none;
+      visibility: visible;
+      transition:
+        transform 0.9s cubic-bezier(0.3, 0, 0.1, 1),
+        opacity 0.3s,
+        visibility 0s;
+    }
+    & .an-inside > * {
+      opacity: 0;
+      transform: translateY(14px);
+      transition-delay: 0s;
+      transition-duration: 0.2s;
+    }
+  }
+
+  /* Where the text names the layers of macOS, each lifts off the one below, the lowest first. */
+  .an-level {
+    transform: translateY(calc(var(--apart, 0) * var(--lift) * 1px));
+    transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-delay: calc(var(--n) * 50ms);
+  }
+  .an-apart {
+    transition: opacity 0.3s;
+  }
+  .anatomy[data-step="agent"] {
+    --apart: 1;
+  }
+  .anatomy[data-step="agent"] .an-apart {
+    opacity: 1;
+    transition-delay: 0.35s;
+  }
+
+  /* The file is macOS's, and what is orange is Thaw's: each comes with its own step. */
+  .anatomy[data-step="items"] .an-inside > [data-layer="file"],
+  .anatomy:is([data-step="items"], [data-step="agent"])
+    .an-inside
+    > :is([data-layer="thaw"], [data-layer="reader"], [data-layer="pen"]) {
+    opacity: 0;
+    transform: translateY(14px);
+    transition-delay: 0s;
+    transition-duration: 0.25s;
+  }
+
+  .an-bar-edge {
+    transition: opacity 0.25s;
+  }
+  .anatomy[data-step="mac"] .an-bar-edge {
+    opacity: 0;
+  }
+
+  .an-move,
+  .an-fade {
+    transition:
+      transform 0.45s cubic-bezier(0.3, 0, 0.1, 1),
+      opacity 0.2s;
+  }
+  .an-late,
+  .an-bar-item {
+    transition-delay: 0.2s;
+  }
+
+  /* macOS's own items, which no app is behind. */
+  .anatomy[data-step="items"]
+    .an-bar-item:is([data-item="wifi"], [data-item="control"], [data-item="clock"]) {
+    opacity: 0.35;
+  }
+
+  @media (min-width: 64rem) {
+    /* The page opens on the whole Mac: its head is the first thing in the column of text, and
+       the drawing starts at the top of the window, under the header, and stays there. */
+    .anatomy {
+      --page-top: clamp(3.5rem, 9vw, 7.5rem);
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: 0 2rem;
+    }
+
+    :root:has(.site-news):not(.news-closed) .anatomy {
+      --news: 2.75rem;
+    }
+
+    .anatomy-head {
+      grid-area: 1 / 1;
+      min-height: calc(100svh - 3.5rem - var(--page-top) - var(--news, 0rem));
+      padding-bottom: 0;
+    }
+
+    .anatomy-steps {
+      grid-area: 2 / 1;
+    }
+
+    .anatomy-figure {
+      top: 0;
+      grid-area: 1 / 2 / span 2;
+      height: calc(100svh - var(--news, 0rem));
+      margin: calc(-3.5rem - var(--page-top)) calc(var(--page-inset) * -1) 0 -3rem;
+      padding: 3.5rem min(2rem, var(--page-inset)) 0 1rem;
+      background: none;
+      &::after {
+        content: none;
+      }
+      mask-image: linear-gradient(to right, transparent 1rem, #000 8rem);
+    }
+
+    .anatomy-step {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 100svh;
+      padding-block: 5.5rem 2rem;
+    }
+
+    .anatomy-said > p,
+    .anatomy-try {
+      max-width: min(32rem, 100% - 1.5rem);
+    }
+
+    .an-camera {
+      transform: var(--look);
+    }
+  }
+}

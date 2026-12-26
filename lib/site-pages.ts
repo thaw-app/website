@@ -6,9 +6,8 @@
 export const sitePages = {
   home: {
     label: 'Thaw',
-    title: 'A menu bar for what you’re doing.',
-    shared:
-      'Thaw is the open source menu bar manager for macOS. Free under GPL-3.0, with no tracking and no account.',
+    title: 'The open source menu bar manager for macOS.',
+    shared: 'Take back your menu bar. Free under GPL-3.0, with no tracking and no account.',
   },
   floe: {
     label: 'Floe',
@@ -75,6 +74,12 @@ export const sitePages = {
     label: 'Thaw on a call',
     title: 'Share your screen, not your menu bar.',
     shared: 'Zen Mode puts your hidden items away for the call, and brings them back after it.',
+  },
+  anatomy: {
+    label: 'Anatomy',
+    title: 'The anatomy of the menu bar.',
+    shared:
+      'What is behind the menu bar on macOS 27, from the screen in to the parts of macOS that draw it, and where Thaw fits.',
   },
   trust: {
     label: 'Trust',

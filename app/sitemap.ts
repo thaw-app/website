@@ -30,6 +30,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ['/verified', read],
     ['/for/calls', undefined],
     ['/trust', undefined],
+    ['/anatomy', undefined],
     ['/faq', undefined],
     ['/built-with', undefined],
     ['/generate', undefined],

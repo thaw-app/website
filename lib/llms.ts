@@ -77,6 +77,11 @@ const optional: Link[] = [
     'What each app asks macOS for, what it sends over the network, the risks that remain, and the services on thaw.run, from their docs.',
   ],
   [
+    'The anatomy of the menu bar',
+    '/anatomy',
+    'What is behind the menu bar on macOS 27: the notch, the items and their apps, MenuBarAgent, and what Thaw reads and writes.',
+  ],
+  [
     'Built with',
     '/built-with',
     'What Thaw, Floe and this site are built with, the services the project runs on, the licences everything is under, and who it owes.',

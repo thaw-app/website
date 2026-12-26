@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { anatomySources, anatomySteps } from '@/lib/anatomy';
 import { made, ours, packages, runsOn, thanks } from '@/lib/built-with';
 import { callsFacts } from '@/lib/calls';
 import community from '@/lib/community.json';
@@ -360,6 +361,8 @@ function featuresPage() {
         (feature) => `- **${feature.name}${feature.beta ? ' (3.1 beta)' : ''}.** ${feature.about}`,
       ),
     ]),
+    '## Works with',
+    thawWorksWith.map((item) => `- ${link(item.name, item.href)}: ${item.how}`),
   );
 }
 
@@ -369,6 +372,28 @@ function callsPage() {
     sitePages.calls.shared,
     ...callsFacts.map((fact) => `- **${fact.name}.** ${fact.said}`),
     `Zen Mode is off until you turn it on. ${link('Install Thaw', '/#install')}.`,
+  );
+}
+
+function anatomyPage() {
+  return page(
+    sitePages.anatomy.title.replace(/\.$/, ''),
+    sitePages.anatomy.shared,
+    // The last step is something to do on the page, and says nothing the others do not.
+    ...anatomySteps
+      .filter((step) => step.id !== 'hide')
+      .map((step) =>
+        [
+          `## ${step.title}`,
+          '',
+          step.said.join(' '),
+          ...(step.layers
+            ? ['', ...step.layers.map(({ name, does }) => `- ${name}: ${does}`)]
+            : []),
+        ].join('\n'),
+      ),
+    '## In the docs',
+    anatomySources.map((entry) => `- ${link(entry.text, entry.href)}`),
   );
 }
 
@@ -436,6 +461,7 @@ const pages: Record<string, () => string | Promise<string>> = {
   '/features': featuresPage,
   '/for/calls': callsPage,
   '/trust': trustPage,
+  '/anatomy': anatomyPage,
   '/built-with': builtWith,
   [changelogUrl('thaw')]: () => changelog('thaw'),
   [changelogUrl('floe')]: () => changelog('floe'),
