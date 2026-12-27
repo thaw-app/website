@@ -26,7 +26,7 @@
             },
             {
               "label": "What Thaw does with it",
-              "value": "Reads the one file where macOS 27 keeps the menu bar’s order."
+              "value": "Reads and updates the one file where macOS 27 keeps the menu bar’s order."
             }
           ]
         },

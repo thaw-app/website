@@ -30,10 +30,11 @@ export const labelled = (label: string) => (/[?:]$/.test(label) ? label : `${lab
 
 // Punkto has no docs of its own yet, so these lines are written here, from its code in
 // Thaw's repo (packages/Punkto): PunktoAccessibility.swift for the grant, its Privacy page
-// for what it reads, and SUFeedURL in its Info.plist for where it checks for updates.
+// for what it reads, PunktoOverrideIndicator.swift for the setting, and SUFeedURL in its Info.plist for where it checks for updates.
 export const punktoTrust = [
   'Punkto is Thaw at its smallest, and needs the same access to move menu bar items. From macOS 27.3 that is **System & App Protection Override**, where you add Punkto yourself with **+**. A grant limited to chosen apps is not enough, because Punkto reads every app’s items.',
   'It also reads the menu bar layout table and, with Native hiding, Control Center’s app list. What it reads stays on your Mac.',
+  'It changes one macOS setting, and only if you turn on **Hide the Protection Override Indicator**: each app’s switch for that Live Activity, in `com.apple.universalaccess.plist`. That needs the file, which you pick, or Full Disk Access. Turning it off puts your own choices back.',
   'It goes online only to check for updates, at `updates.thaw.run`.',
 ];
 
