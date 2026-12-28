@@ -1,6 +1,6 @@
 import { Heading } from 'fumadocs-ui/components/heading';
 import Link from 'next/link';
-import { ResolvingText } from '@/components/resolving-text';
+import { WaitForView } from '@/components/wait-for-view';
 import community from '@/lib/community.json';
 import { compact } from '@/lib/shared';
 import { type Verified, verifiedFrom } from '@/lib/verified';
@@ -21,7 +21,7 @@ export const countsFrom = (
 
 /**
  * How a project is run, small enough to read in passing: what has been independently
- * verified about its releases, and how many people use and build it. Its Verified page
+ * verified about its releases, and how many people use and build it. The trust center
  * explains each one.
  */
 export function VerifiedBlock({
@@ -38,10 +38,21 @@ export function VerifiedBlock({
   const stepped = values.length === 5;
   return (
     <>
-      <Heading as="h2" id="verified">
-        Verified
-      </Heading>
-      <div className="not-prose my-6">
+      {/* The ways further in are on the heading's own line, and not a row under the values. */}
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+        <Heading as="h2" id="verified">
+          Verified
+        </Heading>
+        <p className="not-prose flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          <Link href={meaningsHref} className="tap link">
+            What does this mean?
+          </Link>
+          <Link href={communityHref} className="tap link">
+            Community
+          </Link>
+        </p>
+      </div>
+      <WaitForView className="verified-values not-prose my-6">
         {/* One row of five; on a phone they sit as two over three. Any other count falls back
             to even columns. */}
         <ul
@@ -59,7 +70,7 @@ export function VerifiedBlock({
               >
                 <span className="text-xs text-fd-muted-foreground text-pretty">{entry.label}</span>
                 <span className="mt-auto font-display text-lg leading-tight font-semibold tracking-tight">
-                  <ResolvingText>{entry.value}</ResolvingText>
+                  {entry.value}
                 </span>
                 {/* How far up its scale the value is, in the colour its own badge has. */}
                 <span aria-hidden className="mt-1 flex h-1 gap-1">
@@ -69,13 +80,19 @@ export function VerifiedBlock({
                         // biome-ignore lint/suspicious/noArrayIndexKey: fixed steps of one scale
                         key={step}
                         className="flex-1 bg-fd-foreground/10"
-                        style={step < (entry.reached ?? 0) ? { background: entry.tone } : undefined}
-                      />
+                      >
+                        {step < (entry.reached ?? 0) && (
+                          <span
+                            className="verified-level block h-full"
+                            style={{ background: entry.tone, transitionDelay: `${step * 70}ms` }}
+                          />
+                        )}
+                      </span>
                     ))
                   ) : (
                     <span className="flex-1 bg-fd-foreground/10">
                       <span
-                        className="block h-full"
+                        className="verified-level block h-full"
                         style={{ width: `${(entry.share ?? 0) * 100}%`, background: entry.tone }}
                       />
                     </span>
@@ -97,15 +114,7 @@ export function VerifiedBlock({
             ))}
           </p>
         )}
-        <p className="mt-2 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-          <Link href={meaningsHref} className="tap link">
-            What does this mean?
-          </Link>
-          <Link href={communityHref} className="tap link">
-            Community
-          </Link>
-        </p>
-      </div>
+      </WaitForView>
     </>
   );
 }
@@ -117,7 +126,7 @@ export function Assurance() {
       values={verified}
       numbers={[]}
       communityHref="/community"
-      meaningsHref="/verified"
+      meaningsHref="/trust#verified"
     />
   );
 }

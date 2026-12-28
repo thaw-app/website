@@ -21,6 +21,9 @@ const htmlOnly = new Set(['/try']);
 const reserved = /^\/(_next|api|og|feed|llms|\.well-known)(\/|\.|$)/;
 const isFile = /\.[a-z][a-z0-9]*$/i;
 
+// The docs' front page is one of the site's own pages (app/(home)/docs), not a docs page.
+const isDocsHome = (path: string) => path === docsRoute || path === `${docsRoute}.md`;
+
 const siteMarkdown = (path: string) => `${siteContentRoute}${path === '/' ? '' : path}/content.md`;
 
 // thawsucks.app (next.config.mjs) is one page with no Markdown of its own: it is answered with
@@ -32,18 +35,22 @@ export default function proxy(request: NextRequest) {
   if (ownDomain.test(request.headers.get('host')?.split(':')[0] ?? '')) {
     return NextResponse.next();
   }
-  const result = rewriteSuffix(pathname);
+  const result = isDocsHome(pathname) ? undefined : rewriteSuffix(pathname);
   if (result) {
     return NextResponse.rewrite(new URL(result, request.nextUrl));
   }
   // A site page at its address plus .md, and the home page at /index.md.
-  if (pathname.endsWith('.md') && !pathname.startsWith(docsRoute) && !reserved.test(pathname)) {
+  if (
+    pathname.endsWith('.md') &&
+    (isDocsHome(pathname) || !pathname.startsWith(docsRoute)) &&
+    !reserved.test(pathname)
+  ) {
     const page = pathname === '/index.md' ? '/' : pathname.slice(0, -'.md'.length);
     return NextResponse.rewrite(new URL(siteMarkdown(page), request.nextUrl));
   }
 
   if (isMarkdownPreferred(request)) {
-    const result = rewriteDocs(pathname);
+    const result = isDocsHome(pathname) ? undefined : rewriteDocs(pathname);
 
     if (result) {
       return NextResponse.rewrite(new URL(result, request.nextUrl), {

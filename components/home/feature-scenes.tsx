@@ -4,7 +4,7 @@ import { PhoneOff, Video } from 'lucide-react';
 import { useEffect, useReducer, useRef, useState } from 'react';
 import '@/components/desktop/thaw-window.css';
 import { LayoutBars } from '@/components/desktop/layout-bars';
-import { MenuBar, ThawBar } from '@/components/desktop/menu-bar';
+import { type Badges, MenuBar, ThawBar } from '@/components/desktop/menu-bar';
 import {
   barItems,
   initialMenuBar,
@@ -22,22 +22,29 @@ import {
   shapes,
   TintPiece,
   useNarrow,
+  useTight,
 } from './bar-pieces';
+import { GroupsScene } from './groups-scene';
 import { call, callSections, lasts, MomentList, whole } from './moments';
 import { Scene, type SceneFeature, useSeen } from './scene';
+import { SidebarScene } from './sidebar-scene';
+import { ThawBarScene } from './thaw-bar-scene';
 
 const names = ['hide', 'search', 'zen', 'notch', 'profiles', 'layout', 'style'] as const;
 type Name = (typeof names)[number];
 
 /** What the scenes show, each with its name and what is said of it. */
-export type SceneFeatures = Record<Name, SceneFeature>;
+export type SceneFeatures = Record<Name, SceneFeature> & {
+  /** Groups and folders, where the page tells them. */
+  groups?: SceneFeature;
+};
 type Feature = SceneFeature;
 
 const { visible, hidden } = initialMenuBar.sections;
 
 // What a bar gathers with nobody keeping it: the items that are words, as a calendar's or a
 // player's are, ahead of the icons. They are the ones the call would rather not show.
-const kept: MenuBarModel['sections'] = {
+export const kept: MenuBarModel['sections'] = {
   visible,
   hidden: [...callSections.hidden, ...hidden],
   alwaysHidden: [],
@@ -59,18 +66,42 @@ const crowded: MenuBarModel = {
  * What Thaw does, as scenes down the page: each feature has a menu bar of its own that shows
  * it once when it comes into view, and answers to the visitor after that.
  */
-export function FeatureScenes({ features }: { features: SceneFeatures }) {
+export function FeatureScenes({
+  features,
+  all = false,
+  part,
+}: {
+  features: SceneFeatures;
+  /** Whether every scene is shown. The home page shows the first two since December 2026, and
+   * leaves the rest to /features. */
+  all?: boolean;
+  /** One part of them in place of either: the three a desktop shows by itself where it runs
+   * (desktop-cover.tsx), or the four it leaves out. */
+  part?: 'shown' | 'rest';
+}) {
+  const rest = part ? part === 'rest' : all;
   return (
     <div className="home-scenes">
-      <HideScene feature={features.hide} />
-      <SearchScene feature={features.search} />
-      <ZenScene feature={features.zen} />
-      <NotchScene feature={features.notch} />
-      <div className="home-scenes-rest">
-        <ProfilesScene feature={features.profiles} />
-        <LayoutScene feature={features.layout} />
-        <StyleScene feature={features.style} />
-      </div>
+      {part !== 'rest' && (
+        <>
+          <HideScene feature={features.hide} />
+          <SearchScene feature={features.search} />
+        </>
+      )}
+      {(part ? part === 'shown' : all) && <ZenScene feature={features.zen} />}
+      {rest && (
+        <>
+          <div className="home-scenes-rest">
+            <SidebarScene />
+            <NotchScene feature={features.notch} />
+            <ThawBarScene />
+            {features.groups && <GroupsScene feature={features.groups} />}
+            <ProfilesScene feature={features.profiles} />
+            <LayoutScene feature={features.layout} />
+            <StyleScene feature={features.style} />
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -90,6 +121,9 @@ function Bar({
   quiet = false,
   menus = false,
   long = false,
+  inNotch = false,
+  badges,
+  keptLeft = false,
 }: {
   model: MenuBarModel;
   act: (action: MenuBarAction) => void;
@@ -100,6 +134,12 @@ function Bar({
   menus?: boolean;
   /** Whether its items are words, which a phone has to draw smaller to fit. */
   long?: boolean;
+  /** Whether Droppy shows the hidden items in the notch, in place of the Thaw Bar. */
+  inNotch?: boolean;
+  /** The Dock badges of some items' apps. */
+  badges?: Badges;
+  /** Whether the hidden items are in the menu bar itself, on the left, in place of the Thaw Bar. */
+  keptLeft?: boolean;
 }) {
   return (
     <div
@@ -117,20 +157,29 @@ function Bar({
         hideMenus={quiet}
         settingsOpen={false}
         onMenu={() => act({ type: 'toggle-hidden' })}
+        inNotch={inNotch}
+        badges={badges}
+        keptLeft={keptLeft}
       />
-      <ThawBar model={model} />
+      <ThawBar
+        model={inNotch || keptLeft ? { ...model, hiddenShown: false } : model}
+        badges={badges}
+      />
     </div>
   );
 }
 
 const still = () => {};
 
+// A hidden app with something unread, which the Thaw Bar shows on its item and Thaw's icon with a dot.
+const unread: Badges = { github: '2' };
+
 /** The same bar twice: as it was, and with Thaw, which tidies it once by itself. */
 function HideScene({ feature }: { feature: Feature }) {
   const piece = useRef<HTMLDivElement>(null);
   const seen = useSeen(piece);
   const [touched, setTouched] = useState(false);
-  const { model, dispatch, narrow } = useBar({ hiddenShown: true });
+  const { model, dispatch, narrow } = useBar({ hiddenShown: true }, useTight());
 
   useEffect(() => {
     if (!seen || touched) return;
@@ -143,7 +192,7 @@ function HideScene({ feature }: { feature: Feature }) {
     dispatch(action);
   };
   return (
-    <Scene number={1} feature={feature} kind="wide" piece={piece}>
+    <Scene number={1} feature={feature} kind="wide" lead piece={piece}>
       <div className="home-scene-pair">
         <div>
           <p>Before</p>
@@ -180,7 +229,7 @@ function HideScene({ feature }: { feature: Feature }) {
 function SearchScene({ feature }: { feature: Feature }) {
   const { model, dispatch } = useBar({});
   return (
-    <Scene number={2} feature={feature}>
+    <Scene number={2} feature={feature} flip>
       <Bar model={model} act={dispatch} />
       <SearchPiece />
     </Scene>
@@ -267,17 +316,33 @@ function ZenScene({ feature }: { feature: Feature }) {
   );
 }
 
-/** The Thaw Bar under a notch, with the items the notch would cover. */
+/** The Thaw Bar under a notch, with the items the notch would cover. The same items can be kept
+ * in the menu bar on the left, after the app's menus, or be in the notch itself, as Droppy
+ * shows them. */
 function NotchScene({ feature }: { feature: Feature }) {
-  const { model, dispatch, narrow } = useBar({ hiddenShown: true, thawBar: true });
+  const { model, dispatch } = useBar({ hiddenShown: true, thawBar: true }, true);
+  const [place, setPlace] = useState<'bar' | 'left' | 'notch'>('bar');
+  const inNotch = place === 'notch';
   return (
-    <Scene number={4} feature={feature} kind="wide">
+    <Scene feature={feature} kind="small">
       <Bar
         model={model}
         act={dispatch}
-        // A phone is too narrow to fit a notch.
-        appearance={narrow ? whole : { ...whole, shape: 'notch' }}
+        appearance={{ ...whole, shape: 'notch' }}
+        inNotch={inNotch}
+        badges={unread}
+        keptLeft={place === 'left'}
       />
+      <div className="home-notch-choice">
+        <Segments
+          name="Where the hidden items show"
+          options={[
+            { label: 'Thaw Bar', on: place === 'bar', choose: () => setPlace('bar') },
+            { label: 'On the left', on: place === 'left', choose: () => setPlace('left') },
+            { label: 'With Droppy', on: inNotch, choose: () => setPlace('notch') },
+          ]}
+        />
+      </div>
     </Scene>
   );
 }

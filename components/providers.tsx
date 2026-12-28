@@ -3,7 +3,9 @@
 import type { SharedProps } from 'fumadocs-ui/components/dialog/search';
 import { RootProvider } from 'fumadocs-ui/provider/next';
 import dynamic from 'next/dynamic';
+import { usePathname } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
+import { punktoPaths } from '@/lib/header-pages';
 import { WebMcp } from './web-mcp';
 
 const FloeSearchDialog = dynamic(
@@ -59,8 +61,16 @@ const scriptProps = typeof window === 'undefined' ? undefined : { type: 'applica
 
 /** Fumadocs' providers for the whole site. */
 export function Providers({ children }: { children: ReactNode }) {
+  // Punkto's pages are dark whatever theme the reader has chosen for the rest of the site. The
+  // choice itself is kept for the other pages.
+  const forcedTheme = punktoPaths.has(usePathname()) ? 'dark' : undefined;
   return (
-    <RootProvider theme={{ scriptProps }} search={{ SearchDialog: SearchOnDemand }}>
+    <RootProvider
+      // No key changes the theme: Fumadocs gives that to D, and a stray letter typed at a page
+      // should not turn it dark.
+      theme={{ scriptProps, hotKey: false, forcedTheme }}
+      search={{ SearchDialog: SearchOnDemand }}
+    >
       {children}
       <WebMcp />
     </RootProvider>

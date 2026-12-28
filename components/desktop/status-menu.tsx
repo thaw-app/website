@@ -40,12 +40,15 @@ export function StatusMenu({ label, at, groups, accent, onAccent, onClose }: Sta
       style={
         { left: at.x, top: at.y, '--accent': accent, '--on-accent': onAccent } as CSSProperties
       }
-      className="desktop-menu absolute z-40 min-w-52 rounded-xl border border-white/15 bg-neutral-800/75 p-1.5 text-[13px] text-white shadow-2xl backdrop-blur-2xl backdrop-saturate-150"
+      // Glass in the desktop's scheme, as a menu is on a Mac.
+      className="desktop-menu absolute z-40 min-w-52 rounded-xl border border-black/10 bg-neutral-100/80 p-1.5 text-[13px] text-black/85 shadow-2xl backdrop-blur-2xl backdrop-saturate-150 dark:border-white/15 dark:bg-neutral-800/75 dark:text-white"
     >
       {groups.map((group, index) => (
         <div
           key={group[0].label}
-          className={index > 0 ? 'mt-1.5 border-t border-white/12 pt-1.5' : undefined}
+          className={
+            index > 0 ? 'mt-1.5 border-t border-black/10 pt-1.5 dark:border-white/12' : undefined
+          }
         >
           {group.map((row) => (
             <button

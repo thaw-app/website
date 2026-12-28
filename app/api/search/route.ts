@@ -1,8 +1,5 @@
-import { createFromSource } from 'fumadocs-core/search/server';
 import { apiError, wrongMethod } from '@/lib/api-errors';
-import { source } from '@/lib/source';
-
-const server = createFromSource(source);
+import { searchServer } from '@/lib/search-server';
 
 /**
  * Searches the docs and the release notes: the search box's own endpoint,
@@ -28,7 +25,7 @@ export async function GET(request: Request) {
       'Send limit=10, or leave it out to get every match.',
     );
   }
-  const response = await server.GET(request);
+  const response = await searchServer.GET(request);
   // An answer changes only with a deploy, and each deploy starts the CDN cache empty.
   if (response.ok) {
     response.headers.set('CDN-Cache-Control', 'public, max-age=31536000');

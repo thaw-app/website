@@ -6,6 +6,7 @@ import {
   type PointerEvent,
   type ReactNode,
   type RefObject,
+  useEffect,
   useRef,
   useState,
 } from 'react';
@@ -50,6 +51,23 @@ export function Window({
     maxY: number;
     latest: { x: number; y: number };
   } | null>(null);
+
+  // A window that grows, as one does with its app's text, is moved back onto the desktop.
+  useEffect(() => {
+    const self = windowRef.current;
+    const bounds = boundsRef.current;
+    if (!self || !bounds) return;
+    const observer = new ResizeObserver(() => {
+      const box = self.getBoundingClientRect();
+      setOffset((at) => {
+        const x = Math.min(at.x, Math.max(bounds.clientWidth - box.width, 0));
+        const y = Math.min(at.y, Math.max(bounds.clientHeight - box.height, menuBarHeight));
+        return x === at.x && y === at.y ? at : { x, y };
+      });
+    });
+    observer.observe(self);
+    return () => observer.disconnect();
+  }, [boundsRef]);
 
   function endDrag() {
     const finished = drag.current;

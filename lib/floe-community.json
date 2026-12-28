@@ -1,24 +1,24 @@
 {
-  "stars": 334,
-  "downloads": 3150,
-  "homebrewYear": 123,
-  "discord": 421,
+  "stars": 337,
+  "downloads": 3399,
+  "homebrewYear": 134,
+  "discord": 423,
   "contributors": 8,
-  "releases": 16,
-  "issuesFixed": 26,
+  "releases": 17,
+  "issuesFixed": 28,
   "readOn": {
-    "stars": "2026-12-25",
-    "downloads": "2026-12-25",
-    "homebrewYear": "2026-12-25",
-    "discord": "2026-12-25",
+    "stars": "2026-12-27",
+    "downloads": "2026-12-27",
+    "homebrewYear": "2026-12-27",
+    "discord": "2026-12-27",
     "contributors": "2026-12-25",
-    "releases": "2026-12-25",
-    "issuesFixed": "2026-12-25",
-    "bestPractices": "2026-12-25",
-    "baseline": "2026-12-25",
-    "scorecard": "2026-12-25",
-    "coverage": "2026-12-25",
-    "field": "2026-12-25"
+    "releases": "2026-12-27",
+    "issuesFixed": "2026-12-27",
+    "bestPractices": "2026-12-27",
+    "baseline": "2026-12-27",
+    "scorecard": "2026-12-27",
+    "coverage": "2026-12-27",
+    "field": "2026-12-27"
   },
   "people": [
     {
@@ -77,12 +77,12 @@
   "assurance": {
     "bestPractices": "silver",
     "baseline": 3,
-    "scorecard": 8.2,
+    "scorecard": 8.4,
     "coverage": 89.2,
     "field": {
-      "projects": 15970,
-      "gold": 128,
-      "baseline3": 113
+      "projects": 16098,
+      "gold": 129,
+      "baseline3": 114
     }
   },
   "translators": [],

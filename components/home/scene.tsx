@@ -32,6 +32,8 @@ export function Scene({
   number,
   feature,
   kind = 'side',
+  lead = false,
+  flip = false,
   words,
   piece,
   children,
@@ -41,13 +43,22 @@ export function Scene({
   /** side has the piece beside the words, wide has it under them, and small is one of the
    * three that share a row. */
   kind?: 'side' | 'wide' | 'small';
+  /** Whether it is the page's first statement, set at the size of the cover's. */
+  lead?: boolean;
+  /** Whether a side scene has its piece first. */
+  flip?: boolean;
   /** What is said, where it is more than the feature's sentence. */
   words?: ReactNode;
   piece?: RefObject<HTMLDivElement | null>;
   children: ReactNode;
 }) {
   return (
-    <div className="home-scene" data-kind={kind}>
+    <div
+      className="home-scene"
+      data-kind={kind}
+      data-lead={lead || undefined}
+      data-flip={flip || undefined}
+    >
       <div className="home-scene-words">
         <h3 className="home-scene-title">
           {number && (

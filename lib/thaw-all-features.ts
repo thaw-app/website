@@ -1,7 +1,5 @@
+import type { Feature, FeatureGroup } from './feature-groups';
 import { thawAlso, thawFeatures } from './thaw-features';
-
-type Feature = { name: string; about: string; beta?: true };
-export type FeatureGroup = { id: string; title: string; features: Feature[] };
 
 const told = new Map<string, Feature>([
   ...thawFeatures.map(({ title, detail }) => [title, { name: title, about: detail }] as const),
@@ -486,20 +484,8 @@ export const allFeatures: FeatureGroup[] = [
   },
 ];
 
-const words = (text: string) =>
-  text.normalize('NFD').replace(/\p{M}/gu, '').replace(/[’‘]/g, "'").toLowerCase();
-
-/** The groups with only the features that have every word of a search in them. */
-export function findFeatures(query: string): FeatureGroup[] {
-  const asked = words(query).split(/\s+/).filter(Boolean);
-  if (asked.length === 0) return allFeatures;
-  return allFeatures
-    .map((group) => ({
-      ...group,
-      features: group.features.filter((feature) => {
-        const text = words(`${feature.name} ${feature.about} ${group.title}`);
-        return asked.every((word) => text.includes(word));
-      }),
-    }))
-    .filter((group) => group.features.length > 0);
-}
+/** How many features that is. */
+export const thawFeatureCount = allFeatures.reduce(
+  (count, group) => count + group.features.length,
+  0,
+);

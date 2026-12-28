@@ -3,6 +3,23 @@
 @import "fumadocs-ui/css/preset.css";
 @import "../components/open-page.css";
 
+/*
+ * Dark is what the nearest thing to name a scheme says. A page or a scene names the dark one
+ * with the class, as before. The demo's desktop and the windows on it name theirs with
+ * data-scheme (components/desktop/scheme.ts), since they follow the visitor's theme and
+ * their own Theme setting on pages that are dark whatever the visitor chose: light there is
+ * not dark although something around it is, and dark inside that light is dark again. The
+ * demo's own dark rules (thaw-window.css, floe-window.css and the two below) end in the
+ * same words.
+ */
+@custom-variant dark (
+  &:where(.dark, .dark *):where(
+    :not(:where([data-scheme="light"], [data-scheme="light"] *)),
+    [data-scheme="light"] .dark,
+    [data-scheme="light"] .dark *
+  )
+);
+
 @theme {
   --font-sans: var(--font-text), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-text), ui-sans-serif, system-ui, sans-serif;
@@ -41,7 +58,7 @@ html.innovator {
   --font-title: "Innovator Grotesk Title", var(--font-sans);
 }
 
-:is(h1, h2):not(.section-label, footer *, [data-tone="punkto"] *) {
+:is(h1, h2):not(.section-label, footer *, [data-tone="punkto"]:not(.open-page, .home) *) {
   font-family: var(--font-title, var(--font-sans));
   font-weight: 600;
 }
@@ -258,7 +275,7 @@ kbd,
 /* Where the reader is on a page: the heading in the list beside the text is marked in the
    accent, as the page is in the sidebar (see "The docs, kept as plain as a manual"). */
 
-#nd-toc .bg-fd-primary {
+:is(#nd-toc, .page-toc) .bg-fd-primary {
   background-color: var(--product-tone);
 }
 
@@ -308,23 +325,29 @@ kbd,
 }
 
 /* Punkto's page: its icon's colours, no accent, no season. On the root so the scrollbar gutter matches. */
-:root:has([data-tone="punkto"]) {
+:root:has([data-tone="punkto"]:not(.open-page)) {
   --punkto-ground: #f7f7f4;
   --punkto-ink: #1f1f1d;
-  --punkto-strong: #0a0a09;
+  --punkto-strong: #0a0f0e;
   --punkto-muted: #6b6a66;
   --punkto-rule: #e4e3df;
   --punkto-bar: #fdfdfb;
   background: var(--punkto-ground);
 }
 
-.dark:has([data-tone="punkto"]) {
-  --punkto-ground: #08090a;
+/* Punkto's pages are dark alone (components/providers.tsx), so the header's choice of theme has
+   nothing to change on them. */
+:root:has(main[data-tone="punkto"]) [data-theme-toggle] {
+  display: none;
+}
+
+.dark:has([data-tone="punkto"]:not(.open-page)) {
+  --punkto-ground: #0a0f0e;
   --punkto-ink: #e6e6e3;
   --punkto-strong: #fafaf8;
   --punkto-muted: #9a9a96;
-  --punkto-rule: #1c1d1f;
-  --punkto-bar: #111214;
+  --punkto-rule: #1c201f;
+  --punkto-bar: #111615;
 }
 
 .dark {
@@ -643,7 +666,11 @@ html > body[data-scroll-locked] {
   background: #7fa9a4;
 }
 
-.dark .desktop-wallpaper {
+.desktop-wallpaper:is(.dark, .dark *):where(
+  :not(:where([data-scheme="light"], [data-scheme="light"] *)),
+  [data-scheme="light"] .dark,
+  [data-scheme="light"] .dark *
+) {
   background: #121214;
 }
 
@@ -657,7 +684,11 @@ html > body[data-scroll-locked] {
   color: #111113;
 }
 
-.dark .menu-glass {
+.menu-glass:is(.dark, .dark *):where(
+  :not(:where([data-scheme="light"], [data-scheme="light"] *)),
+  [data-scheme="light"] .dark,
+  [data-scheme="light"] .dark *
+) {
   --bar-item-hover: rgb(255 255 255 / 0.18);
   --bar-item-held: rgb(255 255 255 / 0.28);
   --bar-item-filter: none;
@@ -713,6 +744,12 @@ html > body[data-scroll-locked] {
   .desktop-menu {
     animation: desktop-menu-in 0.12s ease-out both;
     transform-origin: top left;
+  }
+
+  /* Thaw's icon pane grows out of the icon it hangs from. Backwards and not both: once open
+     it keeps no transform, and is sized by its scale alone (components/desktop/icon-pane.tsx). */
+  .icon-pane-sheet {
+    animation: desktop-menu-in 0.16s ease-out backwards;
   }
 
   /* The hop a Dock icon gives when its app is opened. */
@@ -787,6 +824,139 @@ html > body[data-scroll-locked] {
   background: var(--bar-item-hover, rgb(255 255 255 / 0.18));
 }
 
+/* A Live Activity in the menu bar, after macOS 27's for a song: a black capsule with the
+   artwork, the title and the sound's level. */
+.bar-live {
+  display: flex;
+  align-items: center;
+  height: 1.25rem;
+  padding: 0 0.375rem 0 0.4375rem;
+  border-radius: 999px;
+  background: #000;
+  color: rgb(255 255 255 / 0.86);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* A stand-in for a record's cover: a sun over a horizon, and no record's own picture. */
+.bar-live-art {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 0.1875rem;
+  background:
+    radial-gradient(circle at 50% 38%, #f3efe6 0 17%, transparent 19%),
+    linear-gradient(#9fb0c0 0 58%, #54483f 58%);
+}
+
+.bar-live-title {
+  min-width: 0;
+  margin-inline: 0.8125rem 0.75rem;
+  overflow: hidden;
+}
+
+/* With its title the level is six thin bars of one height, as macOS draws it. */
+.bar-live-level {
+  --low: 0.6;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1.5px;
+  height: 0.4375rem;
+}
+
+.bar-live-level > i {
+  width: 1.5px;
+  height: 100%;
+  border-radius: 0.5px;
+  background: #fff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bar-live-level > i {
+    animation: bar-live-level 0.9s ease-in-out infinite alternate;
+    animation-delay: calc(var(--at) * -0.23s);
+  }
+}
+
+@keyframes bar-live-level {
+  from {
+    transform: scaleY(var(--low));
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* On a phone it is the compact form: a larger cover and the level as a wave, short at its
+   ends. The title is kept for a screen reader. */
+@media (max-width: 639.98px) {
+  .bar-live {
+    padding: 0 0.375rem 0 0.4375rem;
+  }
+
+  .bar-live-art {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  .bar-live-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    clip-path: inset(50%);
+  }
+
+  .bar-live-level {
+    --low: 0.7;
+    height: 0.625rem;
+    margin-left: 0.625rem;
+  }
+
+  .bar-live-level > i {
+    height: calc(var(--level) * 100%);
+    border-radius: 1px;
+    background: rgb(255 255 255 / 0.82);
+  }
+}
+
+/* An app's badge, as the Dock draws it and the Thaw Bar after it: white on a red capsule
+   (ThawBarItemBadge.swift). The red is deep enough for its figure to be read. */
+.bar-item:has(> .bar-badge, > .bar-badge-dot) {
+  position: relative;
+}
+
+.bar-badge {
+  position: absolute;
+  top: -3px;
+  right: 1px;
+  display: grid;
+  place-items: center;
+  min-width: 13px;
+  height: 13px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: #d70015;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The dot Thaw's own icon gets while a hidden app has one. */
+.bar-badge-dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #ff453a;
+}
+
 .bar-item-dragging {
   background: var(--bar-item-held, rgb(255 255 255 / 0.28));
   cursor: grabbing;
@@ -851,8 +1021,64 @@ html > body[data-scroll-locked] {
 .droppy-notch:hover::before,
 .droppy-notch:hover::after,
 .droppy-notch:focus-visible::before,
-.droppy-notch:focus-visible::after {
+.droppy-notch:focus-visible::after,
+.droppy-notch[data-open]::before,
+.droppy-notch[data-open]::after {
   opacity: 1;
+}
+
+/* Held open on Thaw's items it is Droppy's own panel: wider than the nod and black all through,
+   its name and tools at the level of the bar and the items under them. */
+.droppy-notch[data-open="items"] {
+  width: 25rem;
+  height: 6.5rem;
+}
+
+.droppy-notch[data-open="items"] .droppy-notch-body {
+  border-radius: 0 0 1.75rem 1.75rem;
+  background: #000;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.35);
+}
+
+.droppy-items {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 25rem;
+  height: 6.5rem;
+  padding: 0.625rem 1.125rem 0.875rem;
+}
+
+.droppy-items-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.droppy-items-tools {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.droppy-items-tools > span {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.14);
+}
+
+.droppy-items-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  zoom: 1.2;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -872,12 +1098,16 @@ html > body[data-scroll-locked] {
   .droppy-notch::after {
     transition: opacity 0.2s ease 0.1s;
   }
+
+  .droppy-items {
+    animation: droppy-items-in 0.25s ease 0.15s both;
+  }
 }
 
-/* A blank line in a code block keeps its height. Fumadocs gives one to `.line:empty`, but
-   Shiki puts an empty span inside each blank line, so it is not empty and folds away. */
-.shiki .line:has(> span:only-child:empty) {
-  height: 1lh;
+@keyframes droppy-items-in {
+  from {
+    opacity: 0;
+  }
 }
 
 /* The roadmap's lists: a hollow mark for what is planned, a tick for what shipped. */
@@ -1976,19 +2206,11 @@ h1.font-display {
 @media (min-width: 40rem) and (max-width: 50rem) {
   #nd-nav > nav > div > ul {
     gap: 0;
-    padding-inline: 0.25rem;
+    padding-inline: 0.75rem 0.25rem;
   }
 
   #nd-nav > nav > div > ul a {
     padding-inline: 0.25rem;
-  }
-}
-
-/* The ninth name has room beside the others in a wide window. In a narrower one the way to that
-   page is from the home page and the footer. */
-@media (min-width: 40rem) and (max-width: 69.99rem) {
-  #nd-nav > nav > div > ul :is(li:has(> a[href="/anatomy"]), a[href="/anatomy"]) {
-    display: none;
   }
 }
 
@@ -1999,6 +2221,53 @@ h1.font-display {
 @media (min-width: 64rem) {
   #nd-nav > nav > div {
     padding-inline: 2.5rem 2rem;
+  }
+}
+
+/* The product's own pages lead from its name, and the other products stand apart at the far end,
+   beside the search: the list takes the room between, and the first of the others is pushed
+   across it. Punkto is the last in Thaw's and Floe's headers, so the other product is the one
+   before it; in Punkto's own the others are Thaw and then Floe. */
+#nd-nav > nav > div > ul {
+  flex: 1 1 auto;
+}
+
+#nd-nav > nav > div > ul > li:has(+ li > a[href="/punkto"]),
+#nd-nav > nav > div > ul > li:has(> a[href="/"]):has(+ li > a[href="/floe"]) {
+  margin-inline-start: auto;
+}
+
+#nd-nav > nav > div > ul + div {
+  flex: none;
+}
+
+/* A header of eight pages, as Floe's is, is longer than the room it has at the narrow end of
+   each layout, where it would run under the product's name. There its names are set smaller,
+   or closer together, and grow back with the window. */
+@media (min-width: 40rem) and (max-width: 44rem) {
+  #nd-nav > nav > div > ul:has(> li:nth-child(8)) a {
+    font-size: clamp(0.75rem, 3.125vw - 0.5rem, 0.875rem);
+  }
+}
+
+@media (min-width: 50rem) and (max-width: 54rem) {
+  #nd-nav > nav > div > ul:has(> li:nth-child(8)) {
+    gap: 0;
+    padding-inline: 0.75rem 0.25rem;
+  }
+
+  #nd-nav > nav > div > ul:has(> li:nth-child(8)) a {
+    padding-inline: 0.25rem;
+  }
+}
+
+@media (min-width: 64rem) and (max-width: 69rem) {
+  #nd-nav > nav > div > ul:has(> li:nth-child(8)) {
+    gap: 0.25rem;
+  }
+
+  #nd-nav > nav > div > ul:has(> li:nth-child(8)) a {
+    padding-inline: clamp(0.25rem, 6.25vw - 3.75rem, 0.5rem);
   }
 }
 
@@ -2061,7 +2330,7 @@ h1.font-display {
    comments and punctuation. Set on the block, so the accent is the page's: Floe's docs get
    Floe's blue. */
 .shiki {
-  --code-text: var(--color-fd-foreground);
+  --code-foreground: var(--color-fd-foreground);
   --code-keyword: var(--product-ink);
   --code-string: color-mix(in oklab, var(--product-ink) 55%, var(--color-fd-foreground));
   --code-comment: var(--color-fd-muted-foreground);
@@ -2343,7 +2612,7 @@ h1.font-display {
 
 /* The list of a page's headings marks where the reader is with the product's colour, in a
    line as heavy as the sidebar's. */
-#nd-toc svg.absolute path {
+:is(#nd-toc, .page-toc) svg.absolute path {
   stroke: var(--product-tone);
   stroke-width: 2;
 }
@@ -2364,6 +2633,23 @@ h1.font-display {
    apart from every other icon on the page. They are drawn in line, as the rest are. */
 [data-theme-toggle] svg {
   fill: none;
+}
+
+/* A Verified value's bar fills once, the first time it is scrolled to (wait-for-view.tsx). */
+@media (prefers-reduced-motion: no-preference) {
+  .verified-level {
+    transform-origin: left;
+    transition: transform 0.5s ease-out;
+  }
+
+  [data-wait] .verified-level {
+    transform: scaleX(0);
+  }
+}
+
+/* It keeps its width in a full header: squeezed, its three pictures were dots. */
+[data-theme-toggle] {
+  flex-shrink: 0;
 }
 
 /* A diagram in the docs (components/mermaid.tsx), in the site's own ground, type and lines:
@@ -2535,20 +2821,20 @@ h1.font-display {
   }
 }
 
-/* Punkto's panel (app/(punkto)/punkto/menu-bar.tsx), after the app's macOS glass. */
-.punkto-panel {
+/* Punkto's panel (app/(punkto)/punkto/menu-bar.tsx), after the app's macOS glass: one sheet
+   under its item, or as a sidebar a column of cards, each of the same glass. Thaw's icon pane
+   in the demo (components/desktop/icon-pane.tsx) is the same panel in the app, and is drawn
+   by these classes too. */
+.punkto-panel,
+.punkto-column {
   --panel-dim: rgb(0 0 0 / 0.58);
   --panel-fill: rgb(0 0 0 / 0.07);
   --panel-hover: rgb(0 0 0 / 0.06);
   --panel-selected: #fff;
   --panel-rule: rgb(0 0 0 / 0.1);
   --panel-accent: #007aff;
-  border-radius: 18px;
-  background: rgb(246 246 248 / 0.82);
-  backdrop-filter: blur(24px) saturate(1.6);
-  box-shadow:
-    0 0 0 0.5px rgb(0 0 0 / 0.14),
-    0 18px 50px rgb(0 0 0 / 0.22);
+  --panel-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.14), 0 18px 50px rgb(0 0 0 / 0.22);
+  --panel-glass: rgb(246 246 248 / 0.82);
   color: #1d1d1f;
   font:
     13px / 1.35 -apple-system,
@@ -2558,18 +2844,86 @@ h1.font-display {
   -webkit-font-smoothing: auto;
 }
 
-.dark .punkto-panel {
+.punkto-panel,
+.punkto-card,
+.punkto-menu {
+  border-radius: 18px;
+  background: var(--panel-glass);
+  backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: var(--panel-shadow);
+}
+
+/* The cards stand close together, so each casts less than the sheet does. */
+.punkto-column {
+  --panel-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.14), 0 8px 24px rgb(0 0 0 / 0.14);
+  animation: punkto-slide 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Each card fades on its own: a fading column would leave its cards nothing to blur. */
+.punkto-column .punkto-card {
+  animation: punkto-fade 0.3s ease-out;
+}
+
+/* Dark as the dark variant above is: not inside a desktop that is drawn light on a dark page. */
+:is(.punkto-panel, .punkto-column):is(.dark, .dark *):where(
+  :not(:where([data-scheme="light"], [data-scheme="light"] *)),
+  [data-scheme="light"] .dark,
+  [data-scheme="light"] .dark *
+) {
   --panel-dim: rgb(255 255 255 / 0.55);
   --panel-fill: rgb(255 255 255 / 0.1);
   --panel-hover: rgb(255 255 255 / 0.08);
   --panel-selected: rgb(255 255 255 / 0.24);
   --panel-rule: rgb(255 255 255 / 0.12);
   --panel-accent: #0a84ff;
-  background: rgb(40 40 44 / 0.8);
-  box-shadow:
-    0 0 0 0.5px rgb(255 255 255 / 0.16),
-    0 18px 50px rgb(0 0 0 / 0.5);
+  --panel-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.16), 0 18px 50px rgb(0 0 0 / 0.5);
+  --panel-glass: rgb(40 40 44 / 0.8);
   color: #fff;
+}
+
+.punkto-column:is(.dark, .dark *):where(
+  :not(:where([data-scheme="light"], [data-scheme="light"] *)),
+  [data-scheme="light"] .dark,
+  [data-scheme="light"] .dark *
+) {
+  --panel-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.16), 0 8px 24px rgb(0 0 0 / 0.4);
+}
+
+.punkto-menu {
+  border-radius: 10px;
+}
+
+/* Keyboard focus in Thaw's icon pane is a ring in the panel's accent: the page's ring is the
+   page's text colour, which a light sheet of glass on a dark page does not show. The pane
+   itself takes the keyboard when it opens and wears no ring for it. */
+.icon-pane :where(button, input):focus-visible {
+  outline: 2px solid var(--panel-accent);
+  outline-offset: 1px;
+}
+
+.icon-pane:focus-visible,
+.icon-pane input:focus-visible {
+  outline: none;
+}
+
+/* A sidebar comes in from its edge of the screen with a fade (PanelSlide); on a phone the edge is
+   nearer than its 24 points. Under Reduce Motion it only fades. */
+@keyframes punkto-slide {
+  from {
+    transform: translateX(min(24px, 3vw));
+  }
+}
+
+@keyframes punkto-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .punkto-column {
+    animation: none;
+  }
 }
 
 /* The Punkto Bar under the demo's menu bar: square-ish and shadowed, as PunktoBarHost draws it. */
@@ -2582,6 +2936,34 @@ h1.font-display {
 
 .dark .punkto-bar {
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+}
+
+/* Punkto's icon by night is a black tile, and so is the page under it: a hairline of light round
+   the tile's own shape, so it is seen. */
+.punkto-tile {
+  filter: drop-shadow(0 0 0.5px rgb(255 255 255 / 0.7))
+    drop-shadow(0 0 0.5px rgb(255 255 255 / 0.35));
+}
+
+/* The demo on a Mac's screen (PunktoMenuBar's desk, on Punkto's front page): the menu bar is the
+   system's own over a dark wallpaper, clear with white items, and the panel's glass is dark with
+   it, as Thaw's sidebar is on its front page. The ring round the badge's dot is the wallpaper's
+   grey under the bar. */
+.punkto-desk {
+  --punkto-ink: #fff;
+  --punkto-strong: #fff;
+  --punkto-muted: rgb(255 255 255 / 0.62);
+  --punkto-rule: rgb(255 255 255 / 0.18);
+  --punkto-bar: #4a4a4a;
+  /* The menu bar is set in the system's face, as the panel under it is. */
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  -webkit-font-smoothing: auto;
+}
+
+.punkto-desk .punkto-bar {
+  border-color: rgb(255 255 255 / 0.16);
+  background: rgb(40 40 44 / 0.8);
+  backdrop-filter: blur(24px) saturate(1.6);
 }
 
 /* thawsucks.app (app/(punkto)/thawsucks/page.tsx): the lines arrive one after another, like a

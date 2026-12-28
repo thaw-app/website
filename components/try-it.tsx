@@ -1,5 +1,8 @@
 import { Heading } from 'fumadocs-ui/components/heading';
-import { DesktopLazy } from '@/components/desktop-lazy';
+import type { StaticImageData } from 'next/image';
+import type { ReactNode } from 'react';
+import type { ThawPane } from '@/components/desktop/thaw-window';
+import { TryDemo } from '@/components/try-demo';
 import type { ProductSlug } from '@/lib/shared';
 
 /**
@@ -10,6 +13,9 @@ export function TryIt({
   product,
   things,
   phone,
+  wallpaper,
+  pane,
+  children,
 }: {
   /** Whose window the desktop opens on. */
   product: ProductSlug;
@@ -17,6 +23,12 @@ export function TryIt({
   things: string[];
   /** What a phone is told, which gets a picture and not the demo. */
   phone: string;
+  /** A photograph for the desktop, in place of its own two. */
+  wallpaper?: StaticImageData;
+  /** The pane Thaw's settings open on, where it is not General. */
+  pane?: ThawPane;
+  /** One line under the demo, for whoever it was too much for. */
+  children?: ReactNode;
 }) {
   return (
     <section className="border-t px-(--page-inset) py-14">
@@ -26,21 +38,15 @@ export function TryIt({
         <Heading
           as="h2"
           id="try"
+          data-reveal="lines"
           className="scroll-mt-20 font-display text-3xl font-semibold tracking-tight text-balance sm:text-4xl"
         >
           Try it before you install it.
         </Heading>
-        <div className="flex flex-wrap items-baseline gap-x-8 gap-y-2 max-sm:hidden">
-          <p className="text-sm text-fd-muted-foreground">Things to try</p>
-          <ul className="flex flex-wrap gap-x-8 gap-y-2">
-            {things.map((thing) => (
-              <li key={thing}>{thing}</li>
-            ))}
-          </ul>
-        </div>
         {/* A phone is too small to work the controls, so there it is a picture and says so. */}
         <p className="text-lg text-fd-muted-foreground text-pretty sm:hidden">{phone}</p>
-        <DesktopLazy product={product} />
+        <TryDemo product={product} things={things} wallpaper={wallpaper} pane={pane} />
+        {children && <p className="text-lg text-fd-muted-foreground text-pretty">{children}</p>}
       </div>
     </section>
   );

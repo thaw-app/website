@@ -158,7 +158,7 @@ html:root .site-footer[data-product="floe"] .foot-field {
 /* The foot ends on the colour of the name on the cover, Thaw's orange and Floe's cream. The
    page's colour runs into it above the name through two colours of that cover: the violet and
    the pink of Thaw's sky, and the greens of Floe's ice. */
-.foot-name:has(.foot-melted) {
+.foot-name:has(.foot-melted, .foot-solid) {
   --fade: clamp(7rem, 19vw, 16rem);
   --ground: #ff681c;
   --far: rgb(120 70 150);
@@ -180,6 +180,71 @@ html:root .site-footer[data-product="floe"] .foot-field {
   --ground: #f3e3b3;
   --far: rgb(58 128 110);
   --near: rgb(169 209 191);
+}
+
+/* Punkto's foot is the same one in its one colour. It ends on its ink by day and on its paper
+   by night, and the page's colour runs into that through two greys between them. By day the
+   foot above goes down a shade and no more, and its grey is deeper, so its small print is
+   never grey on grey. */
+.site-footer[data-product="punkto"] {
+  --font-display: var(--font-punkto), var(--font-sans);
+}
+html:root:not(.dark) .site-footer[data-product="punkto"] {
+  --color-fd-muted-foreground: #5a5955;
+  background: linear-gradient(
+    to bottom,
+    var(--color-fd-background),
+    color-mix(in oklab, var(--color-fd-background) 94%, black)
+  );
+}
+.foot-name[data-product="punkto"]:has(.foot-solid) {
+  --ground: var(--color-fd-primary);
+  --far: color-mix(in oklab, var(--ground) 38%, var(--color-fd-background));
+  --near: color-mix(in oklab, var(--ground) 78%, var(--color-fd-background));
+}
+/* By night the name stays on the dark, a shade under the page's own, in the page's paper: the
+   owner asked that the foot not end on white. */
+html:root.dark .foot-name[data-product="punkto"]:has(.foot-solid) {
+  --ground: color-mix(in oklab, var(--color-fd-background) 60%, black);
+}
+html:root.dark .foot-name[data-product="punkto"] .foot-solid {
+  color: var(--color-fd-primary);
+}
+/* Behind the name, dots that drift like smoke (halftone-field.tsx), after a foot the owner
+   pointed at: in the letters' own colour but faint, so the name is read over them, and coming
+   in from nothing under the rule above. */
+.foot-name[data-product="punkto"] {
+  position: relative;
+  isolation: isolate;
+  /* The letters come up from under the end of the page (reveal.tsx). */
+  overflow: clip;
+  /* The owner asked for larger letters: the name leaves the column of the text above and runs
+     from one edge of the window to the other, short of each by a little. */
+  padding-inline: clamp(0.75rem, 1.4vw, 1.5rem);
+}
+.foot-halftone {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  opacity: 0.3;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, #000 var(--fade));
+}
+/* Its name is not drawn in characters: solid letters of its own face, in lower case, whose ink
+   goes from one side of what holds it to the other. Set this tight the word's ink is 2.908 of
+   its em wide and starts 0.067 in, and its p hangs 0.05 under a line as tall as the em. */
+.foot-solid {
+  margin-left: -0.067em;
+  padding-bottom: 0.05em;
+  font-family: var(--font-punkto), var(--font-sans);
+  font-size: calc(100cqw / 2.908);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  color: var(--color-fd-background);
 }
 
 /* Until December 2026 the name was melted: it melted as it came into view, where the browser

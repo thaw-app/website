@@ -1,4 +1,4 @@
-// Punkto's changelog, for its page at /punkto/changelog. Punkto is released from Thaw's repo
+// Punkto's changelog, for its page at /changelog/punkto. Punkto is released from Thaw's repo
 // under punkto- tags, and each release's notes are its section of packages/Punkto/CHANGELOG.md
 // (release-punkto.yml). Only what has a release is listed: the changelog is of releases.
 // The page's version, size and download come from the newest one too (app/(punkto)/build.ts).

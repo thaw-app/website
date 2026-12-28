@@ -28,7 +28,7 @@ export function HomeInstall({ children }: { children: ReactNode }) {
   return (
     <section className="home-section home-install" aria-labelledby="install">
       <div className="grid items-start gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <h2 id="install" className="home-heading font-display">
+        <h2 id="install" className="home-heading font-display" data-reveal="lines">
           Install
         </h2>
         <div className="min-w-0">{children}</div>

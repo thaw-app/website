@@ -13,5 +13,10 @@
     "number": 1777,
     "title": "Keep icon-change triggered items visible until they revert to their original icon",
     "votes": 0
+  },
+  {
+    "number": 2053,
+    "title": "Show apps that aren't running in Layout",
+    "votes": 0
   }
 ]

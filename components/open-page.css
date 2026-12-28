@@ -82,6 +82,69 @@ html:root.dark:has(#nd-notebook-layout [data-product="floe"]) #nd-notebook-layou
   --color-fd-secondary: #17483f;
 }
 
+/* The pages about the website itself, which is no product: graphite, with no hue of its own,
+   where each app's pages have one. */
+html:root:has(main.open-page[data-tone="website"]),
+html:root:has(main.open-page[data-tone="website"]) main {
+  --color-fd-background: #262a30;
+  --color-fd-card: #30353c;
+  --color-fd-popover: #30353ccc;
+  --color-fd-muted: #30353c;
+  --color-fd-muted-foreground: #aab3bf;
+  --color-fd-secondary: #3c424b;
+}
+
+html:root.dark:has(main.open-page[data-tone="website"]),
+html:root.dark:has(main.open-page[data-tone="website"]) main {
+  --color-fd-background: #16181c;
+  --color-fd-card: #202328;
+  --color-fd-popover: #202328cc;
+  --color-fd-muted: #202328;
+  --color-fd-muted-foreground: #a3acb8;
+  --color-fd-secondary: #2b2f36;
+}
+
+/* Punkto's pages among the site's (its changelog, its trust page): the paper and ink of its
+   own page at /punkto (global.css), white by day and dark by night. They are the one tone
+   with a light ground, so every colour is said again, the ink ones too. */
+html:root:has(main:is(.home, .open-page)[data-tone="punkto"]),
+html:root:has(main:is(.home, .open-page)[data-tone="punkto"]) main {
+  --color-fd-background: #f7f7f4;
+  --color-fd-foreground: #1f1f1d;
+  --color-fd-card: #fdfdfb;
+  --color-fd-card-foreground: #0a0f0e;
+  --color-fd-popover: #fdfdfbe6;
+  --color-fd-popover-foreground: #1f1f1d;
+  --color-fd-muted: #eeede9;
+  --color-fd-muted-foreground: #6b6a66;
+  --color-fd-secondary: #e9e8e3;
+  --color-fd-secondary-foreground: #0a0f0e;
+  --color-fd-accent: rgb(10 15 14 / 0.07);
+  --color-fd-accent-foreground: #0a0f0e;
+  --color-fd-border: rgb(10 15 14 / 0.14);
+  --color-fd-primary: #0a0f0e;
+  --color-fd-primary-foreground: #f7f7f4;
+}
+
+html:root.dark:has(main:is(.home, .open-page)[data-tone="punkto"]),
+html:root.dark:has(main:is(.home, .open-page)[data-tone="punkto"]) main {
+  --color-fd-background: #0a0f0e;
+  --color-fd-foreground: #e6e6e3;
+  --color-fd-card: #111615;
+  --color-fd-card-foreground: #fafaf8;
+  --color-fd-popover: #111615e6;
+  --color-fd-popover-foreground: #e6e6e3;
+  --color-fd-muted: #111615;
+  --color-fd-muted-foreground: #9a9a96;
+  --color-fd-secondary: #1c201f;
+  --color-fd-secondary-foreground: #fafaf8;
+  --color-fd-accent: rgb(255 255 255 / 0.1);
+  --color-fd-accent-foreground: #fafaf8;
+  --color-fd-border: rgb(255 255 255 / 0.12);
+  --color-fd-primary: #fafaf8;
+  --color-fd-primary-foreground: #0a0f0e;
+}
+
 /* The header over it: capsules, and no rule between it and the desktop. */
 :root:has(main:is(.home, .open-page)) #nd-nav > nav {
   border-bottom: 0;
@@ -162,6 +225,56 @@ html:root:has(#nd-notebook-layout [data-product="floe"]) #nd-notebook-layout {
   mask-image: linear-gradient(rgb(0 0 0 / 0.42), transparent);
 }
 
+/* Punkto has no accent and no season: what would be marked in one is its ink by day and its
+   icon's paper by night. */
+html:root:has(main[data-tone="punkto"]) main:is(.home, .open-page)[data-tone="punkto"] {
+  --product-tone: #0a0f0e;
+  --product-ink: #0a0f0e;
+  --release-2: #0a0f0e;
+}
+
+html:root.dark:has(main[data-tone="punkto"]) main:is(.home, .open-page)[data-tone="punkto"] {
+  --product-tone: #f7f7f4;
+  --product-ink: #f7f7f4;
+  --release-2: #f7f7f4;
+}
+
+/* Paper has no water under its title, and what is read there is the page's own grey. */
+.open-page[data-tone="punkto"] > .page-water {
+  display: none;
+}
+
+.open-page[data-tone="punkto"] ::selection {
+  background-color: rgb(10 15 14 / 0.16);
+}
+
+.dark .open-page[data-tone="punkto"] ::selection {
+  background-color: rgb(247 247 244 / 0.28);
+}
+
+.open-page[data-tone="punkto"]:has(> .page-water) .part-head {
+  --color-fd-muted-foreground: #6b6a66;
+}
+
+.dark .open-page[data-tone="punkto"]:has(> .page-water) .part-head {
+  --color-fd-muted-foreground: #9a9a96;
+}
+
+/* Its accent is the ice's white, and the water under its title has no blue left in it. */
+html:root:has(main[data-tone="website"]) main.open-page[data-tone="website"] {
+  --product-tone: #dfe9f5;
+  --product-ink: #dfe9f5;
+  --release-2: #dfe9f5;
+}
+
+.open-page[data-tone="website"] > .page-water {
+  filter: grayscale(1);
+}
+
+.open-page[data-tone="website"] ::selection {
+  background-color: rgb(223 233 245 / 0.28);
+}
+
 .part {
   display: flex;
   flex-direction: column;
@@ -176,6 +289,10 @@ html:root:has(#nd-notebook-layout [data-product="floe"]) #nd-notebook-layout {
 /* What is read over the water is as light as on the cover. */
 .open-page:has(> .page-water) .part-head {
   --color-fd-muted-foreground: #dbe7f7;
+}
+
+.open-page[data-tone="website"]:has(> .page-water) .part-head {
+  --color-fd-muted-foreground: #e3e7ec;
 }
 
 .open-page h1 {
@@ -209,7 +326,8 @@ html:root:has(#nd-notebook-layout [data-product="floe"]) #nd-notebook-layout {
   border: 0;
 }
 
-.open-page .choice {
+/* The home has one, over its demo. */
+:is(.open-page, .home) .choice {
   border-color: transparent;
   border-radius: 999px;
 }
@@ -232,6 +350,137 @@ html:root:has(#nd-notebook-layout [data-product="floe"]) #nd-notebook-layout {
 .open-page .roadmap-cards:not(.roadmap-open) li .marks {
   right: 0;
   bottom: 0;
+}
+
+/* A long page's parts and the way to each (trust-page.tsx). On a narrow window the way is a row
+   of tabs that stays under the header, with the part in view marked (page-tabs.tsx); on a wide
+   one it is the docs' own list of a page's headings (page-toc.tsx), in the column a part's name
+   would otherwise leave empty. */
+.page-toc {
+  display: none;
+}
+
+.parts-beside {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2.5rem, 5vw, 4rem);
+  /* It belongs to the head of the page: it sits closer under it than a part does. */
+  margin-top: calc(-1 * clamp(1.5rem, 4vw, 3.5rem));
+}
+
+.parts {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3.5rem, 6vw, 5.5rem);
+  min-width: 0;
+}
+
+.parts > section {
+  scroll-margin-top: 8.5rem;
+}
+
+.open-page .part-name {
+  font-size: clamp(1.5rem, 2.1vw, 1.875rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.page-tabs {
+  position: sticky;
+  top: 3.5rem;
+  z-index: 10;
+  display: flex;
+  gap: 1.75rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--color-fd-background);
+  border-bottom: 1px solid var(--color-fd-border);
+}
+
+.page-tabs a {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: 3rem;
+  font-size: 0.9375rem;
+  color: var(--color-fd-muted-foreground);
+}
+
+.page-tabs a:hover,
+.page-tabs a[aria-current] {
+  color: var(--color-fd-foreground);
+}
+
+.page-tabs a[aria-current] {
+  box-shadow: inset 0 -2px var(--color-fd-foreground);
+}
+
+/* A table from the docs (trust-page.tsx): its headers are read once, over their columns. */
+.facts-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.facts-table :is(th, td) {
+  padding: 1rem 2rem 1rem 0;
+  border-bottom: 1px solid var(--color-fd-border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.facts-table :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+
+.facts-table thead th {
+  padding-block: 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--color-fd-muted-foreground);
+}
+
+.facts-table tbody th {
+  width: 14rem;
+  font-weight: 500;
+}
+
+.facts-table td {
+  color: var(--color-fd-muted-foreground);
+  text-wrap: pretty;
+}
+
+/* Too narrow for columns: a row is read down, each value after its header. */
+@media (max-width: 47.99rem) {
+  .facts-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .facts-table :is(tbody, tr, th, td) {
+    display: block;
+  }
+  .facts-table tbody {
+    border-top: 1px solid var(--color-fd-border);
+  }
+  .facts-table tr {
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--color-fd-border);
+  }
+  .facts-table tbody :is(th, td) {
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+  .facts-table td:not(:empty) {
+    margin-top: 0.25rem;
+  }
+  .facts-table td:not(:empty)::before {
+    content: attr(data-label) " ";
+    color: var(--color-fd-foreground);
+  }
 }
 
 .part-filter {
@@ -292,12 +541,199 @@ html:root:has(#nd-notebook-layout [data-product="floe"]) #nd-notebook-layout {
     position: sticky;
     top: 5.5rem;
   }
+  .parts-beside {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    gap: 2rem;
+    align-items: start;
+    margin-top: 0;
+  }
+  .parts-beside > .page-tabs {
+    display: none;
+  }
+  .parts-beside > .page-toc {
+    position: sticky;
+    top: 5.5rem;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 7rem);
+  }
+  .parts > section {
+    scroll-margin-top: 5.5rem;
+  }
+}
+
+/*
+ * The docs' front page (app/(home)/docs). Its parts are /features' own: the headline on the water,
+ * the lit search, the row of names under it, a name with a count over each part. What it adds is
+ * GitHub Docs' ruling: one column between two rules that run down the page, cut into bands by
+ * rules from one side of the window to the other, and each product's groups in cells with a rule
+ * between any two.
+ */
+.docs-home {
+  --rule: var(--color-fd-border);
+  --docs-pad: clamp(1.25rem, 2.4vw, 2rem);
+  --docs-gap: clamp(2rem, 4vw, 3.5rem);
+  /* A link among forty: lighter than what is only read, and not the white of a name. */
+  --docs-link: color-mix(
+    in oklab,
+    var(--color-fd-muted-foreground) 55%,
+    var(--color-fd-foreground)
+  );
+  display: flex;
+  flex-direction: column;
+  /* From under the header, as the water is. */
+  margin-top: calc(-1 * clamp(3.5rem, 9vw, 7.5rem));
+}
+
+.docs-home > * {
+  border-inline: 1px solid var(--rule);
+}
+
+/* All but the row of names, which stays under the header. */
+.docs-home > :not(.page-tabs) {
+  position: relative;
+}
+
+/* A part stands off from what is over it, and the space between has a rule at each side of it
+   and none down it. */
+.docs-home > section {
+  margin-top: var(--docs-gap);
+}
+
+.docs-home > section::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1px - var(--docs-gap)) calc(-1px - var(--page-inset)) auto;
+  height: calc(var(--docs-gap) + 2px);
+  border-block: 1px solid var(--rule);
+  pointer-events: none;
+}
+
+.docs-home > section::after {
+  content: "";
+  position: absolute;
+  inset: auto calc(-1px - var(--page-inset)) -1px;
+  height: 1px;
+  background: var(--rule);
+  pointer-events: none;
+}
+
+/* One part is read at a time, and the others are put away (components/docs-bands.tsx). Without
+   scripts nothing can choose one, so every part is there, and the row of names leads to each. */
+.docs-home > section[data-away] {
+  display: none;
+}
+
+@media (scripting: none) {
+  .docs-home > section[data-away] {
+    display: block;
+  }
+}
+
+.docs-home-head {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: clamp(3.5rem, 9vw, 7.5rem) var(--docs-pad) 1rem;
+  --color-fd-muted-foreground: #dbe7f7;
+}
+
+/* The search stands as far under the opening line as /features' does. */
+.docs-home-head > .docs-search {
+  margin-top: clamp(2.5rem, 6vw, 5rem);
+}
+
+/* /features' field (all-features.css) as a button: what it says is the field's placeholder. */
+.docs-search {
+  width: 100%;
+  --color-fd-muted-foreground: #87aad7;
+  color: var(--color-fd-muted-foreground);
+  font-size: 1.125rem;
+  cursor: text;
+}
+
+.docs-search-key {
+  min-width: 1.5rem;
+  padding: 0.0625rem 0.375rem;
+  border-radius: 0.3125rem;
+  background: var(--color-fd-background);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.docs-home > .page-tabs {
+  padding-inline: var(--docs-pad);
+}
+
+.docs-home-about {
+  padding: 3rem var(--docs-pad) 1rem;
+}
+
+/* A part's name and count, as /features sets a group's. */
+.docs-home-about h2 {
+  font-size: 1.875rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.docs-home-about p {
+  margin-top: 0.5rem;
+}
+
+/* A rule between any two cells and none round them: each cell draws the one above it and the one
+   at its left, and the list hides those of the first row and the first column. */
+.docs-home-grid {
+  display: grid;
+  overflow: hidden;
+}
+
+.docs-home-grid > li {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin: -1px 0 0 -1px;
+  padding: 2rem var(--docs-pad) 2.5rem;
+  border-top: 1px solid var(--rule);
+  border-left: 1px solid var(--rule);
+}
+
+.docs-home-grid h3 {
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.docs-home-grid a {
+  font-size: 0.9375rem;
+  color: var(--docs-link);
+  text-underline-offset: 4px;
+  transition: color 0.15s;
+}
+
+.docs-home-grid a:focus-visible {
+  color: var(--color-fd-foreground);
+  text-decoration-line: underline;
+}
+
+@media (hover: hover) {
+  .docs-home-grid a:hover {
+    color: var(--color-fd-foreground);
+    text-decoration-line: underline;
+  }
+}
+
+@media (max-width: 639px) {
+  .docs-search {
+    font-size: 1rem;
+  }
 }
 
 /* A wide window: the opening lines stand beside the headline, and a long list is read in two
    columns, so that no line gets too long. */
 @media (min-width: 100rem) {
-  .part-head:not(.part-aside) > div:has(> .part-lead) {
+  .part-head:not(.part-aside, .part-head-stack) > div:has(> .part-lead) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2rem;
@@ -310,4 +746,15 @@ html:root:has(#nd-notebook-layout [data-product="floe"]) #nd-notebook-layout {
   .open-page .release-notes > h2 ~ ul > li {
     break-inside: avoid;
   }
+}
+
+/* The foot gets darker on its way down on every page, which on paper would leave its small
+   print grey on grey: by day Punkto's goes down a shade and no more, and its grey is deeper. */
+html:root:not(.dark):has(main.open-page[data-tone="punkto"]) .site-footer {
+  --color-fd-muted-foreground: #5a5955;
+  background: linear-gradient(
+    to bottom,
+    var(--color-fd-background),
+    color-mix(in oklab, var(--color-fd-background) 94%, black)
+  );
 }

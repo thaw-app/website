@@ -4,7 +4,13 @@
 import releases from '@/lib/punkto-releases.json';
 import { repoUrl } from '@/lib/shared';
 
-type Release = { version: string; prerelease?: boolean; download?: string; size?: number };
+type Release = {
+  version: string;
+  date?: string;
+  prerelease?: boolean;
+  download?: string;
+  size?: number;
+};
 
 // A pre-release is listed in the changelog, but the page offers the newest full release.
 const newest = (releases as Release[]).find((entry) => !entry.prerelease && entry.download);
@@ -13,6 +19,7 @@ const newest = (releases as Release[]).find((entry) => !entry.prerelease && entr
 // https://updates.thaw.run/punkto/<tag>/<file>; the page links the DMG instead.
 export const build = {
   version: newest?.version ?? '0.1.0',
+  date: newest?.date,
   size: newest?.size ? `${(newest.size / 1_000_000).toFixed(1)} MB download` : undefined,
 };
 
@@ -31,3 +38,7 @@ export const release: {
       bugs: `${repoUrl('thaw')}/issues/new?template=1-bug-thaw-3.yml&title=%5BPunkto%5D%20`,
     }
   : null;
+
+// Its droplet's own repo: the Store has no page for it until the droplets MR is merged
+// (gitlab.com/droppyformac1/droplets, !383). After that, getdroppy.app/droplets#punkto.
+export const droplet = 'https://github.com/thaw-app/punkto-droplet';

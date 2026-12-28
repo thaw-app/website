@@ -80,7 +80,7 @@ function Tools({ tools, open = false }: { tools: Tool[]; open?: boolean }) {
  */
 export default function BuiltWithPage() {
   return (
-    <PageShell>
+    <PageShell tone="website">
       <PageHeader label="Built with" title="What Thaw and Floe are built with.">
         <Lead>
           The languages and tools behind the two apps and this site, the services the project runs

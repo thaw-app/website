@@ -2,21 +2,21 @@
 
 import { Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { allFeatures, findFeatures } from '@/lib/thaw-all-features';
+import { type FeatureGroup, findFeatures } from '@/lib/feature-groups';
 import './all-features.css';
 
 /**
- * Every feature by what it is for, one group at a time, with a search that looks through all of
- * them. Each group has an address of its own, and every one is in the page's HTML.
+ * Every feature of an app by what it is for, one group at a time, with a search that looks
+ * through all of them. Each group has an address of its own, and every one is in the page's HTML.
  */
-export function AllFeatures() {
+export function AllFeatures({ groups }: { groups: FeatureGroup[] }) {
   const [query, setQuery] = useState('');
-  const [current, setCurrent] = useState(allFeatures[0].id);
+  const [current, setCurrent] = useState(groups[0].id);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const nav = useRef<HTMLElement>(null);
-  const groups = findFeatures(query);
-  const count = groups.reduce((sum, group) => sum + group.features.length, 0);
+  const found = findFeatures(groups, query);
+  const count = found.reduce((sum, group) => sum + group.features.length, 0);
   const searching = query.trim() !== '';
 
   // A group or a search that starts above the window would look like none.
@@ -47,7 +47,7 @@ export function AllFeatures() {
   useEffect(() => {
     const onHash = () => {
       const id = window.location.hash.slice(1);
-      if (!allFeatures.some((group) => group.id === id)) return;
+      if (!groups.some((group) => group.id === id)) return;
       setQuery('');
       setCurrent(id);
       list.current?.scrollIntoView({ behavior: 'instant' });
@@ -55,7 +55,7 @@ export function AllFeatures() {
     onHash();
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
-  }, []);
+  }, [groups]);
 
   return (
     <div ref={list} className="flex scroll-mt-20 flex-col lg:col-span-full">
@@ -82,7 +82,7 @@ export function AllFeatures() {
       </search>
 
       <nav ref={nav} aria-label="Feature groups" className="features-nav">
-        {allFeatures.map((group) => (
+        {groups.map((group) => (
           <a
             key={group.id}
             href={`#${group.id}`}
@@ -101,12 +101,16 @@ export function AllFeatures() {
         ))}
       </nav>
 
-      {groups.map((group) => (
+      {found.map((group) => (
         <section
           key={group.id}
           id={group.id}
           aria-labelledby={`${group.id}-title`}
-          hidden={!searching && current !== group.id}
+          // Clear of the header and the row of groups, which stay at the top of the window.
+          className="scroll-mt-28"
+          // Put away by the page's own rule, not with `hidden`: the site's base styles make that one
+          // final, and without scripts every group has to show (all-features.css).
+          data-away={!searching && current !== group.id ? '' : undefined}
         >
           <ul className="features-grid">
             <li className="features-title">
@@ -128,12 +132,16 @@ export function AllFeatures() {
       ))}
 
       {count === 0 && (
-        <p className="py-16 text-lg text-fd-muted-foreground">
+        <p className="py-16 text-lg text-fd-muted-foreground [overflow-wrap:anywhere]">
           No feature matches “{query.trim()}”.{' '}
           <button
             type="button"
             className="tap link text-fd-foreground"
-            onClick={() => setQuery('')}
+            // The button goes with the search it clears, so the keyboard goes back to the field.
+            onClick={() => {
+              setQuery('');
+              input.current?.focus();
+            }}
           >
             Clear the search
           </button>

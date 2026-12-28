@@ -1,0 +1,53 @@
+/* The room the sidebar opens in, under the menu bar and as wide: as tall as the sidebar is
+   with both cards open (sidebar-scene.tsx sets it), so that folding one moves nothing under
+   it. */
+.home-sidebar {
+  position: relative;
+  align-self: stretch;
+}
+
+/* The sidebar hangs a gap under the menu bar, nearer than the piece's other parts are. */
+.home-scene-piece > .home-scene-bar + .home-sidebar {
+  margin-top: -1.5rem;
+}
+
+/* Every app the sidebar lists has its place in the bar, a phone's too, so that one hidden or
+   shown is seen to go or come. The front app's name gives its room up to them. */
+@media (max-width: 639.98px) {
+  .home-scene-bar.home-sidebar-bar :is([data-id="floe"], [data-id="droppy"]):not([aria-hidden] *) {
+    display: grid;
+  }
+
+  .home-sidebar-bar .font-bold {
+    display: none;
+  }
+}
+
+/* A finger has the whole height of a row for its button. */
+@media (hover: none) {
+  .home-sidebar li > button {
+    position: relative;
+  }
+
+  .home-sidebar li > button::after {
+    content: "";
+    position: absolute;
+    inset: -4px -10px;
+  }
+}
+
+/* It has a row of the six's grid to itself: its words in the first column, as theirs are,
+   and its screen over the rest, the width a menu bar needs for a sidebar to be at its end. */
+@media (min-width: 64rem) {
+  .home-scenes-rest > .home-scene:has(.home-sidebar) {
+    grid-row: auto;
+    grid-column: 1 / -1;
+    grid-template-rows: none;
+    grid-template-columns: subgrid;
+    column-gap: inherit;
+  }
+
+  .home-scenes-rest > .home-scene:has(.home-sidebar) > .home-scene-piece {
+    grid-column: 2 / -1;
+  }
+}

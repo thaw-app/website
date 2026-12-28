@@ -6,12 +6,13 @@ one domain. Built with [Fumadocs](https://fumadocs.dev) on Next.js.
 | Path          | What it is                                                                                                                                                               |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `/`           | Home page: install, features, what has been verified, and Thaw rebuilt in the browser to try                                                                             |
+| `/features`   | Every feature of Thaw, by what it is for, with a search across them. Floe's is `/floe/features`                                                                          |
 | `/community`  | The project in numbers, where its people are, the team, contributors and translators. Floe's is `/floe/community`                                                        |
-| `/verified`   | What each security badge on the home page means, and who vouches for it                                                                                                  |
+| `/trust`      | The trust center, a page for each app: the outside checks on how it is built and what it can reach. Also `/trust/punkto`, `/floe/trust`, `/trust/website`                |
 | `/built-with` | The stack, the services, the licences and every package, with thanks                                                                                                     |
 | `/floe`       | Floe's page: the same parts as the home page, with Floe's launcher open in the demo                                                                                      |
 | `/roadmap`    | What is being worked on, what is next and what has shipped; written in `content/site/roadmap.mdx`. Floe's is `/floe/roadmap`, written in `content/site/floe-roadmap.mdx` |
-| `/changelog`  | Every release of Thaw, with what each lists as new and fixed; a release is at `/changelog/<tag>`, and Floe's are under `/changelog/floe`                                 |
+| `/changelog`  | Every release of Thaw, with what each lists as new and fixed; a release is at `/changelog/<tag>`; also `/changelog/floe`, `/changelog/punkto`                            |
 | `/docs/thaw`  | Thaw documentation                                                                                                                                                       |
 | `/docs/floe`  | Floe documentation                                                                                                                                                       |
 

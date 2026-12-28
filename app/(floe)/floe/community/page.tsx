@@ -74,7 +74,7 @@ export default function FloeCommunityPage() {
                     <span className="font-display text-base break-words leading-tight font-semibold tracking-tight underline-offset-4 group-hover:underline">
                       {member.name ?? member.login}
                     </span>
-                    <span className="text-sm break-words text-fd-muted-foreground">
+                    <span className="text-sm break-words text-fd-muted-foreground" translate="no">
                       @{member.login}
                     </span>
                   </span>

@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { getMDXComponents } from '@/components/mdx';
 import { channelKey, tagSaysChannel } from '@/lib/channels';
 import { macosPart, macosVersions } from '@/lib/macos';
-import { compact, longDate, type ProductSlug } from '@/lib/shared';
+import { punktoChangelogUrl, punktoReleases } from '@/lib/punkto-releases';
+import { changelogUrl, compact, longDate, type ProductSlug, products } from '@/lib/shared';
 import { source } from '@/lib/source';
 import { EarlierReleases } from './earlier-releases';
 import { IntentLink } from './intent-link';
@@ -20,6 +21,18 @@ type ReleasePage = Page & { data: { release: NonNullable<Page['data']['release']
  * More than one pushes the list of releases screens down the page.
  */
 const writtenOut = 1;
+
+/**
+ * The changelogs there are to choose from, in the order the trust center has the apps. A
+ * product with nothing released yet has none.
+ */
+export function changelogChoices() {
+  const released = (Object.keys(products) as ProductSlug[])
+    .filter((name) => releasesOf(name).length > 0)
+    .map((name) => ({ name: products[name].name, href: changelogUrl(name) }));
+  const punkto = punktoReleases.length > 0 ? [{ name: 'Punkto', href: punktoChangelogUrl }] : [];
+  return [...released.slice(0, 1), ...punkto, ...released.slice(1)];
+}
 
 /** Whether a product's changelog has older releases folded to a line each under the newest. */
 export function hasEarlierReleases(product: string) {
@@ -291,56 +304,37 @@ export async function ReleaseList({ product }: { product: ProductSlug }) {
           );
         })}
         {pages.length > writtenOut && (
-          <EarlierReleases
-            rows={pages.slice(writtenOut).map((page, index) => {
-              const release = page.data.release;
-              return {
-                tag: release.tag,
-                href: page.url,
-                order: index,
-                channel: release.channel,
-                channelKey: channelKey(release.channel),
-                os: release.os,
-                systems: macosVersions(release.os).join(' ') || undefined,
-                date: release.date,
-                dateShort: release.date && shortDate(release.date),
-                added: release.added,
-                fixed: release.fixed,
-                stable: release.channel === 'Stable',
-              };
-            })}
-            list={
-              // One line each, and seventy of them fit on a page: a line opens its notes under
-              // it. The label's rule is the list's top edge, so the list draws only its bottom.
-              <ul className="divide-y border-b">
-                {pages.slice(writtenOut).map((page) => {
-                  const release = page.data.release;
-                  const { name } = summaryOf(release);
-                  // A summary that is only its macOS ("macOS 26 only") is not a name.
-                  const named = name && !macosPart.test(name) ? name : undefined;
-                  // The channel in words, for readers who don't parse "-rc.2". The macOS is
-                  // left to the filter above. Skipped when the name already says it.
-                  const rest = [release.channel].filter(
-                    (detail) => !named?.toLowerCase().includes(detail.toLowerCase()),
-                  );
-                  return (
-                    <ReleaseRow
-                      key={page.url}
-                      tag={release.tag}
-                      href={page.url}
-                      details={[named, ...rest].filter(Boolean).join(' · ')}
-                      date={release.date}
-                      dateLabel={release.date && longDate(release.date)}
-                      dateShort={release.date && shortDate(release.date)}
-                      os={release.os}
-                      stable={release.channel === 'Stable'}
-                      channel={channelKey(release.channel)}
-                    />
-                  );
-                })}
-              </ul>
-            }
-          />
+          // One line each, and seventy of them fit on a page: a line opens its notes under it.
+          // The label's rule is the list's top edge, so the list draws only its bottom.
+          <EarlierReleases>
+            <ul className="divide-y border-b">
+              {pages.slice(writtenOut).map((page) => {
+                const release = page.data.release;
+                const { name } = summaryOf(release);
+                // A summary that is only its macOS ("macOS 26 only") is not a name.
+                const named = name && !macosPart.test(name) ? name : undefined;
+                // The channel in words, for readers who don't parse "-rc.2". The macOS is
+                // left to the filter above. Skipped when the name already says it.
+                const rest = [release.channel].filter(
+                  (detail) => !named?.toLowerCase().includes(detail.toLowerCase()),
+                );
+                return (
+                  <ReleaseRow
+                    key={page.url}
+                    tag={release.tag}
+                    href={page.url}
+                    details={[named, ...rest].filter(Boolean).join(' · ')}
+                    date={release.date}
+                    dateLabel={release.date && longDate(release.date)}
+                    dateShort={release.date && shortDate(release.date)}
+                    os={release.os}
+                    stable={release.channel === 'Stable'}
+                    channel={channelKey(release.channel)}
+                  />
+                );
+              })}
+            </ul>
+          </EarlierReleases>
         )}
       </ReleaseFilter>
     </>

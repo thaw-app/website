@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { type CSSProperties, useEffect, useState } from 'react';
 import { items, system } from './icons';
 import { barItems } from './menu-bar-model';
 
@@ -32,6 +32,7 @@ export function BarItemView({ id }: { id: string }) {
   }
   if (item.kind === 'clock') return <Clock />;
   if (item.kind === 'text') return <span className="whitespace-nowrap">{item.name}</span>;
+  if (item.kind === 'live') return <LiveActivity title={item.name} />;
   const glyph = item.kind === 'system' ? systemGlyphs[item.name] : undefined;
   if (glyph) {
     return (
@@ -52,6 +53,29 @@ export function BarItemView({ id }: { id: string }) {
       draggable={false}
       style={{ width: item.w, height: item.h, maxWidth: 'none' }}
     />
+  );
+}
+
+// How tall each bar of the sound's level stands at rest, out of one.
+const levels = [0.31, 0.65, 1, 1, 0.65, 0.31];
+
+/**
+ * A song playing, as macOS 27 shows a Live Activity in the menu bar: artwork, the title and
+ * the level of the sound, on black. The artwork is a plain square and no record's cover. With
+ * little room it is the artwork and the level alone, as the real one is.
+ */
+function LiveActivity({ title }: { title: string }) {
+  return (
+    <span className="bar-live">
+      <span aria-hidden className="bar-live-art" />
+      <span className="bar-live-title">{title}</span>
+      <span aria-hidden className="bar-live-level">
+        {levels.map((level, index) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: the bars never change places
+          <i key={index} style={{ '--level': level, '--at': index } as CSSProperties} />
+        ))}
+      </span>
+    </span>
   );
 }
 

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import releases from '@/lib/punkto-releases.json';
+import { punktoChangelogUrl, punktoReleases } from '@/lib/punkto-releases';
 
 // Colours are in global.css under data-tone="punkto".
 export const column = 'mx-auto w-[min(100%-2.5rem,38rem)] sm:w-[min(100%-3rem,38rem)]';
@@ -8,11 +8,12 @@ export const link =
   'underline decoration-(--punkto-muted) underline-offset-[0.22em] hover:text-(--punkto-strong) hover:decoration-current';
 
 /** Whether there is a release to list; until then the changelog has no tab and no page. */
-export const hasChangelog = releases.length > 0;
+const hasChangelog = punktoReleases.length > 0;
 
 const tabs = [
   { href: '/punkto', text: 'punkto' },
-  ...(hasChangelog ? [{ href: '/punkto/changelog', text: 'changelog' }] : []),
+  // Its changelog is a page of the site's changelog, beside Thaw's and Floe's.
+  ...(hasChangelog ? [{ href: punktoChangelogUrl, text: 'changelog' }] : []),
 ];
 
 /** Punkto's pages: one column in its icon's colours, its tabs on the left, the other apps on the right. */

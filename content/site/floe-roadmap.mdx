@@ -1,20 +1,14 @@
 {/* Floe's roadmap, drawn by app/(floe)/floe/roadmap/page.tsx under its title. The plan
     moved here from Floe's README; what shipped is from its changelog. */}
 
-Floe is early: its latest release is 0.7.0, and you can install it with Homebrew. This is the plan as it stands, not a promise, and the order can change. [What Floe does not do yet](/docs/floe/limitations) lists the gaps as they are today, and [ThawUI’s roadmap](/roadmap/thawui) has the design Floe shares with Thaw.
+Floe is early: its latest release is 0.8.0, and you can install it with Homebrew. This is the plan as it stands, not a promise, and the order can change. [What Floe does not do yet](/docs/floe/limitations) lists the gaps as they are today, and [ThawUI’s roadmap](/roadmap/thawui) has the design Floe shares with Thaw.
 
 <Roadmap>
 
-<RoadmapList title="Up next" count={9} state="now" here note="What comes next, in this order.">
-<RoadmapGroup name="In the next release" count={7}>
+<RoadmapList title="Up next" count={3} state="now" here note="What comes next, in this order.">
+<RoadmapGroup name="In the next release" count={1}>
 
-- **Run a result with ⌘1 to ⌘9.** Any of the first nine results, in the search, Clipboard History, Search Files and the menu bar search, or with keys of your own. It is merged and comes with the next release.
-- **Paths that complete as you type.** Type `~/Desk` and Floe finishes it, and Tab fills in the selected file or folder.
-- **Move the window in front to another display.** To the next or the previous one, and a tiled window keeps its tile.
-- **A calculator that does more.** Amounts of money on their own, such as `500 yen`, sums in words, questions about dates, a time of day in another place, and actions on an answer: paste it, copy its number, or swap the units.
-- **Calculator history.** `calc` and a space lists the calculations you copied an answer from, kept for a month.
-- **Text size for the whole app, and VoiceOver in the lists.** Small to Extra Large, and VoiceOver reads the row the arrows are on.
-- **Switch to an ASCII input source when Floe opens.** An optional setting on the Keyboard page.
+- **Smaller updates on a Mac with Apple silicon.** About half the size, starting with the update after the next release. It is merged and comes with the next release.
 
 </RoadmapGroup>
 <RoadmapGroup name="Documentation" count={1}>
@@ -29,22 +23,40 @@ Floe is early: its latest release is 0.7.0, and you can install it with Homebrew
 </RoadmapGroup>
 </RoadmapList>
 
-<RoadmapList title="Later" count={2} state="later" note="These come after the list above. None has a date.">
+<RoadmapList title="Later" count={1} state="later" note="These come after the list above. None has a date.">
 <RoadmapGroup name="Extensions" count={1}>
 
 - **An `@floe/api` package.** A small one, for what Raycast’s API cannot express.
-
-</RoadmapGroup>
-<RoadmapGroup name="Search" count={1}>
-
-- **Search inside your notes.** Browse Notes finds a note by its name today.
 
 </RoadmapGroup>
 </RoadmapList>
 
 <RoadmapRequests product="floe" />
 
-<RoadmapList title="Shipped" count={81} state="done" note="Everything that has shipped, by release, newest first. The changelog has the detail.">
+<RoadmapList title="Shipped" count={100} state="done" note="Everything that has shipped, by release, newest first. The changelog has the detail.">
+<RoadmapGroup name="0.8.0" count={19}>
+
+- Run any of the first nine results with ⌘1 to ⌘9, or with keys of your own
+- Paths complete as you type, and Tab fills in the selected file or folder
+- Move the window in front to the next or the previous display, and Restore Window puts it back
+- The calculator converts money on its own, reads sums in words, answers questions about dates and takes a time of day to another place
+- A calculator answer has actions: paste it, copy its number or swap the units
+- `calc` and a space lists the calculations you copied an answer from
+- Text size for the whole app, from Small to Extra Large
+- VoiceOver reads the row the arrows are on
+- Switch to an ASCII input source when Floe opens
+- Results you pick come first next time, and Reset Ranking clears it
+- Browse Notes finds notes by the words in them
+- Clipboard History has a filter for Text, Links, Images and Files, Paste as Plain Text and Save as Snippet
+- Clipboard History leaves out the apps you exclude
+- Search Screenshots takes `name:`, `text:` and `date:`
+- Up Next shows the meeting about to start, above the empty search
+- Translate Selection translates the text selected in the app in front
+- Set an alias and a hotkey from a result’s Actions menu
+- Put your favorites and your fallbacks in order from the Actions menu
+- See what Floe can reach, on a page of the website
+
+</RoadmapGroup>
 <RoadmapGroup name="0.7.0" count={11}>
 
 - Search your screenshots by name or by the text in them, and paste one <Issue n={126} product="floe" />
@@ -184,4 +196,4 @@ Floe is early: its latest release is 0.7.0, and you can install it with Homebrew
 
 To ask for something, [open an issue](https://github.com/thaw-app/Floe/issues). Every request is considered during the early releases.
 
-<RoadmapUpdated on="21 December 2026" />
+<RoadmapUpdated on="27 December 2026" />

@@ -3,8 +3,7 @@ import { DocsTabs, docsTitle } from '@/components/docs-bar';
 import { HeaderItems } from '@/components/header-items';
 import { navTitle } from '@/components/product-switcher';
 import { headerLinks } from './header-links';
-import { pagesOf } from './header-pages';
-import type { ProductSlug } from './shared';
+import { type HeaderProduct, pagesOf } from './header-pages';
 
 /**
  * What every layout's header holds. The site's header sets its icons straight into a list,
@@ -22,8 +21,8 @@ export function baseOptions({
    * chosen by the address, as the name is. (In the phone's menu they stay Thaw's.)
    */
   bothProducts?: boolean;
-  /** Whose header it is: Floe's pages carry Floe's name, icon and links. */
-  product?: ProductSlug;
+  /** Whose header it is: Floe's pages carry Floe's name, icon and links, and Punkto's its own. */
+  product?: HeaderProduct;
 } = {}): BaseLayoutProps {
   return {
     nav: {

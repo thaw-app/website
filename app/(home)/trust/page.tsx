@@ -5,11 +5,11 @@ import { pageAlternates } from '@/lib/releases';
 export const metadata: Metadata = {
   alternates: pageAlternates('/trust', '/trust.md'),
   openGraph: { images: '/og/site/trust/image.png' },
-  title: 'What Thaw, Punkto and Floe can reach',
+  title: 'Thaw trust center',
   description:
-    'What each app asks macOS for, what it sends over the network, the risks that remain, and the services on thaw.run, from their docs.',
+    'What Thaw asks macOS for and sends, the risks that remain, and the outside checks on how it is built.',
 };
 
 export default function TrustPage() {
-  return <TrustView />;
+  return <TrustView product="thaw" />;
 }

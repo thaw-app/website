@@ -16,11 +16,13 @@
     "format": "biome format --write"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
     "@paper-design/shaders-react": "^0.0.84",
     "cobe": "2.2.1",
-    "fumadocs-core": "16.20.4",
+    "fumadocs-core": "17.0.7",
     "fumadocs-mdx": "16.1.4",
-    "fumadocs-ui": "npm:@fumadocs/base-ui@16.18.4",
+    "fumadocs-ui": "17.0.7",
+    "kugiri": "0.5.3",
     "lucide-react": "^1.94.0",
     "next": "16.5.3",
     "pele": "1.13.0",

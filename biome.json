@@ -26,6 +26,7 @@
       "!scripts/data",
       "!content/docs/*/contribute",
       "!components/desktop/thaw-panes.json",
+      "!components/desktop/thaw-simple-panes.json",
       "!components/desktop/thaw-items.json",
       "!reference",
       "!public",

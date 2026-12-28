@@ -26,39 +26,54 @@ const looksFor = 1600;
  * settings window. Nothing they say is written for this page: the launcher lists what the
  * demo's does, and every row of settings is one of the app's, by its own name (floe-pages.ts).
  */
-export function FloeScenes({ features }: { features: FloeSceneFeatures }) {
+export function FloeScenes({
+  features,
+  part,
+}: {
+  features: FloeSceneFeatures;
+  /** One part of them in place of all six: the launcher, which a desktop shows by itself where
+   * it runs (floe-cover.tsx), or the ones it leaves out that have a piece worth showing. The
+   * basics are told under those in words (floe-features.tsx). A part has no numbers: the
+   * desktop numbers its own steps. */
+  part?: 'shown' | 'rest';
+}) {
   return (
     <div className="home-scenes">
-      <LauncherScene feature={features.search} />
-      <Scene number={2} feature={features.extensions}>
-        <Settings groups={[rows('general', 'Extensions', ['raycast', 'Runtime'])]} />
-      </Scene>
-      <Scene number={3} feature={features.basics}>
-        <Settings
-          groups={[
-            rows('snippets', 'Expansion', ['expansion'], 'page'),
-            rows('general', 'Menu Bar Items', ['Search Menu Bar Items']),
-            rows('general', 'Floe', ['skin'], 'page'),
-          ]}
-        />
-      </Scene>
-      <div className="home-scenes-rest">
-        <Scene feature={features.apps} kind="small">
-          <Settings groups={[rows('privacy', 'Search Sources', ['SSH Hosts'])]} />
-        </Scene>
-        <Scene feature={features.ai} kind="small">
-          <Settings groups={[rows('privacy', 'Network Access', ['localAI'])]} />
-        </Scene>
-        <Scene feature={features.privacy} kind="small">
-          <Settings
-            brief
-            groups={[
-              rows('privacy', 'Search Sources', ['files', 'tabs']),
-              rows('privacy', 'Search History', ['history']),
-            ]}
-          />
-        </Scene>
-      </div>
+      {part !== 'rest' && <LauncherScene number={part ? undefined : 1} feature={features.search} />}
+      {part !== 'shown' && (
+        <>
+          <Scene number={part ? undefined : 2} feature={features.extensions}>
+            <Settings groups={[rows('commands', 'Extensions', ['raycast', 'Runtime'])]} />
+          </Scene>
+          {!part && (
+            <Scene number={3} feature={features.basics}>
+              <Settings
+                groups={[
+                  rows('snippets', 'Expansion', ['expansion'], 'page'),
+                  rows('commands', 'Built-in Commands', ['Search Menu Bar Items', 'skin'], 'page'),
+                ]}
+              />
+            </Scene>
+          )}
+          <div className="home-scenes-rest">
+            <Scene feature={features.apps} kind="small">
+              <Settings groups={[rows('privacy', 'Search Sources', ['SSH Hosts'])]} />
+            </Scene>
+            <Scene feature={features.ai} kind="small">
+              <Settings groups={[rows('privacy', 'Network Access', ['localAI'])]} />
+            </Scene>
+            <Scene feature={features.privacy} kind="small">
+              <Settings
+                brief
+                groups={[
+                  rows('privacy', 'Search Sources', ['files', 'tabs']),
+                  rows('privacy', 'Search History', ['history']),
+                ]}
+              />
+            </Scene>
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -70,7 +85,7 @@ const typed = 'settings';
 const [openFloe] = rows('general', 'Floe', ['open']).rows;
 
 /** The launcher over what it finds, which answers to what is typed in it. */
-function LauncherScene({ feature }: { feature: SceneFeature }) {
+function LauncherScene({ number, feature }: { number?: number; feature: SceneFeature }) {
   const piece = useRef<HTMLDivElement>(null);
   const seen = useSeen(piece);
   const [touched, setTouched] = useState(false);
@@ -88,6 +103,44 @@ function LauncherScene({ feature }: { feature: SceneFeature }) {
     return () => timers.forEach(clearTimeout);
   }, [seen, touched]);
 
+  return (
+    <Scene number={number} feature={feature} kind="wide" piece={piece}>
+      <LauncherPiece
+        query={query}
+        open={open}
+        said={touched}
+        onQuery={(next) => {
+          setTouched(true);
+          setQuery(next);
+        }}
+        onOpen={(next) => {
+          setTouched(true);
+          setOpen(next);
+        }}
+      />
+    </Scene>
+  );
+}
+
+/**
+ * The launcher itself, with the shortcut that opens it under it: it lists what the demo's
+ * finds for what is in its field (launcher.tsx). A scene types into it once, and Floe's cover
+ * as the page is scrolled.
+ */
+export function LauncherPiece({
+  query,
+  open,
+  said,
+  onQuery,
+  onOpen,
+}: {
+  query: string;
+  open: boolean;
+  /** Whether what it finds is read out: once a visitor types, and not while it types by itself. */
+  said: boolean;
+  onQuery: (query: string) => void;
+  onOpen: (open: boolean) => void;
+}) {
   const results = findCommands(query, defaultFloeData.quicklinks);
   // The first of each group, as the panel is not scrolled here.
   const groups = groupCommands(query, results).map((group) => ({
@@ -95,63 +148,68 @@ function LauncherScene({ feature }: { feature: SceneFeature }) {
     rows: group.rows.slice(0, query ? 7 : 4),
   }));
   const first = groups[0]?.rows[0];
+  // Opened by its button, the launcher takes the keyboard as Floe does. Opened by the page
+  // as it scrolls, it leaves the keyboard where it was.
+  const field = useRef<HTMLInputElement>(null);
+  const byHand = useRef(false);
+  useEffect(() => {
+    if (open && byHand.current) field.current?.focus();
+    byHand.current = false;
+  }, [open]);
 
   return (
-    <Scene number={1} feature={feature} kind="wide" piece={piece}>
-      <div className="floe-piece floe-piece-launcher">
-        <div className="floe-launcher menu-glass" data-open={open} inert={!open}>
-          <label className="floe-field">
-            <Search aria-hidden className="size-[1.0625rem] flex-none opacity-60" />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => {
-                setTouched(true);
-                setQuery(event.target.value);
-              }}
-              placeholder="Search apps and commands…"
-              aria-label="Search apps and commands"
-              autoComplete="off"
-              spellCheck={false}
-            />
-          </label>
-          {/* Read out once a visitor types, and not while it types by itself. */}
-          <div aria-live={touched ? 'polite' : undefined} className="floe-found">
-            {groups.map((group) => (
-              <div key={group.title || 'results'}>
-                {group.title && <p className="floe-found-title">{group.title}</p>}
-                <ul>
-                  {group.rows.map((command) => (
-                    <li
-                      key={`${command.section ?? ''}${command.title}`}
-                      data-current={command === first || undefined}
-                    >
-                      <span className="floe-found-icon">
-                        <command.icon aria-hidden className="size-[0.8125rem]" />
-                      </span>
-                      <span className="min-w-0 flex-1 truncate">{command.title}</span>
-                      <span className="floe-found-owner">{command.owner}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
+    <div className="floe-piece floe-piece-launcher">
+      <div className="floe-launcher menu-glass" data-open={open} inert={!open}>
+        <label className="floe-field">
+          <Search aria-hidden className="size-[1.0625rem] flex-none opacity-60" />
+          <input
+            ref={field}
+            type="search"
+            value={query}
+            onChange={(event) => onQuery(event.target.value)}
+            placeholder="Search apps and commands…"
+            aria-label="Search apps and commands"
+            autoComplete="off"
+            spellCheck={false}
+          />
+        </label>
+        <div aria-live={said ? 'polite' : undefined} className="floe-found">
+          {groups.map((group) => (
+            <div key={group.title || 'results'}>
+              {group.title && <p className="floe-found-title">{group.title}</p>}
+              <ul>
+                {/* A quicklink and a command can have one name, as GitHub's do, so a row is
+                    told apart by whose it is as well. */}
+                {group.rows.map((command) => (
+                  <li
+                    key={`${command.section ?? ''}${command.owner}${command.title}`}
+                    data-current={command === first || undefined}
+                  >
+                    <span className="floe-found-icon">
+                      <command.icon aria-hidden className="size-[0.8125rem]" />
+                    </span>
+                    <span className="min-w-0 flex-1 truncate">{command.title}</span>
+                    <span className="floe-found-owner">{command.owner}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
-        <button
-          type="button"
-          aria-pressed={open}
-          onClick={() => {
-            setTouched(true);
-            setOpen(!open);
-          }}
-          className="home-hint"
-        >
-          {'label' in openFloe && openFloe.label}
-          <kbd>{hotkeyText(defaultFloeData.hotkeys.open)}</kbd>
-        </button>
       </div>
-    </Scene>
+      <button
+        type="button"
+        aria-pressed={open}
+        onClick={() => {
+          byHand.current = true;
+          onOpen(!open);
+        }}
+        className="home-hint"
+      >
+        {open ? 'Close Floe' : 'label' in openFloe && openFloe.label}
+        <kbd>{hotkeyText(defaultFloeData.hotkeys.open)}</kbd>
+      </button>
+    </div>
   );
 }
 

@@ -2,6 +2,7 @@ import './global.css';
 import type { Metadata, Viewport } from 'next';
 import { Fragment_Mono, Schibsted_Grotesk } from 'next/font/google';
 import { Providers } from '@/components/providers';
+import { pointerScript } from '@/lib/pointer-before';
 import { pageAlternates } from '@/lib/releases';
 import { seasonScript } from '@/lib/season';
 import { siteDescription, siteName, siteUrl } from '@/lib/shared';
@@ -46,8 +47,8 @@ export default function Layout({ children }: LayoutProps<'/'>) {
       suppressHydrationWarning
     >
       <head>
-        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed line of ours, which has to run before the first paint */}
-        <script dangerouslySetInnerHTML={{ __html: seasonScript }} />
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: fixed lines of ours, which have to run before the first paint and before the page's own script */}
+        <script dangerouslySetInnerHTML={{ __html: seasonScript + pointerScript }} />
       </head>
       <body className="flex flex-col min-h-dvh">
         {/* The first stop for the keyboard: past the banner and the header to the page. */}

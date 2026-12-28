@@ -1,6 +1,21 @@
 import { createHash } from 'node:crypto';
 import { expect, type Page, test } from '@playwright/test';
+import thawCommunity from '../lib/community.json';
 import floeCommunity from '../lib/floe-community.json';
+
+// On Thaw's home a wide window has the Mac's menu bar where the site's header is, until the
+// page is scrolled or a pointer rests at the top edge. This brings the header out as a
+// visitor with a mouse would, and does nothing where the header is already there.
+async function bringHeaderOut(page: Page) {
+  const cover = page.locator('.home-cover[data-bar="true"]');
+  const hidden = await page.evaluate(
+    () => matchMedia('(min-width: 64rem) and (hover: hover) and (pointer: fine)').matches,
+  );
+  if (!hidden || (await cover.count()) === 0) return;
+  await page.mouse.move(640, 4);
+  await expect(cover).toHaveAttribute('data-head', 'in');
+  await expect(page.locator('#nd-nav')).toBeInViewport({ ratio: 1 });
+}
 
 test('the install tabs work from the keyboard and give the right command', async ({ page }) => {
   await page.goto('/');
@@ -29,6 +44,58 @@ test('the install tabs work from the keyboard and give the right command', async
   await expect(tabs.getByRole('tab', { name: 'Disk image' })).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await expect(main).toBeFocused();
+});
+
+test('the docs’ front page lists both products’ docs and opens the search', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/docs');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('The docs for Thaw and Floe.');
+  const main = page.locator('main');
+  // Each heading of a sidebar is a group here, with its pages under it, one product at a time.
+  const group = (name: string) => main.getByRole('heading', { level: 3, name, exact: true });
+  await expect(group('Get started')).toBeVisible();
+  await expect(group('Troubleshoot')).toBeVisible();
+  await expect(group('Use Floe')).toBeHidden();
+  // Another product's takes their place, and the page stays where it is.
+  const tabs = main.getByRole('navigation', { name: 'Products' });
+  await tabs.scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => window.scrollY);
+  await tabs.getByRole('link', { name: 'Floe', exact: true }).click();
+  await expect(group('Use Floe')).toBeVisible();
+  await expect(group('Get started')).toBeHidden();
+  await expect(page).toHaveURL(/\/docs#floe$/);
+  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  await tabs.getByRole('link', { name: 'More', exact: true }).click();
+  await expect(group('Changelogs')).toBeVisible();
+  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  for (const href of ['/docs/thaw', '/docs/floe', '/docs/thaw/permissions', '/docs/floe/compat']) {
+    await expect(main.locator(`a[href="${href}"]`)).toHaveCount(1);
+  }
+  // Every page it names answers.
+  const hrefs = await main
+    .locator('a[href^="/"]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href') as string));
+  expect(hrefs.length).toBeGreaterThan(40);
+  for (const href of new Set(hrefs)) {
+    expect((await request.get(href)).status(), href).toBe(200);
+  }
+
+  await main.getByRole('button', { name: /Search the docs/ }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await page
+    .locator('footer')
+    .last()
+    .getByRole('link', { name: 'All docs' })
+    .scrollIntoViewIfNeeded();
+  // It has a Markdown form, as the site's other pages do.
+  const markdown = await request.get('/docs', { headers: { accept: 'text/markdown' } });
+  expect(markdown.headers()['content-type']).toContain('text/markdown');
+  expect(await markdown.text()).toContain('/docs/floe/limitations');
+  expect((await request.get('/docs.md')).status()).toBe(200);
 });
 
 test('the home page says some features need Thaw 3 and where versions are', async ({ page }) => {
@@ -98,7 +165,403 @@ for (const path of ['/', '/floe']) {
   });
 }
 
-test('each feature has a scene with a menu bar of its own', async ({ page }) => {
+test('the demo has Thaw’s choice of Simple or All Settings over it, and Punkto under it', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/#try');
+  const section = page.locator('section').filter({ has: page.locator('#try') });
+  await expect(section.getByRole('link', { name: 'Punkto' })).toHaveAttribute('href', '/punkto');
+  await expect(section).toContainText('Too complex?');
+  // A phone has a picture of the demo, and nothing to choose in it.
+  test.skip(isMobile, 'the demo is a picture on a phone');
+  const simple = section.getByRole('button', { name: 'Simple', exact: true });
+  const all = section.getByRole('button', { name: 'All Settings', exact: true }).first();
+  await expect(all).toHaveAttribute('aria-pressed', 'true');
+  await simple.click();
+  // The window's own way back changes the choice over it as well.
+  const back = section.locator('.thaw-all-settings');
+  await expect(back).toBeVisible();
+  await back.click();
+  await expect(all).toHaveAttribute('aria-pressed', 'true');
+  await expect(back).toHaveCount(0);
+});
+
+test('the notch shows the hidden items in the Thaw Bar, or in Droppy’s panel', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const scene = page
+    .getByRole('region', { name: 'Features' })
+    .locator('.home-scene')
+    .filter({ has: page.getByRole('heading', { name: 'Made for the notch', exact: true }) });
+  const notch = scene.locator('.droppy-notch');
+  const thawBar = scene.locator('.home-scene-bar > .menu-glass');
+  await scene.locator('.home-scene-piece').evaluate((piece) => piece.scrollIntoView());
+  await expect(thawBar).toHaveAttribute('aria-hidden', 'false');
+  await expect(notch).not.toHaveAttribute('data-open', 'items');
+  // A hidden app with something unread has its badge in the Thaw Bar, and a dot on Thaw's icon.
+  await expect(thawBar.locator('.bar-badge')).toHaveText('2');
+  await expect(scene.locator('[data-id="thaw"] .bar-badge-dot')).toHaveCount(1);
+
+  // Kept in the menu bar itself, they are on the left after the app's name, badge and all.
+  await scene.getByRole('button', { name: 'On the left' }).click();
+  const kept = scene.locator('[data-section="kept"]');
+  await expect(kept.locator('.bar-item')).toHaveCount(await thawBar.locator('.bar-item').count());
+  await expect(kept.locator('.bar-badge')).toHaveText('2');
+  await expect(thawBar).toHaveAttribute('aria-hidden', 'true');
+
+  // The same items, in the notch and no longer under the bar.
+  await scene.getByRole('button', { name: 'With Droppy' }).click();
+  await expect(notch).toHaveAttribute('data-open', 'items');
+  await expect(notch).toContainText('Thaw Items');
+  await expect(notch.locator('.bar-item')).toHaveCount(await thawBar.locator('.bar-item').count());
+  await expect(thawBar).toHaveAttribute('aria-hidden', 'true');
+
+  // The open panel leaves the choice in reach.
+  await expect
+    .poll(async () => {
+      const panel = await notch.boundingBox();
+      const choice = await scene.locator('.home-notch-choice fieldset').boundingBox();
+      if (!panel || !choice) return true;
+      const apart =
+        choice.x + choice.width <= panel.x ||
+        choice.x >= panel.x + panel.width ||
+        choice.y >= panel.y + panel.height;
+      return !apart;
+    })
+    .toBe(false);
+
+  await scene.getByRole('button', { name: 'Thaw Bar' }).click();
+  await expect(scene.locator('[data-section="kept"]')).toHaveCount(0);
+  await expect(thawBar).toHaveAttribute('aria-hidden', 'false');
+  await expect(notch).not.toHaveAttribute('data-open', 'items');
+});
+
+test('the home credits its people: five counts over every contributor’s face', async ({ page }) => {
+  await page.goto('/');
+  const people = page.locator('.home-people');
+  await expect(people.locator('.home-figures li')).toHaveCount(5);
+  await expect(people.locator('.home-figures')).toContainText('translators');
+  await expect(people.locator('.home-figures')).toContainText('languages');
+  const contributors = people.getByRole('link', { name: /^\d+ contributors$/ });
+  await expect(contributors).toHaveAttribute('href', '/community#contributors');
+  // Translators have no pictures, so they are a count and not a row.
+  await expect(people.locator('.home-faces')).toHaveCount(1);
+  // Everyone is there, on the rows they take, and nobody is left to a number.
+  const said = Number.parseInt((await contributors.getAttribute('aria-label')) ?? '', 10);
+  await expect(contributors.locator('img')).toHaveCount(said);
+  await expect(contributors.locator('.home-face-rest')).toHaveCount(0);
+  const tops = await contributors
+    .locator('img')
+    .evaluateAll((faces) => faces.map((face) => Math.round(face.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBeGreaterThan(1);
+  // The switch over the demo is a capsule, as what is chosen is everywhere else.
+  const chosen = page.getByRole('button', { name: 'All Settings' });
+  if (await chosen.isVisible()) await expect(chosen).toHaveCSS('border-radius', '999px');
+  // A notice is no backing: Product Hunt ends the programmes' row, apart from their logos.
+  const backed = page
+    .locator('.home-said ul')
+    .filter({ has: page.getByRole('link', { name: 'Built with' }) });
+  await expect(backed.getByRole('link', { name: 'Featured on Product Hunt' })).toBeVisible();
+  // Verified values are read at once, with the ways further in beside the heading.
+  const verified = page.locator('.home-said .home-verified');
+  // Their bars fill the first time the values are well inside the window.
+  await verified
+    .locator('.verified-values')
+    .evaluate((values) => values.scrollIntoView({ block: 'center' }));
+  await expect(verified.locator('.crossed li').first()).toContainText(/Level \d/);
+  await expect(verified.locator('.verified-values')).not.toHaveAttribute('data-wait', '');
+  const heading = await verified.locator('h2').boundingBox();
+  const way = await verified.getByRole('link', { name: 'What does this mean?' }).boundingBox();
+  expect(heading && way && way.y < heading.y + heading.height + 60).toBe(true);
+});
+
+test('the home says what Thaw costs on orange, under a bar that Thaw tidies once', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const poster = page.locator('.home-manifesto');
+  await expect(poster.getByRole('heading', { level: 2 })).toHaveText(
+    'You bought the Mac.Why rent the menu bar?',
+  );
+  await expect(poster).toContainText(/\d+ features\. \$0\./);
+  await expect(poster).toContainText('Introducing Thaw Pro. It’s just Thaw.');
+  await expect(poster).toContainText('Some of them say so.');
+  // The joke and the last sentence are asides, in regular and upright: the face has no italic.
+  for (const aside of ['Introducing Thaw Pro. It’s just Thaw.', 'Some of them say so.']) {
+    await expect(poster.getByText(aside)).toHaveCSS('font-weight', '400');
+    await expect(poster.getByText(aside)).toHaveCSS('font-style', 'normal');
+  }
+  await expect(poster.getByRole('link', { name: /^\d+ features\.$/ })).toHaveAttribute(
+    'href',
+    '/features',
+  );
+  await expect(
+    poster.getByRole('link', { name: 'No account. No licence key. No device ID.' }),
+  ).toHaveAttribute('href', '/trust');
+  // It is said before the credits, which no longer repeat it.
+  await expect(page.locator('.home-manifesto + .home-said')).toHaveCount(1);
+  await expect(page.locator('.home-said')).not.toContainText('No account');
+  // The labels wait to be seen, go into the dot, and stay away until the dot is pressed.
+  const bar = poster.locator('.manifesto-bar');
+  const labels = bar.locator('.manifesto-nag');
+  await expect(labels).toHaveText(['Upgrade to Pro', 'Trial expired', 'Subscribe']);
+  // A screen reader is not read them as if they were Thaw's, shown or put away.
+  for (const label of await labels.all())
+    await expect(label).toHaveAttribute('aria-hidden', 'true');
+  await expect(poster.getByRole('button')).toHaveCount(1);
+  // They wait for the headline and not for the bar, which is seen first.
+  await bar.evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
+  await page.waitForTimeout(1500);
+  await expect(bar).toHaveAttribute('data-state', 'waiting');
+  await poster
+    .getByRole('heading', { level: 2 })
+    .evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(bar).toHaveAttribute('data-state', 'clean');
+  await expect(labels.first()).toHaveCSS('opacity', '0');
+  // Each one ends on the dot itself.
+  const dot = bar.getByRole('button', { name: 'Thaw: hide the items' });
+  const middle = async (part: typeof dot) => {
+    const box = await part.boundingBox();
+    return box ? box.x + box.width / 2 : Number.NaN;
+  };
+  for (const label of await labels.all()) {
+    await expect
+      .poll(async () => Math.abs((await middle(label)) - (await middle(dot))))
+      .toBeLessThan(3);
+  }
+  await bar.getByRole('button', { name: 'Thaw: hide the items' }).click();
+  await expect(bar).toHaveAttribute('data-state', 'shown');
+  await expect(bar).toHaveAttribute('data-state', 'clean');
+  expect(await bar.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  // What the dot is for is said beside it once the labels are gone, and the header over the
+  // section is solid, where glass would turn the orange brown.
+  await expect(bar.locator('.manifesto-hint')).toHaveCSS('opacity', '1');
+  await poster.evaluate((el) =>
+    scrollTo({ top: el.getBoundingClientRect().top + scrollY + 120, behavior: 'instant' }),
+  );
+  await expect(page.locator('html')).toHaveAttribute('data-over-poster', '');
+  await expect(page.locator('#nd-nav > nav')).toHaveCSS('backdrop-filter', 'none');
+  await page.locator('.home-said').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
+  await expect(page.locator('html')).not.toHaveAttribute('data-over-poster', '');
+  await bar.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  // The narrowest phone still has the dot on its screen.
+  await page.setViewportSize({ width: 320, height: 640 });
+  // Measured on its last glyph and not on the bar's scroll width, which a browser can leave
+  // as it was while the hidden labels were on their way to the dot's new place.
+  await expect
+    .poll(() =>
+      bar.evaluate((el) => {
+        const last = el.querySelector('.manifesto-wifi')?.getBoundingClientRect();
+        return last ? last.right - el.getBoundingClientRect().right : Number.NaN;
+      }),
+    )
+    .toBeLessThan(0.5);
+  const box = await dot.boundingBox();
+  expect(box && box.x + box.width).toBeLessThanOrEqual(320);
+});
+
+test('the orange bar is clean from the start with reduced motion, and the dot shows its labels', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const bar = page.locator('.manifesto-bar');
+  const label = bar.locator('.manifesto-nag').first();
+  await expect(label).toHaveCSS('opacity', '0');
+  await expect(bar).toHaveAttribute('data-state', 'clean');
+  await bar.getByRole('button', { name: 'Thaw: hide the items' }).click();
+  await expect(label).toHaveCSS('opacity', '1');
+  await page.waitForTimeout(1500);
+  await expect(bar).toHaveAttribute('data-state', 'shown');
+});
+
+test('the home says what Thaw is in two named columns, each line leading to where it is shown', async ({
+  page,
+}) => {
+  const facts = [
+    ['Releases ship proof of how they were built', '/docs/thaw/verifying-releases', 'provenance'],
+    [/^One of \d+ projects with OpenSSF Gold$/, '/trust#verified', 'Gold'],
+    ['macOS 15 to 27', '/docs/thaw/versions', 'macOS 15'],
+    ['Works with VoiceOver', '/features#everyday', 'VoiceOver'],
+  ] as const;
+  await page.goto('/');
+  const block = page.locator('.home-facts');
+  // A sentence is in regular and a value in medium, under a statement that is medium too.
+  await expect(block.getByText('Releases ship proof of how they were built')).toHaveCSS(
+    'font-weight',
+    '400',
+  );
+  await expect(block.getByText('macOS 15 to 27')).toHaveCSS('font-weight', '500');
+  await expect(page.locator('.home-said .home-statement')).toHaveCSS('font-weight', '500');
+  for (const title of ['Worked out in public', 'Runs on your Mac']) {
+    await expect(block.getByRole('heading', { name: title, exact: true })).toBeVisible();
+  }
+  await expect(block).toContainText('About 1% CPU over nearly five hours on an M4');
+  // What other menu bar managers say too is left to Install and the questions.
+  await expect(block).not.toContainText('Screen Recording');
+  await expect(block).not.toContainText('pointer');
+  for (const [text, href] of facts) {
+    await expect(page.getByRole('link', { name: text, exact: true })).toHaveAttribute('href', href);
+  }
+  for (const [, href, proof] of facts) {
+    const response = await page.request.get(href);
+    expect(response.ok()).toBe(true);
+    expect(await response.text()).toContain(proof);
+  }
+});
+
+test('the home lays the Thaw Bar out as a row, a column or a grid, with names', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/');
+  const scene = page
+    .locator('.home-scene')
+    .filter({ has: page.getByRole('heading', { name: 'Row, column or grid', exact: true }) });
+  await scene
+    .locator('.home-scene-piece')
+    .evaluate((piece) => piece.scrollIntoView({ block: 'center' }));
+  const panel = scene.locator('.home-thawbar-panel');
+  const size = async () => {
+    const box = await panel.boundingBox();
+    return box ? { wide: box.width > box.height, height: box.height } : null;
+  };
+  await expect(panel).toHaveAttribute('data-layout', 'row');
+  const row = await size();
+  await scene.getByRole('button', { name: 'Column', exact: true }).click();
+  await expect.poll(async () => (await size())?.wide).toBe(false);
+  // Put away by the dot, it comes back for a choice of layout, to show what was chosen.
+  await scene.locator('[data-id="thaw"]').click();
+  await expect(panel).toHaveAttribute('aria-hidden', 'true');
+  await scene.getByRole('button', { name: 'Grid', exact: true }).click();
+  await expect(panel).toHaveAttribute('data-layout', 'grid');
+  await expect(panel).toHaveAttribute('aria-hidden', 'false');
+  await expect.poll(async () => ((await size())?.height ?? 0) > (row?.height ?? 0)).toBe(true);
+  await expect(panel.locator('.home-thawbar-name')).toHaveCount(0);
+  await scene.getByRole('button', { name: 'Names below icons' }).click();
+  await expect(panel.locator('.home-thawbar-name')).toHaveCount(
+    await panel.locator('.home-thawbar-item').count(),
+  );
+  // It shares its rows with five more, under the sidebar's, and no longer has a screen to itself.
+  await expect(page.locator('.home-scenes-rest > .home-scene')).toHaveCount(7);
+  // The highlight is one mark that goes from icon to icon under a pointer.
+  if (isMobile) return;
+  const lit = scene.locator('.home-thawbar-lit');
+  await panel.locator('.home-thawbar-item').nth(1).hover();
+  await expect(lit).toHaveAttribute('data-on', 'true');
+  const first = await lit.boundingBox();
+  await panel.locator('.home-thawbar-item').nth(2).hover();
+  await expect.poll(async () => (await lit.boundingBox())?.x).not.toBe(first?.x);
+  await expect(scene.locator('.home-thawbar-lit')).toHaveCount(1);
+});
+
+test('the home has the pane as a sidebar, whose rows move apps in the bar over it', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/');
+  const scene = page
+    .locator('.home-scene')
+    .filter({ has: page.getByRole('heading', { name: 'Menu bar sidebar', exact: true }) });
+  await expect(scene).toContainText('3.1 beta');
+  await scene
+    .locator('.home-scene-piece')
+    .evaluate((piece) => piece.scrollIntoView({ block: 'center' }));
+  const sidebar = scene.getByRole('dialog', { name: 'Thaw' });
+  const bar = scene.locator('.home-scene-bar');
+  const icon = bar.locator('[data-id="thaw"]');
+  const inBar = (id: string) => bar.locator(`[data-section="visible"] [data-id="${id}"]`);
+  // It comes in once it is seen, pinned, and without taking the keyboard from the page.
+  await expect(sidebar).toHaveAttribute('data-placement', 'sidebar');
+  await expect(sidebar.getByRole('button', { name: 'Keep Open' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  expect(await sidebar.evaluate((pane) => pane.contains(document.activeElement))).toBe(false);
+  // Only apps the site names are written out in it.
+  await expect(sidebar.getByRole('listitem')).toContainText([
+    'Floe',
+    'WiFi',
+    'Thaw',
+    'Control Center',
+    'Clock',
+    'Droppy',
+    'GitHub',
+    'DockDoor',
+  ]);
+  // A row's button takes its app out of the bar, and another's puts one in.
+  await expect(inBar('floe')).toBeVisible();
+  if (!isMobile) await sidebar.getByRole('listitem').filter({ hasText: 'Floe' }).hover();
+  await sidebar.getByRole('button', { name: 'Hide Floe' }).click();
+  await expect(inBar('floe')).toHaveCount(0);
+  await expect(sidebar.getByRole('region', { name: 'Hidden' })).toContainText('Floe');
+  if (!isMobile) await sidebar.getByRole('listitem').filter({ hasText: 'GitHub' }).hover();
+  await sidebar.getByRole('button', { name: 'Show GitHub' }).click();
+  await expect(inBar('github')).toBeVisible();
+  // Its switch shows the hidden items in the bar, as a click on the icon does while it is open.
+  await sidebar.getByRole('switch', { name: 'Show Hidden Items' }).click();
+  await expect(bar).toHaveAttribute('data-shown', 'true');
+  await icon.click();
+  await expect(bar).toHaveAttribute('data-shown', 'false');
+  await expect(sidebar).toBeVisible();
+  // Unpinned it closes, and the icon brings it back, to close at a press elsewhere.
+  await sidebar.getByRole('button', { name: 'Keep Open' }).click();
+  await expect(sidebar).toHaveCount(0);
+  await icon.click();
+  await expect(sidebar).toBeVisible();
+  await expect(inBar('floe')).toHaveCount(0);
+  await scene.getByRole('heading', { name: 'Menu bar sidebar' }).click();
+  await expect(sidebar).toHaveCount(0);
+  // A right-click opens it as the app's does, where there is one to give.
+  await icon.click({ button: isMobile ? 'left' : 'right' });
+  await expect(sidebar).toBeVisible();
+  // A phone's screen holds it whole.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect
+    .poll(() =>
+      sidebar.evaluate((pane) => {
+        const box = pane.getBoundingClientRect();
+        return box.left >= 0 && box.right <= document.documentElement.clientWidth;
+      }),
+    )
+    .toBe(true);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+});
+
+test('the home shows a group moving as one, and opening as a folder', async ({ page }) => {
+  await page.goto('/');
+  const scene = page
+    .locator('.home-scene')
+    .filter({ has: page.getByRole('heading', { name: 'Groups and folders', exact: true }) });
+  await scene
+    .locator('.home-scene-piece')
+    .evaluate((piece) => piece.scrollIntoView({ block: 'center' }));
+  const thawBar = scene.locator('.home-groups-bar');
+  const opened = scene.locator('.home-groups-open');
+  // In the menu bar, the three of the group are no part of the Thaw Bar.
+  await expect(thawBar.locator('.bar-item')).toHaveCount(2);
+  await scene.getByRole('button', { name: 'Hidden', exact: true }).click();
+  await expect(thawBar.locator('.bar-item')).toHaveCount(5);
+  // As a folder they are one item, which opens them underneath and puts them away again.
+  await scene.getByRole('button', { name: 'As a folder' }).click();
+  const folder = scene.getByRole('button', { name: 'A folder of 3 items' });
+  await expect(thawBar.locator('.bar-item')).toHaveCount(3);
+  await expect(folder).toHaveAttribute('aria-expanded', 'true');
+  await expect(opened).toHaveAttribute('aria-hidden', 'false');
+  await expect(opened.locator('.bar-item')).toHaveCount(3);
+  await folder.click();
+  await expect(opened).toHaveAttribute('aria-hidden', 'true');
+});
+
+test('the home page shows three features in one desktop and the rest in small pieces', async ({
+  page,
+  isMobile,
+}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const features = page.getByRole('region', { name: 'Features' });
@@ -112,44 +575,81 @@ test('each feature has a scene with a menu bar of its own', async ({ page }) => 
     scene(name)
       .locator('.home-scene-piece')
       .evaluate((piece) => piece.scrollIntoView({ block: 'center' }));
+  // Three that a narrow window sets one under another, the sidebar, the Thaw Bar's layouts
+  // and a group after the notch, and three small ones.
+  await expect(features.locator('.home-scene')).toHaveCount(10);
 
-  // It tidies itself once, and then answers to the visitor.
-  const hide = scene('Hide what you don’t need');
-  await reach('Hide what you don’t need');
-  await expect(barOf('Hide what you don’t need')).toHaveAttribute('data-shown', 'false');
-  await hide.getByRole('button', { name: 'Click the dot in the menu bar' }).click();
-  await expect(barOf('Hide what you don’t need')).toHaveAttribute('data-shown', 'true');
+  if (isMobile) {
+    // It tidies itself once, and then answers to the visitor.
+    const hide = scene('Hide what you don’t need');
+    await reach('Hide what you don’t need');
+    await expect(barOf('Hide what you don’t need')).toHaveAttribute('data-shown', 'false');
+    await hide.getByRole('button', { name: 'Click the dot in the menu bar' }).click();
+    await expect(barOf('Hide what you don’t need')).toHaveAttribute('data-shown', 'true');
 
-  const search = scene('Search from the keyboard');
-  const field = search.getByRole('searchbox', { name: 'Search menu bar items' });
-  await field.fill('droppy');
-  await expect(search.locator('.home-search').getByRole('listitem')).toHaveCount(1);
-  await field.fill('nothing is called this');
-  await expect(search.locator('.home-search').getByRole('listitem')).toHaveText('No results');
+    const search = scene('Search from the keyboard');
+    const field = search.getByRole('searchbox', { name: 'Search menu bar items' });
+    await field.fill('droppy');
+    await expect(search.locator('.home-search').getByRole('listitem')).toHaveCount(1);
+    await field.fill('nothing is called this');
+    await expect(search.locator('.home-search').getByRole('listitem')).toHaveText('No results');
 
-  // Zen Mode locks the ways to bring the items back until the call is over.
-  const zen = scene('Zen Mode');
-  const zenBar = barOf('Zen Mode');
-  await reach('Zen Mode');
-  await expect(zenBar).toContainText('Job interview 3 PM');
-  await expect(zen.getByRole('status')).toHaveText('Zen Mode is on');
-  await expect(zen.getByRole('button', { name: 'On the call' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
-  await zenBar.locator('[data-id="thaw"]').click();
-  await expect(zenBar).toHaveAttribute('data-shown', 'false');
-  await zen.getByRole('button', { name: 'Leave the call' }).click();
-  await expect(zenBar).toHaveAttribute('data-shown', 'true');
-  await expect(zen.getByRole('heading', { name: 'As you left it' })).toBeVisible();
-  await zen.getByRole('button', { name: 'On the call' }).click();
-  await expect(zenBar).toHaveAttribute('data-shown', 'false');
+    // Zen Mode locks the ways to bring the items back until the call is over.
+    const zen = scene('Zen Mode');
+    const zenBar = barOf('Zen Mode');
+    await reach('Zen Mode');
+    await expect(zenBar).toContainText('Job interview 3 PM');
+    await expect(zen.getByRole('status')).toHaveText('Zen Mode is on');
+    await zenBar.locator('[data-id="thaw"]').click();
+    await expect(zenBar).toHaveAttribute('data-shown', 'false');
+    await zen.getByRole('button', { name: 'Leave the call' }).click();
+    await expect(zenBar).toHaveAttribute('data-shown', 'true');
+  } else {
+    // A wide window holds the cover and shows the three in its desktop, one for each
+    // stretch of the scroll. The three scenes are in the page and not shown.
+    await expect(scene('Zen Mode')).toBeHidden();
+    const cover = page.locator('.home-cover');
+    const desk = cover.locator('.home-desk');
+    const bar = desk.locator('.home-scene-bar[data-shown]');
+    const scrollTo = (step: string) =>
+      expect
+        .poll(async () => {
+          await page.mouse.wheel(0, 100);
+          return cover.getAttribute('data-step');
+        })
+        .toBe(step);
+
+    await scrollTo('1');
+    await expect(desk.getByRole('heading', { name: 'Hide what you don’t need' })).toBeVisible();
+    await expect(bar).toHaveAttribute('data-shown', 'false');
+    await desk.getByRole('button', { name: 'Click the dot in the menu bar' }).click();
+    await expect(bar).toHaveAttribute('data-shown', 'true');
+
+    await scrollTo('2');
+    const field = desk.getByRole('searchbox', { name: 'Search menu bar items' });
+    await field.fill('droppy');
+    await expect(desk.locator('.home-search').getByRole('listitem')).toHaveCount(1);
+    await field.fill('nothing is called this');
+    await expect(desk.locator('.home-search').getByRole('listitem')).toHaveText('No results');
+
+    // Zen Mode locks the ways to bring the items back until the call is over.
+    await scrollTo('3');
+    await expect(bar).toContainText('Job interview 3 PM');
+    await desk.getByRole('button', { name: 'Join the call' }).click();
+    await expect(desk.getByRole('status')).toHaveText('Zen Mode is on');
+    await expect(bar).toHaveAttribute('data-shown', 'false');
+    await bar.locator('[data-id="thaw"]').click();
+    await expect(bar).toHaveAttribute('data-shown', 'false');
+    await desk.getByRole('button', { name: 'Leave the call' }).click();
+    await expect(bar).toHaveAttribute('data-shown', 'true');
+  }
 
   // What is moved in the editor moves in the bar over it.
   const order = () =>
     barOf('Layout editor')
       .locator('[data-section="visible"] [data-id]')
       .evaluateAll((items) => items.map((item) => (item as HTMLElement).dataset.id).join());
+  await reach('Layout editor');
   const before = await order();
   const item = scene('Layout editor').locator('[data-item="floe"]');
   await expect(item).toBeVisible();
@@ -159,7 +659,7 @@ test('each feature has a scene with a menu bar of its own', async ({ page }) => 
 
   await scene('Profiles').getByRole('button', { name: 'Personal' }).click();
   await expect(
-    barOf('Profiles').locator('[data-section="visible"] [data-id="flux"]'),
+    barOf('Profiles').locator('[data-section="visible"] [data-id="github"]'),
   ).toBeVisible();
 
   const full = scene('Style the bar').getByRole('button', { name: 'Full' });
@@ -167,7 +667,10 @@ test('each feature has a scene with a menu bar of its own', async ({ page }) => 
   await expect(full).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('each of Floe’s features has a scene with a piece of the app', async ({ page }) => {
+test('Floe’s page shows the launcher in one desktop and the rest in small pieces', async ({
+  page,
+  isMobile,
+}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/floe');
   const features = page.getByRole('region', { name: 'Features' });
@@ -175,22 +678,31 @@ test('each of Floe’s features has a scene with a piece of the app', async ({ p
     features
       .locator('.home-scene')
       .filter({ has: page.getByRole('heading', { name, exact: true }) });
-  await expect(features.locator('.home-scene')).toHaveCount(6);
+  // The launcher, which a wide window shows in the cover's desktop, and four small ones.
+  await expect(features.locator('.home-scene')).toHaveCount(5);
+  await expect(features.getByRole('heading', { name: 'The basics, built in' })).toBeVisible();
 
-  // The launcher answers to what is typed, a quicklink's keyword included.
-  const search = scene('One hotkey, one search');
+  // The launcher answers to what is typed, a quicklink's keyword included. A wide window
+  // has it in the desktop, once the page is scrolled half a screen.
+  if (!isMobile) await page.evaluate(() => window.scrollTo(0, window.innerHeight / 2));
+  const search = isMobile
+    ? scene('One hotkey, one search')
+    : page.locator('.home-cover .home-desk');
   const field = search.getByRole('searchbox', { name: 'Search apps and commands' });
   const found = search.locator('.floe-found').getByRole('listitem');
   await field.fill('settings');
   await expect(found.first()).toContainText('Thaw Settings');
   await field.fill('g ice');
   await expect(found.first()).toContainText('Search Google for “ice”');
-  // Its shortcut closes it and opens it again.
-  const shortcut = search.getByRole('button', { name: /Open Floe/ });
+  // Its shortcut closes it and opens it again, says which it will do, and hands the keyboard
+  // to the field it opened.
+  const shortcut = search.getByRole('button', { name: /(Open|Close) Floe/ });
+  await expect(shortcut).toContainText('Close Floe');
   await shortcut.click();
   await expect(field).toBeHidden();
+  await expect(shortcut).toContainText('Open Floe');
   await shortcut.click();
-  await expect(field).toBeVisible();
+  await expect(field).toBeFocused();
 
   // A row of settings is the app's own, and its switch moves.
   const raycast = scene('Runs Raycast extensions').getByRole('switch', {
@@ -205,14 +717,16 @@ test('each of Floe’s features has a scene with a piece of the app', async ({ p
 });
 
 test('every Verified value sits under its own name', async ({ page }) => {
-  await page.goto('/verified');
-  const rows = page.locator('dl > div');
-  await expect(rows.filter({ hasText: 'SLSA build level' }).locator('dt')).toContainText('Level 3');
+  await page.goto('/trust');
+  // The page opens on them: they are under its title, before anything is scrolled.
+  const values = page.locator('header .trust-values > li');
+  await expect(values.filter({ hasText: 'SLSA build' })).toContainText('Level 3');
+  await expect(values.first()).toBeInViewport();
   // Whatever today's values are, a score is a score and a share is a share.
-  const scorecard = rows.filter({ hasText: 'OpenSSF Scorecard' }).locator('dt');
-  if ((await scorecard.locator('span').count()) > 1) await expect(scorecard).toContainText('/ 10');
-  const coverage = rows.filter({ hasText: 'Test coverage' }).locator('dt');
-  if ((await coverage.locator('span').count()) > 1) await expect(coverage).toContainText('%');
+  const scorecard = values.filter({ hasText: 'OpenSSF Scorecard' });
+  if ((await scorecard.count()) > 0) await expect(scorecard).toContainText('/ 10');
+  const coverage = values.filter({ hasText: 'Test coverage' });
+  if ((await coverage.count()) > 0) await expect(coverage).toContainText('%');
 });
 
 test('Floe’s page shows its own Verified values', async ({ page, request }) => {
@@ -225,7 +739,7 @@ test('Floe’s page shows its own Verified values', async ({ page, request }) =>
     'Test coverage': `${coverage}%`,
   };
   await page.goto('/floe');
-  const section = page.locator('h2#verified + div');
+  const section = page.locator('.home-verified');
   for (const [label, value] of Object.entries(values)) {
     await expect(section.locator('li').filter({ hasText: label }), label).toContainText(value);
   }
@@ -249,30 +763,87 @@ test('Floe’s page shows its own Verified values', async ({ page, request }) =>
   );
   await expect(section.getByRole('link', { name: 'What does this mean?' })).toHaveAttribute(
     'href',
-    '/floe/verified',
+    '/floe/trust#verified',
   );
 });
 
-test('the Verified page has one page for each product, and the way to the other', async ({
+test('the trust center has a page for each app, and the old pages lead to them', async ({
   page,
 }) => {
-  await page.goto('/verified');
-  const whose = page.getByRole('navigation', { name: 'Whose checks' });
+  const badge = (name: string) => name.replace(/^./, (first) => first.toUpperCase());
+  await page.goto('/trust');
+  const whose = page.getByRole('navigation', { name: 'Whose trust center' });
+  const practices = page.locator('.trust-values li').filter({ hasText: 'OpenSSF Best Practices' });
   await expect(whose.getByRole('link', { name: 'Thaw' })).toHaveAttribute('aria-current', 'page');
-  await expect(page.locator('dl > div').filter({ hasText: 'Test coverage' })).toContainText(
-    'Thaw’s code',
-  );
+  await expect(practices).toContainText(badge(thawCommunity.assurance.bestPractices));
+  // What each check is stays folded until it is asked for.
+  const meanings = page.locator('#verified details');
+  await expect(meanings.getByText('Thaw’s code')).toBeHidden();
+  await meanings.locator('summary').click();
+  await expect(meanings.getByText('Thaw’s code')).toBeVisible();
+  // The website is not a part of an app's page: it has its own. And Thaw goes through none of
+  // the services on thaw.run, so its page shows none.
+  await expect(page.locator('#website, #collects, #services')).toHaveCount(0);
+
+  const thawGround = await page
+    .locator('body')
+    .evaluate((body) => getComputedStyle(body).backgroundColor);
+
   await whose.getByRole('link', { name: 'Floe' }).click();
-  await expect(page).toHaveURL(/\/floe\/verified$/);
+  await expect(page).toHaveURL(/\/floe\/trust$/);
   await expect(whose.getByRole('link', { name: 'Floe' })).toHaveAttribute('aria-current', 'page');
-  const rows = page.locator('dl > div');
-  await expect(rows.filter({ hasText: 'Test coverage' })).toContainText('Floe’s code');
-  await expect(rows.filter({ hasText: 'OpenSSF Best Practices' }).locator('dt')).toContainText(
-    floeCommunity.assurance.bestPractices.replace(/^./, (first) => first.toUpperCase()),
+  await expect(practices).toContainText(badge(floeCommunity.assurance.bestPractices));
+  await expect(practices.getByRole('link')).toHaveAttribute(
+    'href',
+    /bestpractices\.dev\/projects\/15396/,
   );
   await expect(
-    page.locator('header').first().getByRole('link', { name: 'Floe, home' }),
-  ).toBeVisible();
+    page.getByRole('link', { name: 'Each risk in Floe’s assurance case' }),
+  ).toHaveAttribute('href', /^\/docs\/floe\/assurance-case#/);
+  // Floe updates through thaw.run and will sign in through the platform.
+  await expect(page.locator('#services dl > div')).toHaveCount(2);
+  await expect(
+    page.locator('#services dl > div').filter({ hasText: 'Thaw platform' }),
+  ).toContainText('Live in a future release');
+
+  await whose.getByRole('link', { name: 'Punkto' }).click();
+  await expect(page).toHaveURL(/\/trust\/punkto$/);
+  await expect(page.locator('#reach')).toContainText('updates.thaw.run');
+  await expect(page.locator('#services dl > div')).toHaveCount(1);
+  await expect(page.locator('#services')).toContainText('updates.thaw.run');
+  await expect(page.locator('#verified, .trust-values')).toHaveCount(0);
+
+  await whose.getByRole('link', { name: 'Website' }).click();
+  await expect(page).toHaveURL(/\/trust\/website$/);
+  await expect(page.locator('#collects dl > div').filter({ hasText: 'Cookies' })).toContainText(
+    'None',
+  );
+  await expect(page.locator('#services')).toHaveCount(0);
+  // The website is no product, so its page takes neither Thaw's blue nor Floe's green.
+  await expect(page.locator('main')).toHaveAttribute('data-tone', 'website');
+  await expect(page.locator('body')).not.toHaveCSS('background-color', thawGround);
+
+  // What Verified means, for each product, and the site's privacy page were pages of their own,
+  // and one page held all three apps and the website: Floe's Privacy page opens /trust#floe.
+  for (const [old, now] of [
+    ['/verified', '/trust#verified'],
+    ['/floe/verified', '/floe/trust#verified'],
+    ['/privacy', '/trust/website'],
+    ['/trust#website', '/trust/website'],
+    ['/trust#floe', '/floe/trust'],
+    ['/trust#punkto', '/trust/punkto'],
+    ['/trust#floe-network', '/floe/trust#network'],
+    ['/trust#thaw-permissions', '/trust#permissions'],
+  ]) {
+    await page.goto('/built-with');
+    await page.goto(old);
+    await expect(page, old).toHaveURL(new RegExp(`${now}$`));
+    const part = now.split('#')[1];
+    if (part) await expect(page.locator(`#${part}`), old).toBeInViewport();
+    // Whoever asks what Verified means finds the meanings open.
+    if (part === 'verified')
+      await expect(page.locator('#verified details'), old).toHaveAttribute('open');
+  }
 });
 
 test('the features page narrows its cards to a search', async ({ page }) => {
@@ -288,6 +859,8 @@ test('the features page narrows its cards to a search', async ({ page }) => {
   await page.getByRole('searchbox', { name: 'Search features' }).fill('zzz');
   await page.getByRole('button', { name: 'Clear the search' }).click();
   await expect(cards).toHaveCount(first);
+  // The button is gone with the search, and the keyboard is back in the field.
+  await expect(page.getByRole('searchbox', { name: 'Search features' })).toBeFocused();
 });
 
 test('a group of features takes the place of the one before it', async ({ page }) => {
@@ -312,30 +885,95 @@ test('a group of features takes the place of the one before it', async ({ page }
   await expect.poll(() => groups.count()).toBeGreaterThan(1);
 });
 
-test('the trust page sums up each app from its docs, and links to them', async ({ page }) => {
+test('Floe’s features page has Floe’s list under the same search', async ({ page }) => {
+  await page.goto('/floe/features');
+  const cards = page.getByRole('main').getByRole('heading', { level: 3 });
+  const search = page.getByRole('searchbox', { name: 'Search features' });
+  const first = await cards.count();
+  expect(await page.locator('.features-card').count()).toBeGreaterThan(150);
+  await expect(async () => {
+    await search.fill('restore tiled');
+    await expect(cards).toHaveCount(1, { timeout: 1000 });
+  }).toPass();
+  await expect(cards).toContainText('Restore Window');
+  // Its sync through iCloud is on the list, as its settings name it.
+  await search.fill('icloud keychain');
+  await expect(cards.filter({ hasText: 'Sync through iCloud' })).toHaveCount(1);
+  // Profiles are Thaw's, so Floe's list has none to find.
+  await search.fill('profiles');
+  await page.getByRole('button', { name: 'Clear the search' }).click();
+  await expect(cards).toHaveCount(first);
+  await expect(search).toBeFocused();
+});
+
+test('a group of Floe’s features takes the place of the one before it', async ({ page }) => {
+  await page.goto('/floe/features');
+  const groups = page
+    .getByRole('main')
+    .getByRole('heading', { level: 2 })
+    .filter({ hasNotText: 'Works with' });
+  const nav = page.getByRole('navigation', { name: 'Feature groups' });
+  await expect(groups).toHaveText(['Search']);
+  const last = nav.getByRole('link').last();
+  const title = await last.innerText();
+  await expect(async () => {
+    await last.click();
+    await expect(groups).toHaveText([title], { timeout: 1000 });
+  }).toPass();
+  await expect(last).toHaveAttribute('aria-current', 'true');
+  await expect(nav).toBeInViewport();
+  await page.reload();
+  await expect(groups).toHaveText([title]);
+  await page.getByRole('searchbox', { name: 'Search features' }).fill('clipboard');
+  await expect.poll(() => groups.count()).toBeGreaterThan(1);
+});
+
+test('without scripts, Floe’s features page shows every group', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const page = await context.newPage();
+  await page.goto('/floe/features');
+  const links = page.getByRole('navigation', { name: 'Feature groups' }).getByRole('link');
+  const groups = page.locator('.features-title h2');
+  await expect(groups).toHaveCount(await links.count());
+  for (const group of await groups.all()) await expect(group).toBeVisible();
+  await context.close();
+});
+
+test('the trust page sums up an app from its docs, and links to them', async ({ page }) => {
   await page.goto('/trust');
-  for (const name of ['Thaw', 'Punkto', 'Floe', 'Services']) {
+  for (const name of [
+    'Verified',
+    'What it asks macOS for',
+    'What it sends over the network',
+    'Risks that remain',
+  ]) {
     await expect(
       page.getByRole('main').getByRole('heading', { level: 2, name, exact: true }),
     ).toBeVisible();
   }
-  await expect(page.locator('dl > div').filter({ hasText: 'Screen Recording' })).toBeVisible();
+  // A table of the docs is a table: a header is read once, over its column, and a row is found
+  // by its name.
+  const permissions = page.locator('#permissions table');
+  await expect(permissions.getByRole('columnheader', { name: 'Do you need it?' })).toHaveCount(1);
+  await expect(permissions.getByRole('row', { name: /Screen Recording/ })).toContainText('No');
+  await expect(
+    page.locator('#check').getByRole('link', { name: 'Verifying releases' }),
+  ).toHaveAttribute('href', '/docs/thaw/verifying-releases');
   await expect(page.getByText('System & App Protection Override').first()).toBeVisible();
-  await expect(page.locator('dl > div').filter({ hasText: 'Thaw platform' })).toContainText(
-    'Live in a future release',
-  );
   await expect(page.getByRole('link', { name: 'Thaw’s permissions in the docs' })).toHaveAttribute(
     'href',
     /^\/docs\/thaw\/permissions#/,
   );
-  await expect(
-    page.getByRole('link', { name: 'Each risk in Floe’s assurance case' }),
-  ).toHaveAttribute('href', /^\/docs\/floe\/assurance-case#/);
-  await page
-    .getByRole('navigation', { name: 'On this page' })
-    .getByRole('link', { name: 'Floe' })
-    .click();
-  await expect(page).toHaveURL(/\/trust#floe$/);
+  const tabs = page.getByRole('navigation', { name: 'On this page' });
+  await tabs.getByRole('link', { name: 'Network' }).click();
+  await expect(page).toHaveURL(/\/trust#network$/);
+  // The part in view is marked: by the docs' own list beside the parts, or the tabs on a phone.
+  await expect(tabs.locator('a[data-active="true"], a[aria-current="true"]')).toHaveText([
+    'Network',
+  ]);
+  // A part further up is reached from one further down.
+  await tabs.getByRole('link', { name: 'Verified' }).click();
+  await expect(page.getByRole('heading', { level: 2, name: 'Verified' })).toBeInViewport();
 });
 
 test('the headings of the docs are the header’s, and the site’s pages come out from under the name', async ({
@@ -366,7 +1004,7 @@ test('the headings of the docs are the header’s, and the site’s pages come o
   await expect(site).toHaveCount(0);
   await page.getByRole('button', { name: 'Pages of the site' }).focus();
   await page.keyboard.press('Enter');
-  await expect(site.getByRole('link', { name: 'Roadmap' })).toBeVisible();
+  await expect(site.getByRole('link', { name: 'Community' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(site).toHaveCount(0);
 });
@@ -377,12 +1015,15 @@ test('the pages a visitor moves between all answer', async ({ page }) => {
     '/floe',
     '/floe/roadmap',
     '/floe/community',
-    '/floe/verified',
+    '/floe/trust',
+    '/floe/features',
     '/trust',
+    '/trust/punkto',
+    '/trust/website',
+    '/trust/website',
     '/for/calls',
     '/features',
     '/community',
-    '/verified',
     '/roadmap',
     '/roadmap/thawui',
     '/built-with',
@@ -446,7 +1087,6 @@ test('the demo loads on a screen that can use it, and a phone gets a picture', a
   page,
   isMobile,
 }) => {
-  test.fixme(true, 'the demo is off on Thaw’s home page for now (app/(home)/page.tsx)');
   await page.goto('/');
   const frame = page.locator('.desktop-wallpaper');
   // The scripts fetched from here on, once the page's own have loaded. A line only the
@@ -510,11 +1150,11 @@ test('search engines and feed readers are told what they need', async ({ page, r
     (text) => JSON.parse(text),
   );
   const described = data.find((item) => item['@type'] === 'SoftwareApplication');
-  expect(data.map((item) => item['@type'])).toEqual(['SoftwareApplication', 'WebSite', 'FAQPage']);
+  expect(data.map((item) => item['@type'])).toEqual(['SoftwareApplication', 'WebSite']);
   expect(described.operatingSystem).toBe('macOS');
   expect(described.offers.price).toBe('0');
   await expect(page.locator('link[type="application/atom+xml"]')).toHaveCount(2);
-  for (const path of ['/community', '/punkto', '/punkto/changelog']) {
+  for (const path of ['/community', '/punkto', '/changelog/punkto']) {
     await page.goto(path);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
@@ -534,11 +1174,9 @@ test('search engines and feed readers are told what they need', async ({ page, r
 test('the questions open one at a time, and search engines get the ones on the page', async ({
   page,
 }) => {
-  // The home page ends on the first of them, and leads to the rest.
-  await page.goto('/');
-  await expect(page.locator('.faq details')).toHaveCount(4);
-  await page.getByRole('link', { name: /All \d+ questions/ }).click();
-  await expect(page).toHaveURL(/\/faq$/);
+  // The home page had the first of them, and then its contents led here; both are switched
+  // off there, and the page is reached from the header's search and the foot.
+  await page.goto('/faq');
   // None is open until one is asked for, and then only that one.
   const open = page.locator('.faq details[open]');
   await expect(open).toHaveCount(0);
@@ -579,7 +1217,14 @@ test('Floe’s page opens the demo on the launcher', async ({ page, isMobile }) 
 
 test('Floe’s pages are under Floe’s own header', async ({ page, isMobile }) => {
   test.skip(isMobile, 'the header’s links are in a menu on a phone');
-  for (const path of ['/floe', '/floe/roadmap', '/floe/community', '/changelog/floe']) {
+  for (const path of [
+    '/floe',
+    '/floe/roadmap',
+    '/floe/community',
+    '/floe/trust',
+    '/floe/features',
+    '/changelog/floe',
+  ]) {
     await page.goto(path);
     const header = page.locator('header').first();
     await expect(header.getByRole('link', { name: 'Floe, home' }), path).toBeVisible();
@@ -800,6 +1445,11 @@ test('a sheet can be pulled, and the headline stays where it was', async ({ page
     await page.goto(path);
     await expect(page.locator('.papel-still')).toBeHidden();
     await page.locator('.papel-picado').scrollIntoViewIfNeeded();
+    // Thaw's cover is drawn in as the page is scrolled: let it take its place before the
+    // headline is measured.
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    );
     const headline = await page.locator('h1').boundingBox();
     const box = await page.locator('.papel-picado').boundingBox();
     if (!box) throw new Error('no sheet');
@@ -842,12 +1492,15 @@ test('the news says Thaw 3 is out, over Thaw’s and Floe’s pages, and stays c
   await page.goto('/docs/thaw');
   await expect(page.locator('.site-news')).toHaveCount(0);
   await page.goto('/');
+  await bringHeaderOut(page);
   await page.locator('.site-news').getByRole('link', { name: 'What’s new' }).click();
   await expect(page).toHaveURL(/\/changelog\/3\.0\.0$/);
   await page.goto('/');
+  await bringHeaderOut(page);
   await page.getByRole('button', { name: 'Close the news about Thaw 3' }).click();
   await expect(page.locator('.site-news')).toHaveCount(0);
   // Floe's pages are another layout, reached without a reload.
+  await bringHeaderOut(page);
   await page.locator('a[href="/floe"]:visible').first().click();
   await expect(page).toHaveURL(/\/floe$/);
   await expect(page.locator('.site-news')).toBeHidden();
@@ -910,22 +1563,397 @@ test('at Christmas Punkto’s page keeps its own bars, opened directly or reache
       .evaluateAll((metas) => metas.map((meta) => meta.getAttribute('content')).sort());
   await page.goto('/punkto?season=christmas');
   await expect(page.locator('html')).toHaveAttribute('data-christmas', '');
-  await expect.poll(bars).toEqual(['#08090a', '#f7f7f4']);
+  await expect.poll(bars).toEqual(['#0a0f0e']);
   test.skip(isMobile, 'the header folds its links away on a phone');
   await page.goto('/?season=christmas');
   await expect.poll(bars).toContain('#fcfaf5');
+  await bringHeaderOut(page);
   await page.locator('header').first().getByRole('link', { name: 'Punkto', exact: true }).click();
   await expect(page).toHaveURL(/\/punkto$/);
-  await expect.poll(bars).toEqual(['#08090a', '#f7f7f4']);
+  await expect.poll(bars).toEqual(['#0a0f0e']);
   await page.goBack();
   await expect.poll(bars).toContain('#fcfaf5');
 });
 
-test('Punkto’s dot hides Thaw, Floe and Droppy, and its panel works by pointer and keyboard', async ({
+test('Punkto has a page in the changelog, and a colour of its own on the site’s pages', async ({
+  page,
+}) => {
+  const ground = (of = 'body') =>
+    page.locator(of).evaluate((element) => getComputedStyle(element).backgroundColor);
+  await page.goto('/changelog');
+  const whose = page.getByRole('navigation', { name: 'Whose changelog' });
+  await expect(whose.getByRole('link')).toHaveText(['Thaw', 'Punkto', 'Floe']);
+  const thaw = await ground();
+  await whose.getByRole('link', { name: 'Punkto' }).click();
+  await expect(page).toHaveURL(/\/changelog\/punkto$/);
+  await expect(whose.getByRole('link', { name: 'Punkto' })).toHaveAttribute('aria-current', 'page');
+  // Every release is written out, under a number that leads to the release itself.
+  const versions = page.locator('.release-version');
+  await expect(versions.first()).toHaveAttribute('href', /\/releases\/tag\/punkto-/);
+  await expect(page.locator('.release-notes h2')).toHaveCount(
+    await page.locator('.release-notes ul').count(),
+  );
+  await expect(page.locator('.release-notes li').first()).not.toBeEmpty();
+  const punkto = await ground();
+  expect(punkto).not.toBe(thaw);
+  await page.goto('/trust/punkto');
+  expect(await ground()).toBe(punkto);
+
+  // The pages about the site itself have another, which is neither app's.
+  await page.goto('/built-with');
+  const site = await ground();
+  expect([thaw, punkto]).not.toContain(site);
+  await page.goto('/trust/website');
+  expect(await ground()).toBe(site);
+
+  // Punkto's own page is on its black, and its foot leads to the site's changelog, as the page
+  // it once had does.
+  await page.goto('/punkto');
+  expect(await ground('html')).toBe('rgb(10, 15, 14)');
+  await page
+    .getByRole('navigation', { name: 'Site map' })
+    .getByRole('link', { name: 'Changelog' })
+    .click();
+  await expect(page).toHaveURL(/\/changelog\/punkto$/);
+  await page.goto('/punkto/changelog');
+  await expect(page).toHaveURL(/\/changelog\/punkto$/);
+  await expect(versions).not.toHaveCount(0);
+});
+
+test('Punkto’s front page is a design of its own in one colour, under its own header and the site’s foot', async ({
   page,
   isMobile,
 }) => {
   await page.goto('/punkto');
+  const home = page.locator('main.home[data-tone="punkto"]');
+  await expect(home.locator('h1')).toHaveText('Hides the menu bar items you choose.');
+  // Its display face is its own, Figtree, on this page alone.
+  expect(await home.locator('h1').evaluate((title) => getComputedStyle(title).fontFamily)).toMatch(
+    /^Figtree/,
+  );
+  // One way to get it under what it is, and one at the end.
+  const downloads = home.getByRole('link', { name: 'Download Punkto' });
+  await expect(downloads).toHaveCount(2);
+  await expect(downloads.first()).toHaveAttribute('href', /\/punkto-[^/]+\/Punkto[^/]*\.dmg$/);
+  await expect(home.getByRole('link', { name: /^Changelog/ })).toHaveAttribute(
+    'href',
+    '/changelog/punkto',
+  );
+  await expect(home.locator('.punkto-does > li')).toHaveCount(7);
+  await expect(home.getByRole('link', { name: 'See what it can access' })).toHaveAttribute(
+    'href',
+    '/trust/punkto',
+  );
+  // Each part is named small at the left, as on the site's other pages.
+  await expect(home.getByRole('heading', { level: 2 })).toHaveText([
+    'What it does',
+    'The point',
+    'Install',
+  ]);
+  // Nothing on it has a hue: the screen's photograph is read in greys.
+  expect(
+    await home.locator('.punkto-stage > img').evaluate((image) => getComputedStyle(image).filter),
+  ).toContain('grayscale(1)');
+  // It has a Mac screen's edges, as Thaw's desktop has: the photograph stays inside its round
+  // corners, clear of the page's sides, and the Dock at its foot has Droppy with its badge.
+  const stage = home.locator('.punkto-stage');
+  expect(await stage.evaluate((element) => getComputedStyle(element).borderRadius)).toBe('24px');
+  const edges = await stage.boundingBox();
+  const pageWidth = page.viewportSize()?.width ?? 0;
+  expect((edges?.x ?? 0) > 8).toBe(true);
+  expect((edges?.x ?? 0) + (edges?.width ?? 0) < pageWidth - 8).toBe(true);
+  await expect(stage.locator('.dock-tile [data-badge]')).toHaveText('2');
+  // The screen is a Mac's: the panel is there from the start as a sidebar, pinned, in the dark
+  // glass Thaw's sidebar has on its front page, inside the screen, and it leaves the keyboard
+  // and the page where they were.
+  const panel = page.getByRole('dialog', { name: 'Punkto' });
+  await expect(panel).toBeVisible();
+  await expect(panel).toHaveClass(/punkto-column/);
+  const pin = panel.getByRole('button', { name: 'Keep Open' });
+  await expect(pin).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => document.activeElement === document.body && scrollY === 0)).toBe(
+    true,
+  );
+  expect(
+    await panel
+      .locator('.punkto-card')
+      .first()
+      .evaluate((card) => getComputedStyle(card).backgroundColor),
+  ).toBe('rgba(40, 40, 44, 0.8)');
+  const [screen, opened] = await Promise.all([
+    home.locator('.punkto-stage').boundingBox(),
+    panel.boundingBox(),
+  ]);
+  expect((opened?.y ?? 0) + (opened?.height ?? 0)).toBeLessThanOrEqual(
+    (screen?.y ?? 0) + (screen?.height ?? 0),
+  );
+  // An app is dragged from one list to the other and lands before the row it is dropped on, and
+  // the bar follows: Punkto's item stays, the hidden apps leave no room, and macOS's own don't go.
+  const visible = panel.getByRole('region', { name: 'Visible' });
+  const hiddenList = panel.getByRole('region', { name: 'Hidden' });
+  const row = (list: typeof visible, name: string) =>
+    list.getByRole('listitem').filter({ hasText: name });
+  // A finger has the rows’ Hide and Show, not a drag.
+  if (!isMobile) {
+    // The screen lifts into place as it is reached, and a row is dropped on where it rests.
+    await row(hiddenList, 'Droppy').scrollIntoViewIfNeeded();
+    await expect(stage).toHaveAttribute('data-revealed', '');
+    await stage.evaluate((element) =>
+      Promise.all(element.getAnimations().map((animation) => animation.finished)),
+    );
+    await row(hiddenList, 'Droppy').dragTo(row(visible, 'Control Center'));
+    await expect(visible.locator('li .truncate')).toHaveText([
+      'WiFi',
+      'Droppy',
+      'Control Center',
+      'Clock',
+    ]);
+    await row(visible, 'WiFi').dragTo(hiddenList);
+    await expect(hiddenList.locator('li .truncate')).toHaveText(['Thaw', 'Floe']);
+    const widths = await home
+      .locator('.punkto-desk > :first-child > span')
+      .evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().width)));
+    expect(widths.slice(0, 2)).toEqual([0, 0]);
+    expect(widths.slice(2).every((width) => width > 20)).toBe(true);
+  }
+  // The pin lets it go, and the line under the screen brings it back with the keyboard in it.
+  await pin.click();
+  await expect(panel).toBeHidden();
+  await home.locator('figcaption button').click();
+  await expect(panel).toBeFocused();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+  // The foot is the site's, as Thaw's and Floe's is, with Punkto's pages in its columns and no
+  // numbers, since it has none of its own. Its name at the end is not drawn in characters: it
+  // is solid letters in lowercase, in Figtree, from one edge of the window to the other.
+  const foot = page.locator('footer.site-footer[data-product="punkto"]');
+  await expect(foot.getByRole('navigation', { name: 'Site map' }).getByRole('link')).toHaveText([
+    'Download',
+    'Changelog',
+    'Trust',
+    'Source code',
+    'Report a problem',
+    'Discord',
+    'Droppy',
+    'Punkto’s droplet',
+    'Thaw',
+    'Floe',
+  ]);
+  await expect(foot.locator('.foot-numbers')).toHaveCount(0);
+  const name = foot.locator('.foot-name .foot-solid');
+  await expect(name).toHaveText('punkto');
+  await expect(name.locator('canvas')).toHaveCount(0);
+  // Behind it, dots that drift like smoke, which are scenery.
+  await expect(foot.locator('.foot-name canvas.foot-halftone')).toHaveAttribute(
+    'aria-hidden',
+    'true',
+  );
+  const letters = await name.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    return {
+      family: getComputedStyle(element).fontFamily,
+      short: element.getBoundingClientRect().right - range.getBoundingClientRect().right,
+      share: range.getBoundingClientRect().width / document.documentElement.clientWidth,
+    };
+  });
+  expect(letters.family).toMatch(/^Figtree/);
+  expect(Math.abs(letters.short)).toBeLessThan(4);
+  // It is larger than the column of text above it: nearly the window wide.
+  expect(letters.share).toBeGreaterThan(0.9);
+  expect(letters.share).toBeLessThanOrEqual(1);
+  test.skip(isMobile, 'the header folds its links away on a phone');
+  const header = page.locator('header').first();
+  await expect(header.getByRole('link', { name: 'Punkto, home' })).toHaveAttribute(
+    'href',
+    '/punkto',
+  );
+  await expect(header.locator('nav ul').first().getByRole('link')).toHaveText([
+    'Changelog',
+    'Trust',
+    'Thaw',
+    'Floe',
+  ]);
+});
+
+test('Punkto’s text comes in as it is reached and is left as it was written, and stays put for a reader who asked for less motion', async ({
+  page,
+}) => {
+  await page.goto('/punkto');
+  const title = page.getByRole('heading', { level: 1 });
+  // Cut into the lines the browser broke it into, then put back whole.
+  await expect(title).toHaveAttribute('data-revealed', '');
+  await expect(title.locator('[data-line]')).toHaveCount(0);
+  await expect(title).toHaveText('Hides the menu bar items you choose.');
+  await expect(title).toHaveCSS('opacity', '1');
+
+  const name = page.locator('.foot-name .foot-solid');
+  await expect(name).not.toHaveAttribute('data-revealed', '');
+  await name.scrollIntoViewIfNeeded();
+  await expect(name).toHaveAttribute('data-revealed', '');
+  await expect(name.locator('[data-char]')).toHaveCount(0);
+  await expect(name).toHaveText('punkto');
+  // What was jumped over waits for its turn, and has it when it is reached.
+  const statement = page.locator('.punkto-statement');
+  await statement.scrollIntoViewIfNeeded();
+  await expect(statement).toHaveAttribute('data-revealed', '');
+  await expect(statement.locator('[data-line]')).toHaveCount(0);
+  await expect(statement).toHaveCSS('opacity', '1');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await expect(title).toHaveCSS('opacity', '1');
+  await expect(title).not.toHaveAttribute('data-revealed', '');
+  await expect(name).toHaveCSS('opacity', '1');
+});
+
+test('the section titles of Thaw’s and Floe’s pages come in by their lines and are left as written', async ({
+  page,
+}) => {
+  await page.goto('/features');
+  const title = page.getByRole('heading', { level: 1 });
+  await expect(title).toHaveAttribute('data-revealed', '');
+  await expect(title.locator('[data-line]')).toHaveCount(0);
+  await expect(title).toHaveText('Everything Thaw can do.');
+  await expect(title).toHaveCSS('opacity', '1');
+
+  // The reveal outlives a page, and starts over on the next one.
+  for (const path of ['/', '/floe']) {
+    await page.goto(path);
+    const statement = page.locator('#trust');
+    const written = await statement.innerHTML();
+    await statement.scrollIntoViewIfNeeded();
+    await expect(statement).toHaveAttribute('data-revealed', '');
+    await expect(statement.locator('[data-line]')).toHaveCount(0);
+    expect(await statement.innerHTML()).toBe(written);
+    await expect(statement).toHaveCSS('opacity', '1');
+  }
+});
+
+test('Punkto’s demo keeps to itself: Escape elsewhere is not its own, a shut panel gives its room back on a phone, and a finger is not told to right-click', async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/punkto');
+  const panel = page.getByRole('dialog', { name: 'Punkto' });
+  const stage = page.locator('.punkto-stage');
+  await expect(panel).toBeVisible();
+  // The panel is open from the start, and a key pressed at the top of the page is not for it.
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeVisible();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  // Its icon is a black tile on a black page, and has an edge to be seen by.
+  expect(
+    await page
+      .locator('.punkto-hero .punkto-tile')
+      .evaluate((tile) => getComputedStyle(tile).filter),
+  ).toContain('drop-shadow');
+  // The list is in three groups, and what Punkto holds to stands apart in The point.
+  await expect(page.locator('.punkto-does > li[data-begins]')).toHaveCount(2);
+  await expect(page.locator('.punkto-creed')).toHaveText(
+    'It’s meant to ship complete, with updates to keep it working rather than a growing list of features.',
+  );
+
+  // With the keyboard in it, Escape is the demo's: back from a page, then shut.
+  const open = (await stage.boundingBox())?.height ?? 0;
+  await panel.getByRole('button', { name: 'Settings', exact: true }).click();
+  // At any width the panel's longest page stays clear of the Dock.
+  const [page2, tile] = await Promise.all([
+    panel.boundingBox(),
+    stage.locator('.dock-tile').first().boundingBox(),
+  ]);
+  expect((page2?.y ?? 0) + (page2?.height ?? 0)).toBeLessThan(tile?.y ?? 0);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  const caption = page.locator('.punkto-stage figcaption button');
+  if (isMobile) {
+    await expect(caption).toHaveAccessibleName('Open its panel');
+    await expect.poll(async () => (await stage.boundingBox())?.height).toBeLessThan(open / 1.5);
+  } else {
+    await expect(caption).toHaveAccessibleName('Right-click it for its panel');
+  }
+  await caption.click();
+  await expect(panel).toBeVisible();
+  await expect.poll(async () => (await stage.boundingBox())?.height).toBe(open);
+});
+
+test('at the narrowest phone the panel of Punkto’s demo stays clear of its Dock', async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({ baseURL, viewport: { width: 320, height: 720 } });
+  const page = await context.newPage();
+  await page.goto('/punkto');
+  const panel = page.getByRole('dialog', { name: 'Punkto' });
+  await panel.getByRole('button', { name: 'Settings', exact: true }).click();
+  const [sheet, tile] = await Promise.all([
+    panel.boundingBox(),
+    page.locator('.punkto-stage .dock-tile').first().boundingBox(),
+  ]);
+  expect((sheet?.y ?? 0) + (sheet?.height ?? 0)).toBeLessThan(tile?.y ?? 0);
+  await context.close();
+});
+
+test('on a short desktop Punkto’s demo is in sight before any scrolling', async ({
+  browser,
+  baseURL,
+}) => {
+  // Still, so the screen is where it rests and not on its way up.
+  const context = await browser.newContext({
+    baseURL,
+    viewport: { width: 1366, height: 768 },
+    reducedMotion: 'reduce',
+  });
+  const page = await context.newPage();
+  await page.goto('/punkto');
+  const top = (await page.locator('.punkto-stage').boundingBox())?.y ?? 0;
+  expect(top).toBeLessThan(768 - 40);
+  await context.close();
+});
+
+test('Punkto’s pages are dark whatever theme the reader has, and the rest of the site keeps theirs', async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  for (const address of ['/punkto', '/changelog/punkto', '/trust/punkto']) {
+    await page.goto(address);
+    await expect(page.locator('html')).toHaveClass(/(^| )dark( |$)/);
+    expect(
+      await page.evaluate(() =>
+        getComputedStyle(document.documentElement).getPropertyValue('--color-fd-background').trim(),
+      ),
+    ).toBe('#0a0f0e');
+    // Each is under Punkto's own header and foot, not Thaw's. A phone folds the name's label away.
+    await expect(page.locator('footer.site-footer')).toHaveAttribute('data-product', 'punkto');
+    if (!isMobile) {
+      await expect(
+        page.locator('header').first().getByRole('link', { name: 'Punkto, home' }),
+      ).toBeVisible();
+    }
+    // The header's choice of theme would change nothing here, so it is not offered.
+    await expect(page.locator('[data-theme-toggle]:visible')).toHaveCount(0);
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0a0f0e');
+  }
+  await page.goto('/');
+  await expect(page.locator('html')).not.toHaveClass(/(^| )dark( |$)/);
+});
+
+// The demo as the app first opens it, its panel shut and under its item, is thawsucks.app's.
+// Punkto's front page starts the same demo as a sidebar (the test above).
+test('Punkto’s dot hides Thaw, Floe and Droppy, and its panel works by pointer and keyboard', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/thawsucks');
   const dot = page.getByRole('button', { name: /^Punkto:/ });
   const hidden = page.locator('figure span[inert]');
   await expect(hidden).toHaveCount(3);
@@ -962,7 +1990,7 @@ test('Punkto’s dot hides Thaw, Floe and Droppy, and its panel works by pointer
 test('with the Punkto Bar on, Punkto’s dot lists the hidden apps below the bar instead', async ({
   page,
 }) => {
-  await page.goto('/punkto');
+  await page.goto('/thawsucks');
   const dot = page.getByRole('button', { name: /^Punkto:/ });
   await page.locator('figcaption button').click();
   const panel = page.getByRole('dialog', { name: 'Punkto' });
@@ -973,6 +2001,10 @@ test('with the Punkto Bar on, Punkto’s dot lists the hidden apps below the bar
   await dot.click();
   const bar = page.getByRole('toolbar', { name: 'Punkto Bar' });
   await expect(bar.getByRole('button')).toHaveCount(3);
+  // Droppy's Dock badge is on its item in the bar.
+  await expect(bar.getByRole('button', { name: 'Open Droppy' }).locator('[data-badge]')).toHaveText(
+    '2',
+  );
   // The apps stay hidden on the menu bar.
   await expect(page.locator('figure span[inert]')).toHaveCount(3);
   await bar.getByRole('button', { name: 'Open Floe' }).click();
@@ -984,17 +2016,136 @@ test('with the Punkto Bar on, Punkto’s dot lists the hidden apps below the bar
   await expect(panel).toBeHidden();
   await expect(bar).toBeVisible();
   await page.keyboard.press('Escape');
-  // With every app hidden the bar is at its widest, and it stays inside the demo.
+  // Native hiding leaves macOS's own items alone: their rows say why and have no Hide. Full
+  // hiding can take WiFi, but not the two macOS keeps. With all it can hide hidden the bar is
+  // at its widest, and it stays inside the demo.
   await page.locator('figcaption button').click();
-  for (const name of ['WiFi', 'Control Center', 'Clock']) {
-    await panel.getByRole('button', { name: `Hide ${name}` }).click();
-  }
+  const visible = panel.getByRole('region', { name: 'Visible' });
+  await expect(visible.getByRole('button', { name: /^Hide / })).toHaveCount(0);
+  await expect(visible.getByRole('listitem').filter({ hasText: 'WiFi' })).toHaveAttribute(
+    'title',
+    'Native hiding can’t hide macOS’s own items.',
+  );
+  await panel.getByRole('button', { name: 'Settings', exact: true }).click();
+  await panel.getByRole('radio', { name: 'Full' }).click();
+  await page.keyboard.press('Escape');
+  await expect(visible.getByRole('button', { name: /^Hide / })).toHaveText(['Hide']);
+  await expect(visible.getByRole('listitem').filter({ hasText: 'Clock' })).toHaveAttribute(
+    'title',
+    'macOS keeps this item shown, so it can’t be hidden.',
+  );
+  await panel.getByRole('button', { name: 'Hide WiFi' }).click();
   await page.keyboard.press('Escape');
   await dot.click();
-  await expect(bar.getByRole('button')).toHaveCount(6);
+  await expect(bar.getByRole('button')).toHaveCount(4);
   const frame = await page.locator('figure').boundingBox();
   const box = await bar.boundingBox();
   expect(box && frame && box.x >= frame.x && box.x + box.width <= frame.x + frame.width).toBe(true);
+});
+
+test('Punkto’s demo is the 0.2.0 app: a Dock badge’s dot, the Chevron, the note on what it can access, and the panel as a sidebar with a pin', async ({
+  page,
+}) => {
+  await page.goto('/thawsucks');
+  const dot = page.getByRole('button', { name: /^Punkto:/ });
+  const panel = page.getByRole('dialog', { name: 'Punkto' });
+  // Droppy is hidden and has a badge on its Dock icon: a dot on Punkto's icon, the badge in the panel.
+  await expect(dot.locator('[data-badge-dot]')).toBeVisible();
+  await page.locator('figcaption button').click();
+  await expect(panel.getByRole('region', { name: 'Hidden' }).locator('[data-badge]')).toHaveText(
+    '2',
+  );
+  // The note leads to the site's own page, and closing it takes it away.
+  const note = panel.getByRole('link', { name: /^See What Punkto Can Access/ });
+  await expect(note).toHaveAttribute('href', '/trust/punkto');
+  await panel.getByRole('button', { name: 'Close' }).click();
+  await expect(note).toHaveCount(0);
+  // In Visible the app's badge is not Punkto's to show, and the dot goes with it.
+  await panel.getByRole('button', { name: 'Show Droppy' }).click();
+  await expect(panel.locator('[data-badge]')).toHaveCount(0);
+  await expect(dot.locator('[data-badge-dot]')).toHaveCount(0);
+  await panel.getByRole('button', { name: 'Hide Droppy' }).click();
+  await expect(dot.locator('[data-badge-dot]')).toBeVisible();
+
+  await panel.getByRole('button', { name: 'Settings', exact: true }).click();
+  // The Chevron points left while apps are hidden, right while everything is on the bar.
+  const icon = panel.getByLabel('Menu Bar Icon');
+  await expect(icon.locator('option')).toHaveText([
+    'Dot',
+    'Puck',
+    'Ellipsis',
+    'Eye',
+    'Chevron',
+    'Image',
+    'None',
+  ]);
+  await icon.selectOption('Chevron');
+  await expect(dot.locator('svg.lucide-chevron-left')).toBeVisible();
+  await dot.click();
+  await expect(dot.locator('svg.lucide-chevron-right')).toBeVisible();
+  await dot.click();
+  // The override indicator's switch belongs to Native; with Full it stays only while it is on.
+  const indicator = panel.getByRole('switch', { name: 'Hide the Protection Override Indicator' });
+  await indicator.click();
+  await expect(indicator).toHaveAttribute('aria-checked', 'true');
+  await panel.getByRole('radio', { name: 'Full' }).click();
+  await indicator.click();
+  await expect(indicator).toHaveCount(0);
+  await panel.getByRole('radio', { name: 'Native' }).click();
+  await expect(indicator).toBeVisible();
+
+  // The panel becomes a sidebar at once, and the choice that moved it keeps the keyboard.
+  await panel.getByRole('radio', { name: 'Under Icon' }).focus();
+  await page.keyboard.press('ArrowRight');
+  const sidebar = panel.getByRole('radio', { name: 'Sidebar' });
+  await expect(sidebar).toHaveAttribute('aria-checked', 'true');
+  await expect(sidebar).toBeFocused();
+  await expect(panel).toHaveClass(/punkto-column/);
+  await page.keyboard.press('Escape');
+  await expect(panel.getByRole('button', { name: 'Settings', exact: true })).toBeFocused();
+  // Visible and Hidden are cards that fold, and a folded card's apps are out of reach.
+  const visible = panel.getByRole('region', { name: 'Visible' });
+  const fold = visible.getByRole('button', { name: 'Visible 3 Apps' });
+  await expect(fold).toHaveAttribute('aria-expanded', 'true');
+  await fold.focus();
+  await page.keyboard.press('Enter');
+  await expect(fold).toHaveAttribute('aria-expanded', 'false');
+  await expect(visible.locator('[inert]')).toHaveCount(1);
+  await page.keyboard.press('Enter');
+  await expect(visible.locator('[inert]')).toHaveCount(0);
+  // More holds what the bar leaves out, and the arrow keys move through it.
+  const more = panel.getByRole('button', { name: 'More' });
+  await more.focus();
+  await page.keyboard.press('Enter');
+  const menu = panel.getByRole('menu', { name: 'More' });
+  await expect(menu.getByRole('menuitem')).toHaveText([
+    'Privacy',
+    'Links and Shortcuts',
+    'About Punkto',
+    'Quit Punkto',
+  ]);
+  await expect(menu.getByRole('menuitem', { name: 'Privacy' })).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(menu.getByRole('menuitem', { name: 'Quit Punkto' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
+  await expect(more).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await expect(
+    panel.getByRole('link', { name: 'See What Punkto Can Access', exact: true }),
+  ).toHaveAttribute('href', '/trust/punkto');
+  await page.keyboard.press('Escape');
+  await expect(more).toBeFocused();
+  // Pinned, the panel stays through a click elsewhere; unpinning closes it.
+  const pin = panel.getByRole('button', { name: 'Keep Open' });
+  await pin.click();
+  await expect(pin).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('h1').click();
+  await expect(panel).toBeVisible();
+  await pin.click();
+  await expect(panel).toBeHidden();
+  await expect(dot).toBeFocused();
 });
 
 test('the strings follow the pattern, and the footer’s is fetched only when it is near', async ({
@@ -1081,6 +2232,7 @@ test('the tab shows the papel picado icons until November 4, also after moving p
   const icon = page.locator('link[rel="icon"]').last();
   await page.goto('/');
   await expect(icon).toHaveAttribute('href', '/icons/thaw-papel-96.png');
+  await bringHeaderOut(page);
   await page.locator('header').first().getByRole('link', { name: 'Floe', exact: true }).click();
   await expect(page).toHaveURL(/\/floe$/);
   await expect(icon).toHaveAttribute('href', '/icons/floe-papel-96.png');
@@ -1093,6 +2245,7 @@ test('the tab shows Floe’s icon on Floe’s pages and Thaw’s on the rest', a
     '/floe',
     '/floe/roadmap',
     '/floe/community',
+    '/floe/features',
     '/changelog/floe',
     '/docs/floe',
   ]) {
@@ -1130,12 +2283,12 @@ test('AI tools get each page as Markdown, a Markdown not-found, and a skill', as
     '/floe',
     '/faq',
     '/roadmap',
-    '/privacy',
     '/community',
     '/floe/community',
-    '/floe/verified',
-    '/verified',
+    '/floe/features',
+    '/floe/trust',
     '/trust',
+    '/trust/punkto',
     '/for/calls',
     '/built-with',
     '/changelog/2.1.0',
@@ -1148,6 +2301,26 @@ test('AI tools get each page as Markdown, a Markdown not-found, and a skill', as
     expect(await response.text(), path).toMatch(/^# /);
   }
   expect((await request.get('/index.md')).headers()['content-type']).toContain('text/markdown');
+  // The pages the trust center took in answer with its Markdown, whole.
+  for (const [old, now] of [
+    ['/verified.md', '/trust.md'],
+    ['/floe/verified.md', '/floe/trust.md'],
+  ]) {
+    const moved = await request.get(old);
+    expect(moved.url(), old).toContain(now);
+    const text = await moved.text();
+    for (const part of ['## Verified', '## Risks that remain']) {
+      expect(text, old).toContain(part);
+    }
+    // Only an app that goes through thaw.run has its services on its page.
+    expect(text.includes('## Services'), old).toBe(now.startsWith('/floe'));
+    expect(text, old).toContain(
+      now.startsWith('/floe') ? 'how Floe is built' : 'how Thaw is built',
+    );
+  }
+  const privacy = await request.get('/privacy.md');
+  expect(privacy.url()).toContain('/trust/website.md');
+  expect(await privacy.text()).toContain('## What the site collects');
   // An address with no page says so, in Markdown.
   const missing = await request.get('/no-such-page', markdown);
   expect(missing.status()).toBe(404);
@@ -1207,6 +2380,49 @@ test('the search API is described, and says what went wrong in JSON', async ({ r
   );
 });
 
+test('the MCP server lists its tools, reads a page and tells a visitor what it is', async ({
+  request,
+}) => {
+  const call = async (method: string, params?: object) => {
+    const response = await request.post('/api/mcp', {
+      headers: { Accept: 'application/json, text/event-stream' },
+      data: { jsonrpc: '2.0', id: 1, method, params },
+    });
+    expect(response.ok(), method).toBe(true);
+    // One answer, as JSON or as the one event of a stream.
+    const body = await response.text();
+    const answer = body.startsWith('{') ? body : (body.match(/^data: (.*)$/m)?.[1] ?? '');
+    return JSON.parse(answer).result;
+  };
+  const read = (url: string) => call('tools/call', { name: 'get_page', arguments: { url } });
+
+  const { tools } = await call('tools/list');
+  expect(tools.map((tool: { name: string }) => tool.name)).toEqual([
+    'search',
+    'list_pages',
+    'get_page',
+  ]);
+  for (const tool of tools) expect(tool.annotations.readOnlyHint, tool.name).toBe(true);
+
+  // A docs page by its path, and one of the site's own by its whole address.
+  expect((await read('/docs/thaw/permissions')).content[0].text).toContain('# Permissions');
+  expect((await read('http://localhost:3000/faq.md')).content[0].text).toContain(
+    '# Frequently asked questions',
+  );
+  expect((await read('/no-such-page')).isError).toBe(true);
+
+  const found = await call('tools/call', { name: 'search', arguments: { query: 'permissions' } });
+  expect(JSON.parse(found.content[0].text).length).toBeGreaterThan(0);
+  const pages = await call('tools/call', { name: 'list_pages', arguments: {} });
+  expect(pages.content[0].text).toContain('/api/mcp');
+  expect(await (await request.get('/llms.txt')).text()).toContain('/api/mcp');
+
+  // An MCP client's GET asks for a stream, and there is none. Anyone else is told what this is.
+  const stream = await request.get('/api/mcp', { headers: { Accept: 'text/event-stream' } });
+  expect(stream.status()).toBe(405);
+  expect(await (await request.get('/api/mcp')).text()).toContain('MCP server');
+});
+
 test('the community page shows where people are on a globe, and on the flat map without WebGL', async ({
   page,
 }) => {
@@ -1230,7 +2446,6 @@ test('the demo’s Thaw window switches page tabs, picks pills, and toggles reve
   page,
   isMobile,
 }) => {
-  test.fixme(true, 'the demo is off on Thaw’s home page for now (app/(home)/page.tsx)');
   test.skip(isMobile, 'a phone gets a picture of the demo');
   await page.goto('/#try');
   const window = page.locator('.thaw-window');
@@ -1273,6 +2488,297 @@ test('the demo’s Thaw window switches page tabs, picks pills, and toggles reve
     'aria-pressed',
     'true',
   );
+});
+
+test('the demo’s Thaw window names one page in its toolbar, and a module’s switch adds no page', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'a phone gets a picture of the demo');
+  await page.goto('/#try');
+  const window = page.locator('.thaw-window');
+  const rows = window.locator('.thaw-sidebar').getByRole('button');
+  const title = window.locator('.thaw-lead.thaw-fade');
+
+  // The title is the page's own, and the one before it is gone.
+  for (const name of ['General', 'Modules']) {
+    await rows.filter({ hasText: new RegExp(`^${name}$`) }).click();
+    await expect(title).toHaveCount(1);
+    await expect(title).toContainText(name);
+  }
+
+  // Scripts is one of the three parts the app ships switched off, with no page of its own.
+  const pages = await rows.count();
+  const scripts = window.getByRole('switch', { name: 'Scripts' });
+  await expect(scripts).toHaveAttribute('aria-checked', 'false');
+  await scripts.click();
+  await expect(scripts).toHaveAttribute('aria-checked', 'true');
+  await expect(rows).toHaveCount(pages);
+
+  // Simple Mode is the same window with fewer pages, and All Settings is the way back.
+  await rows.filter({ hasText: /^General$/ }).click();
+  await window.getByRole('switch', { name: 'Simple Mode' }).click();
+  await expect(window.getByRole('button', { name: 'All Settings' })).toBeVisible();
+  await expect(rows.filter({ hasText: /^Advanced$/ })).toBeVisible();
+  await expect(title).toHaveCount(1);
+  await window.getByRole('button', { name: 'All Settings' }).click();
+  await expect(rows).toHaveCount(pages);
+});
+
+test('a right-click on Thaw’s icon in the demo opens what General’s Right-click says: the pane under the icon, the pane as a sidebar, or the menu', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'a phone gets a picture of the demo');
+  await page.goto('/#try');
+  const frame = page.locator('.desktop-wallpaper');
+  const window = frame.locator('.thaw-window');
+  const icon = frame.locator('[data-section="visible"] [data-id="thaw"]');
+  const pane = frame.getByRole('dialog', { name: 'Thaw', exact: true });
+  const inBar = (id: string) => frame.locator(`[data-section="visible"] [data-id="${id}"]`);
+  const choose = async (choice: string) => {
+    await window.getByRole('button', { name: /^Right-click: / }).click();
+    await window.getByRole('menu').getByText(choice, { exact: true }).click();
+    await expect(window.getByRole('button', { name: `Right-click: ${choice}` })).toBeVisible();
+  };
+
+  // As the app is installed: the pane under the icon, one sheet with the bar's apps by section.
+  await icon.click({ button: 'right' });
+  await expect(pane).toHaveAttribute('data-placement', 'under-icon');
+  await expect(pane).toBeFocused();
+  await expect(pane.getByRole('heading', { name: 'Visible' })).toBeVisible();
+  await expect(pane.getByRole('heading', { name: 'Hidden', exact: true })).toBeVisible();
+  await expect(pane.getByRole('button', { name: 'Settings…' })).toBeVisible();
+  await expect(frame.locator('.desktop-menu')).toHaveCount(0);
+  // Thaw's own row is locked, and the sections' divider is not an app.
+  await expect(pane.getByRole('button', { name: 'Hide Thaw' })).toHaveCount(0);
+  await expect(
+    pane.getByRole('img', { name: 'Thaw’s own icon stays in the menu bar.' }),
+  ).toBeVisible();
+  await expect(pane.getByText('New Items')).toHaveCount(0);
+
+  // A row's button moves its app in the demo's menu bar, and back.
+  await pane.getByRole('button', { name: 'Hide Floe' }).click();
+  await expect(inBar('floe')).toHaveCount(0);
+  await pane.getByRole('button', { name: 'Show Floe' }).click();
+  await expect(inBar('floe')).toHaveCount(1);
+
+  // The icons say the same, and the pane remembers how it listed them.
+  await pane.getByRole('button', { name: 'Show as Icons' }).click();
+  await expect(pane.getByRole('button', { name: 'Hide Droppy' })).toBeVisible();
+  await pane.getByRole('button', { name: 'Show as List' }).click();
+
+  // Escape closes it and hands the keyboard back to the icon; a press elsewhere closes it too.
+  await page.keyboard.press('Escape');
+  await expect(pane).toHaveCount(0);
+  await expect(icon).toBeFocused();
+  await icon.click({ button: 'right' });
+  await expect(pane).toBeVisible();
+  await window
+    .locator('.thaw-sidebar')
+    .getByRole('button', { name: 'General', exact: true })
+    .click();
+  await expect(pane).toHaveCount(0);
+
+  // As a sidebar: a column of cards down the screen's edge, each of which folds.
+  await choose('Open the pane as a sidebar');
+  await icon.click({ button: 'right' });
+  await expect(pane).toHaveAttribute('data-placement', 'sidebar');
+  const [desk, column] = await Promise.all([frame.boundingBox(), pane.boundingBox()]);
+  expect(desk && column && desk.x + desk.width - (column.x + column.width)).toBeLessThan(12);
+  const visible = pane.getByRole('region', { name: 'Visible' });
+  const fold = visible.getByRole('button', { name: /^Visible/ });
+  await expect(fold).toHaveAttribute('aria-expanded', 'true');
+  await fold.focus();
+  await page.keyboard.press('Enter');
+  await expect(fold).toHaveAttribute('aria-expanded', 'false');
+  await expect(visible.locator('[inert]')).toHaveCount(1);
+  await page.keyboard.press('Enter');
+  await expect(visible.getByRole('button', { name: 'Hide Droppy' })).toBeVisible();
+
+  // Its search names what it finds, and Escape clears the search before it closes the pane.
+  await pane.getByRole('textbox', { name: 'Search Items' }).fill('zzz');
+  await expect(pane.getByText('No apps match')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(pane.getByRole('textbox', { name: 'Search Items' })).toHaveValue('');
+
+  // Pinned, it stays while the rest of the demo is used; a section's switch shows its items.
+  const pin = pane.getByRole('button', { name: 'Keep Open' });
+  await pin.click();
+  await expect(pin).toHaveAttribute('aria-pressed', 'true');
+  await window
+    .locator('.thaw-sidebar')
+    .getByRole('button', { name: 'Layout', exact: true })
+    .click();
+  await expect(pane).toBeVisible();
+  await pane.getByRole('switch', { name: 'Show Hidden Items' }).click();
+  await expect(icon).toHaveAttribute('aria-pressed', 'true');
+  await expect(pane).toBeVisible();
+
+  // The bar's More menu takes the arrows, and gives Escape back to its button alone.
+  await pane.getByRole('button', { name: 'More' }).click();
+  await expect(pane.getByRole('menuitem', { name: 'What’s New…' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(pane.getByRole('button', { name: 'More' })).toBeFocused();
+
+  // Unpinning closes it.
+  await pin.click();
+  await expect(pane).toHaveCount(0);
+
+  // The menu, for the visitor who asks General for it.
+  await window
+    .locator('.thaw-sidebar')
+    .getByRole('button', { name: 'General', exact: true })
+    .click();
+  await choose('Open the menu');
+  await icon.click({ button: 'right' });
+  await expect(frame.locator('.desktop-menu').getByRole('menuitem').first()).toBeVisible();
+  await expect(pane).toHaveCount(0);
+});
+
+// The pages the demo is on are dark whatever theme the visitor chose, and the demo is not.
+for (const theme of ['light', 'dark'] as const) {
+  test(`the demo is drawn in the ${theme} theme when the visitor chose it`, async ({
+    page,
+    isMobile,
+  }) => {
+    await page.addInitScript((chosen) => localStorage.setItem('theme', chosen), theme);
+    await page.goto('/#try');
+    const frame = page.locator('.desktop-wallpaper');
+    await expect(frame).toHaveAttribute('data-scheme', theme);
+    // The page around it stays as it was made.
+    await expect(page.locator('main')).toHaveClass(/\bdark\b/);
+    if (isMobile) {
+      // A phone's picture is the one taken in that theme.
+      const still = frame.getByRole('img');
+      await expect(still).toHaveCount(1);
+      const dark = await still.evaluate((image: HTMLImageElement) =>
+        (image.currentSrc || image.src).includes('still-dark'),
+      );
+      expect(dark).toBe(theme === 'dark');
+      return;
+    }
+    const lit = theme === 'light';
+    // The settings window, the menu bar's glass and the wallpaper's ground, each in the theme.
+    await expect(frame.locator('.thaw-window')).toHaveCSS(
+      'background-color',
+      lit ? 'rgb(255, 255, 255)' : 'rgb(34, 36, 36)',
+    );
+    await expect(frame.locator('.menu-glass').first()).toHaveCSS(
+      'color',
+      lit ? 'rgb(17, 17, 19)' : 'rgb(255, 255, 255)',
+    );
+    await expect(frame).toHaveCSS(
+      'background-color',
+      lit ? 'rgb(127, 169, 164)' : 'rgb(18, 18, 20)',
+    );
+    // A cut-out of the window is white, and is turned dark on a light window.
+    await expect(frame.locator('.thaw-window .thaw-sidebar img').first()).toHaveCSS(
+      'filter',
+      lit ? 'invert(1)' : 'none',
+    );
+    // Thaw's menu is glass in the desktop's theme, as the menu bar is: a right-click on the bar
+    // opens it, and one on the icon opens the pane, which is the same panel as Punkto's.
+    await frame.locator('[data-section="visible"] [data-id="wifi"]').click({ button: 'right' });
+    await expect(frame.locator('.desktop-menu')).toHaveCSS(
+      'color',
+      lit ? 'oklab(0 0 0 / 0.85)' : 'rgb(255, 255, 255)',
+    );
+    await page.keyboard.press('Escape');
+    await frame.locator('[data-section="visible"] [data-id="thaw"]').click({ button: 'right' });
+    await expect(frame.getByRole('dialog', { name: 'Thaw', exact: true })).toHaveCSS(
+      'color',
+      lit ? 'rgb(29, 29, 31)' : 'rgb(255, 255, 255)',
+    );
+  });
+}
+
+test('the demo’s Theme and Text size change the window they are set in', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'a phone gets a picture of the demo');
+  await page.addInitScript(() => localStorage.setItem('theme', 'light'));
+  await page.goto('/#try');
+  const frame = page.locator('.desktop-wallpaper');
+  const window = frame.locator('.thaw-window');
+  await window
+    .locator('.thaw-sidebar')
+    .getByRole('button', { name: 'General', exact: true })
+    .click();
+
+  // Theme holds the window to a scheme of its own, and System gives it back to the desktop.
+  const themes = window.getByRole('radiogroup', { name: 'Theme' });
+  const fills = {
+    Dark: 'rgb(34, 36, 36)',
+    Black: 'rgb(0, 0, 0)',
+    Light: 'rgb(255, 255, 255)',
+    System: 'rgb(255, 255, 255)',
+  };
+  for (const [name, fill] of Object.entries(fills)) {
+    await themes.getByRole('radio', { name, exact: true }).click();
+    await expect(themes.getByRole('radio', { name, exact: true })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    await expect(window).toHaveCSS('background-color', fill);
+    // The desktop around the window keeps the visitor's theme.
+    await expect(frame.locator('.menu-glass').first()).toHaveCSS('color', 'rgb(17, 17, 19)');
+  }
+
+  // Text size makes the window larger and smaller with its text, and never off the desktop.
+  const sizes = window.getByRole('radiogroup', { name: 'Text size' });
+  const width = async () => (await window.boundingBox())?.width ?? 0;
+  const normal = await width();
+  await sizes.getByRole('radio', { name: 'Small', exact: true }).click();
+  await expect.poll(width).toBeLessThan(normal - 10);
+  await sizes.getByRole('radio', { name: 'Extra Large', exact: true }).click();
+  await expect.poll(width).toBeGreaterThan(normal + 10);
+  const [desk, box] = await Promise.all([frame.boundingBox(), window.boundingBox()]);
+  expect(box && desk && box.x >= desk.x && box.x + box.width <= desk.x + desk.width).toBe(true);
+  expect(box && desk && box.y + box.height <= desk.y + desk.height + 1).toBe(true);
+  await sizes.getByRole('radio', { name: 'Default', exact: true }).click();
+  await expect.poll(width).toBe(normal);
+
+  // Simple Mode's General is the same two settings.
+  await themes.getByRole('radio', { name: 'Dark', exact: true }).click();
+  await window.getByRole('switch', { name: 'Simple Mode' }).click();
+  await expect(window.getByRole('button', { name: 'All Settings' })).toBeVisible();
+  await expect(
+    window.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: 'Dark' }),
+  ).toHaveAttribute('aria-checked', 'true');
+  await expect(window).toHaveCSS('background-color', 'rgb(34, 36, 36)');
+});
+
+test('Floe’s Theme and Text size change its settings window in the demo', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'a phone gets a picture of the demo');
+  await page.addInitScript(() => localStorage.setItem('theme', 'dark'));
+  await page.goto('/floe#try');
+  const frame = page.locator('.desktop-wallpaper');
+  await expect(frame).toHaveAttribute('data-scheme', 'dark');
+  await frame.getByRole('combobox').first().fill('floe settings');
+  await page.keyboard.press('Enter');
+  const window = frame.getByRole('dialog', { name: 'Floe Settings' }).locator('.floe-window');
+  await expect(window).toHaveCSS('background-color', 'rgb(33, 33, 34)');
+
+  const themes = window.getByRole('radiogroup', { name: 'Theme' });
+  await themes.getByRole('radio', { name: 'Light', exact: true }).click();
+  await expect(window).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await themes.getByRole('radio', { name: 'Black', exact: true }).click();
+  await expect(window).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+  await themes.getByRole('radio', { name: 'Match System', exact: true }).click();
+  await expect(window).toHaveCSS('background-color', 'rgb(33, 33, 34)');
+
+  const width = async () => (await window.boundingBox())?.width ?? 0;
+  const normal = await width();
+  await window
+    .getByRole('radiogroup', { name: 'Text size' })
+    .getByRole('radio', { name: 'Large', exact: true })
+    .click();
+  await expect.poll(width).toBeGreaterThan(normal + 10);
 });
 
 test.describe('the shooting gallery on the page that is not there', () => {

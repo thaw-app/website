@@ -1,24 +1,24 @@
 {
-  "stars": 13409,
-  "downloads": 736565,
-  "homebrewYear": 37847,
-  "discord": 421,
-  "contributors": 83,
-  "releases": 104,
-  "issuesFixed": 662,
+  "stars": 13427,
+  "downloads": 747513,
+  "homebrewYear": 38802,
+  "discord": 423,
+  "contributors": 82,
+  "releases": 105,
+  "issuesFixed": 663,
   "readOn": {
-    "stars": "2026-12-25",
-    "downloads": "2026-12-25",
-    "homebrewYear": "2026-12-25",
-    "discord": "2026-12-25",
-    "contributors": "2026-12-25",
-    "releases": "2026-12-25",
-    "issuesFixed": "2026-12-25",
-    "bestPractices": "2026-12-25",
-    "baseline": "2026-12-25",
-    "scorecard": "2026-12-25",
-    "coverage": "2026-12-25",
-    "field": "2026-12-25"
+    "stars": "2026-12-27",
+    "downloads": "2026-12-27",
+    "homebrewYear": "2026-12-27",
+    "discord": "2026-12-27",
+    "contributors": "2026-12-27",
+    "releases": "2026-12-27",
+    "issuesFixed": "2026-12-27",
+    "bestPractices": "2026-12-27",
+    "baseline": "2026-12-27",
+    "scorecard": "2026-12-27",
+    "coverage": "2026-12-27",
+    "field": "2026-12-27"
   },
   "people": [
     {
@@ -29,7 +29,7 @@
     {
       "login": "diazdesandi",
       "avatar": "https://avatars.githubusercontent.com/u/17421494?v=4",
-      "commits": 629
+      "commits": 636
     },
     {
       "login": "7a6163",
@@ -87,13 +87,13 @@
       "commits": 10
     },
     {
-      "login": "Omoeba",
-      "avatar": "https://avatars.githubusercontent.com/u/38597972?v=4",
-      "commits": 9
-    },
-    {
       "login": "yatping",
       "avatar": "https://avatars.githubusercontent.com/u/15101928?v=4",
+      "commits": 10
+    },
+    {
+      "login": "Omoeba",
+      "avatar": "https://avatars.githubusercontent.com/u/38597972?v=4",
       "commits": 9
     },
     {
@@ -157,6 +157,11 @@
       "commits": 4
     },
     {
+      "login": "oenderg",
+      "avatar": "https://avatars.githubusercontent.com/u/76851476?v=4",
+      "commits": 4
+    },
+    {
       "login": "pengusto",
       "avatar": "https://avatars.githubusercontent.com/u/106893073?v=4",
       "commits": 4
@@ -164,11 +169,6 @@
     {
       "login": "jon-hotaisle",
       "avatar": "https://avatars.githubusercontent.com/u/159235294?v=4",
-      "commits": 3
-    },
-    {
-      "login": "oenderg",
-      "avatar": "https://avatars.githubusercontent.com/u/76851476?v=4",
       "commits": 3
     },
     {
@@ -277,11 +277,6 @@
       "commits": 1
     },
     {
-      "login": "cnicc",
-      "avatar": "https://avatars.githubusercontent.com/u/130982462?v=4",
-      "commits": 1
-    },
-    {
       "login": "coygeek",
       "avatar": "https://avatars.githubusercontent.com/u/65363919?v=4",
       "commits": 1
@@ -299,11 +294,6 @@
     {
       "login": "EvanProgramming",
       "avatar": "https://avatars.githubusercontent.com/u/170803900?v=4",
-      "commits": 1
-    },
-    {
-      "login": "fatmmouse",
-      "avatar": "https://avatars.githubusercontent.com/u/152198402?v=4",
       "commits": 1
     },
     {
@@ -387,6 +377,11 @@
       "commits": 1
     },
     {
+      "login": "pybash1",
+      "avatar": "https://avatars.githubusercontent.com/u/67195650?v=4",
+      "commits": 1
+    },
+    {
       "login": "rafabittt",
       "avatar": "https://avatars.githubusercontent.com/u/269232982?v=4",
       "commits": 1
@@ -394,11 +389,6 @@
     {
       "login": "rodrigomcps",
       "avatar": "https://avatars.githubusercontent.com/u/96419632?v=4",
-      "commits": 1
-    },
-    {
-      "login": "SakuraWang6",
-      "avatar": "https://avatars.githubusercontent.com/u/131519206?v=4",
       "commits": 1
     },
     {
@@ -429,6 +419,11 @@
     {
       "login": "william-laverty",
       "avatar": "https://avatars.githubusercontent.com/u/67033980?v=4",
+      "commits": 1
+    },
+    {
+      "login": "xialu4820723",
+      "avatar": "https://avatars.githubusercontent.com/u/16009684?v=4",
       "commits": 1
     },
     {
@@ -473,11 +468,11 @@
     "bestPractices": "gold",
     "baseline": 3,
     "scorecard": 9.6,
-    "coverage": 86.7,
+    "coverage": 86.9,
     "field": {
-      "projects": 15970,
-      "gold": 128,
-      "baseline3": 113
+      "projects": 16098,
+      "gold": 129,
+      "baseline3": 114
     }
   },
   "translators": [

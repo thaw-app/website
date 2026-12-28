@@ -36,6 +36,20 @@
   initial-value: 0deg;
 }
 
+/* The light round the search is Thaw's oranges, and on Floe's page the blue of its icon running
+   into the cream of its name. */
+.features-search {
+  --beam-from: #ff5537;
+  --beam-mid: #ff9a2e;
+  --beam-to: #ffd27a;
+}
+
+[data-tone="floe"] .features-search {
+  --beam-from: #2563c9;
+  --beam-mid: #4f93ff;
+  --beam-to: #f3e3b3;
+}
+
 .features-search::after {
   content: "";
   position: absolute;
@@ -46,9 +60,9 @@
   background: conic-gradient(
     from var(--features-beam),
     transparent 0 55%,
-    #ff5537,
-    #ff9a2e,
-    #ffd27a,
+    var(--beam-from),
+    var(--beam-mid),
+    var(--beam-to),
     transparent
   );
   mask:
@@ -58,7 +72,7 @@
 }
 
 .features-search:focus-within::after {
-  background: linear-gradient(90deg, #ff5537, #ff9a2e);
+  background: linear-gradient(90deg, var(--beam-from), var(--beam-mid));
 }
 
 @keyframes features-beam {
@@ -150,8 +164,13 @@
   .features-search input {
     font-size: 1rem;
   }
+  /* Out of sight, and a pixel wide so that it cannot reach past the page's edge. */
   .features-search [data-unit] {
     position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
     clip-path: inset(50%);
   }
 }
@@ -159,5 +178,17 @@
 @media (prefers-reduced-motion: reduce) {
   .features-search::after {
     animation: none;
+  }
+}
+
+/* One group is read at a time, and the others are put away. Without scripts nothing can choose
+   a group, so every group is there to be read, and the row of their names leads to each. */
+.features-nav ~ section[data-away] {
+  display: none;
+}
+
+@media (scripting: none) {
+  .features-nav ~ section[data-away] {
+    display: block;
   }
 }

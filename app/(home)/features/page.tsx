@@ -6,6 +6,7 @@ import { PageShell } from '@/components/page-shell';
 import { pageAlternates } from '@/lib/releases';
 import { docsRoute } from '@/lib/shared';
 import { sitePages } from '@/lib/site-pages';
+import { allFeatures } from '@/lib/thaw-all-features';
 import { thawWorksWith } from '@/lib/thaw-features';
 
 export const metadata: Metadata = {
@@ -20,17 +21,23 @@ export default function FeaturesPage() {
   return (
     <PageShell>
       <header className="part part-head">
-        <h1 className="font-display text-balance">{sitePages.features.title}</h1>
-        <p className="text-fd-muted-foreground text-pretty">
+        <h1 className="font-display text-balance" data-reveal="lines">
+          {sitePages.features.title}
+        </h1>
+        <p className="text-fd-muted-foreground text-pretty" data-reveal="rise">
           This is Thaw 3, for macOS 27.{' '}
           <Link href={`${docsRoute}/thaw/versions`} className="tap text-fd-foreground link">
             See which Thaw your Mac gets
           </Link>
         </p>
       </header>
-      <AllFeatures />
+      <AllFeatures groups={allFeatures} />
       <section className="flex flex-col gap-8 lg:col-span-full" aria-labelledby="works-with">
-        <h2 id="works-with" className="font-display text-3xl font-semibold tracking-tight">
+        <h2
+          id="works-with"
+          className="font-display text-3xl font-semibold tracking-tight"
+          data-reveal="lines"
+        >
           Works with
         </h2>
         <WorksWith items={thawWorksWith} className="grid-cols-2 sm:grid-cols-3" />

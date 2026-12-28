@@ -1,0 +1,267 @@
+/* The orange section: Thaw's orange from edge to edge with black type, and no box, shade or
+   ornament. Its menu bar is the top of it, as a screen's is. */
+.home-manifesto {
+  --ink: #111113;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3rem, 6vw, 5.5rem);
+  width: 100%;
+  padding: 0 var(--page-inset) clamp(5rem, 10vw, 9rem);
+  background: #ff681c;
+  color: var(--ink);
+  container-type: inline-size;
+}
+
+.home-manifesto ::selection {
+  background: var(--ink);
+  color: #ff681c;
+}
+
+.home-manifesto :focus-visible {
+  outline-color: var(--ink);
+}
+
+/* The statement's size (home.css), which starts lower here: a phone's width has no room for
+   the longer sentence at 40 points. It is not a home-heading, whose size the home sets. */
+.manifesto-statement {
+  scroll-margin-top: 6rem;
+  font-size: clamp(2rem, 8.2vw, 8.5rem);
+  font-weight: 600;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+
+/* Each sentence is a line of its own, and breaks evenly where it has to. */
+.home-manifesto :is(h2, p) > span {
+  display: block;
+  text-wrap: balance;
+}
+
+.home-manifesto > p,
+.manifesto-price > p {
+  font-family: var(--font-title, var(--font-sans));
+  text-wrap: balance;
+  font-size: clamp(1.25rem, 2.2vw, 2rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.manifesto-price {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.manifesto-price > p:first-child {
+  font-size: clamp(1.75rem, 5.5vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+/* The joke between what it costs and what it asks for is an aside, and so is the last
+   sentence: both are in the text face's regular, a voice under the semibold round them. */
+.manifesto-price > p:nth-child(2),
+.manifesto-aside {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.manifesto-price > p:last-child {
+  margin-top: 0.75rem;
+}
+
+.home-manifesto a {
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.14em;
+}
+
+.home-manifesto a:hover {
+  text-decoration-line: underline;
+}
+
+/* ---- Its menu bar ---- */
+
+/* Larger than a real bar's 13 points where there is room: the labels are the joke, and have
+   the statement to stand up to. Its glyphs and gaps are in ems, to go with the type. */
+.manifesto-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  height: 2.75rem;
+  margin-bottom: clamp(1rem, 3vw, 3rem);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+@media (min-width: 48rem) {
+  .manifesto-bar {
+    font-size: 15px;
+  }
+}
+
+@media (min-width: 64rem) {
+  .manifesto-bar {
+    height: 3.5rem;
+    font-size: 17px;
+  }
+}
+
+/* The glyphs are cut from a real bar in white. */
+.manifesto-bar img {
+  max-width: none;
+  filter: brightness(0);
+  opacity: 0.93;
+}
+
+.manifesto-apple {
+  width: 1em;
+  height: 1.154em;
+}
+
+.manifesto-wifi {
+  width: 1.27em;
+  height: 0.923em;
+}
+
+.manifesto-app,
+.manifesto-items {
+  display: flex;
+  align-items: center;
+}
+
+.manifesto-app {
+  gap: 0.75em;
+  font-weight: 700;
+}
+
+.manifesto-items {
+  gap: 1.4em;
+}
+
+/* A label goes all the way to the dot (--to is the distance between their middles) and is
+   gone as it gets there, the nearest first and each 60ms after the last. */
+.manifesto-nag {
+  transition:
+    transform 0.34s cubic-bezier(0.55, 0, 0.85, 0.35),
+    opacity 0.12s linear;
+  transition-delay: calc(var(--nth) * 60ms), calc(var(--nth) * 60ms + 0.22s);
+}
+
+.manifesto-bar[data-state="clean"] .manifesto-nag {
+  opacity: 0;
+  transform: translateX(var(--to)) scale(0.15);
+}
+
+/* Coming back, it is seen as soon as it leaves the dot. */
+.manifesto-bar[data-state="shown"] .manifesto-nag {
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.1s linear;
+  transition-delay: calc(var(--nth) * 60ms);
+}
+
+.manifesto-dot {
+  position: relative;
+  flex: none;
+  width: 1.5em;
+  height: 1.5em;
+  margin-inline: -0.45em;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.manifesto-dot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 0.6em;
+  height: 0.6em;
+  margin: auto;
+  border-radius: 999px;
+  background: var(--ink);
+  transition: transform 0.15s ease-out;
+}
+
+/* What the dot is for, said where the labels were once they are gone. It is the button's
+   own, so pressing it works too, and the button's name is what a screen reader is told. */
+.manifesto-hint {
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  margin-right: 0.35em;
+  font-size: max(0.8em, 11px);
+  font-weight: 400;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity 0.15s linear;
+}
+
+.manifesto-bar[data-state="clean"] .manifesto-hint {
+  opacity: 1;
+  transition: opacity 0.4s linear 0.7s;
+}
+
+/* A finger's worth of it to press. */
+.manifesto-dot::after {
+  content: "";
+  position: absolute;
+  inset: -0.75rem;
+}
+
+@media (hover: hover) {
+  .manifesto-dot:hover::before {
+    transform: scale(1.3);
+  }
+}
+
+.manifesto-dot:active::before {
+  transform: scale(0.85);
+}
+
+/* A phone has no room for the app's name, and a narrow one not for 13 points either: the
+   bar is 25 of its own ems wide without the name, so its type is a 25th of the room it has
+   and the dot stays on the screen however narrow that is. */
+@media (max-width: 30rem) {
+  .manifesto-app > span {
+    display: none;
+  }
+
+  .manifesto-bar {
+    font-size: min(13px, 100cqw / 25.8);
+  }
+
+  .manifesto-items {
+    gap: 0.8em;
+  }
+}
+
+/* Clean from the start, and shown or hidden in place. */
+@media (prefers-reduced-motion: reduce) {
+  .manifesto-bar .manifesto-nag,
+  .manifesto-dot::before {
+    transition: opacity 0.1s linear;
+    transition-delay: 0s;
+  }
+
+  .manifesto-bar .manifesto-nag {
+    transform: none;
+  }
+
+  .manifesto-bar:not([data-state="shown"]) .manifesto-nag {
+    opacity: 0;
+  }
+}
+
+/* The site's header is glass, and orange through navy glass is brown: it is solid for as
+   long as the section is under it (manifesto-bar.tsx says when). */
+html[data-over-poster]:root #nd-nav > nav {
+  background: var(--color-fd-background);
+  backdrop-filter: none;
+}

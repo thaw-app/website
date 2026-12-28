@@ -5,8 +5,10 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ComponentProps } from 'react';
 import floePapelIcon from '@/assets/floe-papel-icon.png';
+import punktoIconDark from '@/assets/punkto-icon-dark.png';
+import punktoIconLight from '@/assets/punkto-icon-light.png';
 import thawPapelIcon from '@/assets/thaw-papel-icon.png';
-import { pagesOf } from '@/lib/header-pages';
+import { type HeaderProduct, pagesOf, punktoPaths } from '@/lib/header-pages';
 import { changelogUrl, docsRoute, type ProductSlug, products } from '@/lib/shared';
 import { FloeMark } from './floe-mark';
 import { ThawMark } from './thaw-mark';
@@ -23,8 +25,12 @@ const outlines = { thaw: ThawMark, floe: FloeMark };
 // Each product's own page.
 const pages: Record<ProductSlug, string> = { thaw: '/', floe: '/floe' };
 
-/** Whose page an address is: Floe's own pages, changelog and docs are Floe's, the rest Thaw's. */
-function productAt(pathname: string): ProductSlug {
+/**
+ * Whose page an address is: Floe's own pages, changelog and docs are Floe's, Punkto's front page
+ * is Punkto's, the rest Thaw's.
+ */
+function productAt(pathname: string): HeaderProduct {
+  if (punktoPaths.has(pathname)) return 'punkto';
   const floes = ['/floe', changelogUrl('floe'), `${docsRoute}/floe`];
   return floes.some((start) => pathname === start || pathname.startsWith(`${start}/`))
     ? 'floe'
@@ -40,12 +46,14 @@ function productAt(pathname: string): ProductSlug {
 export function ProductName({ className }: ComponentProps<'a'>) {
   const pathname = usePathname();
   const current = productAt(pathname);
-  const Outline = pathname.startsWith(docsRoute) ? outlines[current] : null;
+  if (current === 'punkto') return <PunktoName className={className} />;
+  // The docs' front page (/docs) is one of the site's own pages, with the icon they have.
+  const Outline = pathname.startsWith(`${docsRoute}/`) ? outlines[current] : null;
   return (
     <Link
       href={pages[current]}
       aria-label={`${products[current].name}, home`}
-      className={`tap -mx-2 px-2 py-1.5 underline-offset-4 [&:hover>span]:underline ${className ?? ''}`}
+      className={`${nameLink} ${className ?? ''}`}
     >
       {Outline ? (
         <Outline className="size-6" />
@@ -68,6 +76,24 @@ export function ProductName({ className }: ComponentProps<'a'>) {
           </span>
         ))}
       </span>
+    </Link>
+  );
+}
+
+const nameLink = 'tap -mx-2 px-2 py-1.5 underline-offset-4 [&:hover>span]:underline';
+
+/** Punkto's name: its icon as the theme has it, which no season changes. */
+function PunktoName({ className }: { className?: string }) {
+  return (
+    <Link href="/punkto" aria-label="Punkto, home" className={`${nameLink} ${className ?? ''}`}>
+      <Image src={punktoIconLight} alt="" width={24} className="size-6 dark:hidden" />
+      <Image
+        src={punktoIconDark}
+        alt=""
+        width={24}
+        className="punkto-tile hidden size-6 dark:block"
+      />
+      <span className="font-display text-base font-semibold tracking-tight">Punkto</span>
     </Link>
   );
 }

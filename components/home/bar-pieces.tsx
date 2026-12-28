@@ -18,25 +18,37 @@ type Sections = MenuBarModel['sections'];
 // Long enough to see a bar as it was before it changes.
 export const looksFor = 1600;
 
-/** Whether the window is a phone's: its bar has no room beside the menus. */
-export function useNarrow() {
-  const [narrow, setNarrow] = useState(false);
+// One turn of the light round the search field, as home.css times it.
+const beamTurn = 3200;
+
+/** Whether the window is no wider than this many pixels. */
+function useWithin(width: number) {
+  const [within, setWithin] = useState(false);
   useEffect(() => {
-    const query = window.matchMedia('(max-width: 639px)');
-    const update = () => setNarrow(query.matches);
+    const query = window.matchMedia(`(max-width: ${width}px)`);
+    const update = () => setWithin(query.matches);
     update();
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
-  }, []);
-  return narrow;
+  }, [width]);
+  return within;
 }
+
+/** Whether the window is a phone's: its bar has no room beside the menus. */
+export const useNarrow = () => useWithin(639);
+
+/**
+ * Whether the window is narrower than a desktop's. A bar that wide cannot hold an app's menus
+ * and every item it has, words and all, so what is hidden opens in the Thaw Bar.
+ */
+export const useTight = () => useWithin(1023);
 
 export const profiles: { name: string; sections: Sections; look: Appearance }[] = [
   {
     name: 'Work',
     sections: {
-      visible: ['dockdoor', 'thaw-text-input', 'shottr', 'thaw', 'control-center', 'clock'],
-      hidden: ['flux', 'thaw-time-machine', 'floe', 'droppy', 'wifi'],
+      visible: ['dockdoor', 'ollama', 'omniwm', 'thaw', 'control-center', 'clock'],
+      hidden: ['github', 'claude', 'floe', 'droppy', 'wifi'],
       alwaysHidden: [],
     },
     look: { ...whole, tint: 'gradient', color: 1 },
@@ -44,8 +56,8 @@ export const profiles: { name: string; sections: Sections; look: Appearance }[] 
   {
     name: 'Personal',
     sections: {
-      visible: ['flux', 'wifi', 'thaw', 'control-center', 'clock'],
-      hidden: ['thaw-time-machine', 'dockdoor', 'thaw-text-input', 'shottr', 'floe', 'droppy'],
+      visible: ['github', 'wifi', 'thaw', 'control-center', 'clock'],
+      hidden: ['claude', 'dockdoor', 'ollama', 'omniwm', 'floe', 'droppy'],
       alwaysHidden: [],
     },
     look: { ...whole, tint: 'gradient', color: 3 },
@@ -74,18 +86,46 @@ const searchable = (Object.keys(sectionNames) as SectionId[])
   .sort((a, b) => Number(a.section === 'visible') - Number(b.section === 'visible'));
 
 /** Thaw's search over the items of the bar, with the light that circles its field. */
-export function SearchPiece() {
-  const [query, setQuery] = useState('');
+export function SearchPiece({
+  typed,
+}: {
+  /** What the page types into the field for the visitor, who can type over it. */
+  typed?: string;
+}) {
+  const [query, setQuery] = useState(typed ?? '');
+  // The page's own typing takes the field when it changes. Once the visitor has typed, the
+  // field is theirs until the page has nothing left in it, which is where the scene ends.
+  const [own, setOwn] = useState(false);
+  const [last, setLast] = useState(typed);
+  if (typed !== last) {
+    setLast(typed);
+    if (!typed) setOwn(false);
+    if (!own) setQuery(typed ?? '');
+  }
+  // The light goes round while the page types, and for one turn after.
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    if (!typed || own) {
+      setTyping(false);
+      return;
+    }
+    setTyping(true);
+    const timer = setTimeout(() => setTyping(false), beamTurn);
+    return () => clearTimeout(timer);
+  }, [typed, own]);
   const wanted = query.trim().toLowerCase();
   const found = searchable.filter(({ id }) => barItems[id].name.toLowerCase().includes(wanted));
   return (
     <div className="home-search">
-      <label className="home-search-field home-beam">
+      <label className="home-search-field home-beam" data-live={typing || undefined}>
         <Search aria-hidden className="size-4 flex-none opacity-70" />
         <input
           type="search"
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            setOwn(true);
+            setQuery(event.target.value);
+          }}
           placeholder="Search menu bar items…"
           aria-label="Search menu bar items"
           autoComplete="off"

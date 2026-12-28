@@ -58,7 +58,12 @@ export default function ThawSucksPage() {
           <h2 className="flex items-center gap-4 text-[clamp(1.25rem,3.6vw,1.6rem)] leading-snug font-normal tracking-[-0.025em] text-(--punkto-strong)">
             {/* The site's theme picks the icon, so both are drawn; unpreloaded, the hidden one isn't fetched. */}
             <Image src={iconLight} width={56} alt="" className="size-14 dark:hidden" />
-            <Image src={iconDark} width={56} alt="" className="hidden size-14 dark:block" />
+            <Image
+              src={iconDark}
+              width={56}
+              alt=""
+              className="punkto-tile hidden size-14 dark:block"
+            />
             Meet Punkto.
           </h2>
 
