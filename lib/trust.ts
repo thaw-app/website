@@ -43,13 +43,14 @@ export const labelled = (label: string) => (/[?:]$/.test(label) ? label : `${lab
 
 // Punkto has no docs of its own yet, so these lines are written here, from its code in
 // Thaw's repo (packages/Punkto): PunktoAccessibility.swift for the grant, its Privacy page
-// for what it reads, PunktoModel+OverrideIndicator.swift and the 0.2.0 notes for the one file
-// it asks for, and SUFeedURL in its Info.plist for where it checks for updates. Punkto's
-// panel and its Privacy section open this page, so it has to stay true to each release.
+// for what it reads, PunktoOverrideIndicator.swift and PunktoModel+OverrideIndicator.swift
+// for the one setting it changes and the file it asks for, and SUFeedURL in its Info.plist
+// for where it checks for updates. Punkto's panel and its Privacy section open this page,
+// so it has to stay true to each release.
 export const punktoTrust = [
   'Punkto is Thaw at its smallest, and needs the same access to move menu bar items. From macOS 27.3 that is **System & App Protection Override**, where you add Punkto yourself with **+**. A grant limited to chosen apps is not enough, because Punkto reads every app’s items.',
   'It also reads the menu bar layout table and, with Native hiding, Control Center’s app list. What it reads stays on your Mac.',
-  'From Punkto 0.2, a switch keeps the System & App Protection Override indicator hidden. If you turn it on, Punkto asks you to pick one file, `com.apple.universalaccess.plist`, and gets access to that file only. Full Disk Access works too.',
+  'It changes one macOS setting, and only if you turn on **Hide the Protection Override Indicator**: each app’s switch for that Live Activity, in `com.apple.universalaccess.plist`. That needs the file, which you pick, or Full Disk Access. Turning it off puts your own choices back.',
   'It goes online only to check for updates, at `updates.thaw.run`.',
 ];
 
