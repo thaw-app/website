@@ -15,7 +15,7 @@ export const punktoViewport: Viewport = { themeColor: '#0a0f0e' };
 /**
  * What Punkto's pages stand in: the site's header with Punkto's name and pages in it, and the
  * site's foot with Punkto's. Its front page, its changelog and its trust page each have it as
- * their layout. It has no news over it and no papel picado: neither is Punkto's.
+ * their layout. It has no papel picado, which is not Punkto's.
  */
 export function PunktoFrame({ children }: { children: ReactNode }) {
   return (

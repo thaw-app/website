@@ -32,6 +32,7 @@ import {
   floeWorksWith,
 } from '@/lib/floe-features';
 import floeRequests from '@/lib/floe-roadmap-requests.json';
+import { type ForPage, forPages, forVersions } from '@/lib/for-pages';
 import { installFacts, installWays } from '@/lib/install';
 import { markdownLink } from '@/lib/markdown-link';
 import { privacyFacts, privacyOthers } from '@/lib/privacy';
@@ -380,6 +381,21 @@ function callsPage() {
   );
 }
 
+function forPage({ page: name, moments, how, facts }: ForPage) {
+  return page(
+    sitePages[name].title.replace(/\.$/, ''),
+    sitePages[name].shared,
+    moments.map((moment) => `- **${moment.name}.** ${moment.text}`),
+    `## ${how}`,
+    facts.map(
+      (fact) =>
+        `- **${fact.name}.** ${fact.said}${fact.more ? ` ${link(fact.more.text, fact.more.href)}.` : ''}`,
+    ),
+    `${forVersions.said} ${link(forVersions.more.text, forVersions.more.href)}.`,
+    `${link('Install Thaw', '/#install')}.`,
+  );
+}
+
 function anatomyPage() {
   return page(
     sitePages.anatomy.title.replace(/\.$/, ''),
@@ -519,6 +535,7 @@ const pages: Record<string, () => string | Promise<string>> = {
   '/features': featuresPage,
   '/floe/features': floeFeaturesPage,
   '/for/calls': callsPage,
+  ...Object.fromEntries(Object.values(forPages).map((each) => [each.href, () => forPage(each)])),
   '/trust': () => trustPage('thaw'),
   '/trust/punkto': () => trustPage('punkto'),
   '/trust/website': () => trustPage('website'),

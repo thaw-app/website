@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { CopyCommand } from '@/components/copy-command';
 import { MovingPicture } from '@/components/home/moving-picture';
+import { ProductFacts } from '@/components/product-facts';
 import { latestStable } from '@/lib/releases';
 import { compact, type ProductSlug, products } from '@/lib/shared';
 
@@ -40,10 +41,9 @@ export function HomeHero({
 }) {
   const { name } = products[product];
   const stable = latestStable(product);
-  // Thaw's cover carries its title, one sentence and the two ways to get it: the release is in
-  // the news over the header, and the terms and the numbers in the page's foot. Floe's is the
-  // same: its release and what to know first are where it is installed, and its terms in the
-  // page's foot. What a fuller cover holds is still below, for a product whose cover is not spare.
+  // Thaw's cover carries its title, one sentence, the two ways to get it and one line of what
+  // is fetched (product-facts.tsx): the terms and the numbers are in the page's foot. Floe's is
+  // the same. What a fuller cover holds is still below, for a product whose cover is not spare.
   // const spare: boolean = product === 'thaw';
   const spare: boolean = product === 'thaw' || product === 'floe';
   return (
@@ -86,6 +86,7 @@ export function HomeHero({
               <CopyCommand commands={commands} />
             </div>
           </div>
+          <ProductFacts product={product} />
           {!spare && <p className="max-w-lg text-fd-muted-foreground text-pretty">{terms}</p>}
           {!spare && proof && proof.length > 0 && (
             <Link href="/community" className="home-proof tap">

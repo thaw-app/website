@@ -1,6 +1,8 @@
 import type * as PageTree from 'fumadocs-core/page-tree';
+import { forPages } from '@/lib/for-pages';
 import { feedUrl } from '@/lib/releases';
 import { changelogUrl, type ProductSlug, products, siteUrl } from '@/lib/shared';
+import { sitePages as siteLabels } from '@/lib/site-pages';
 import { source } from '@/lib/source';
 
 type Link = [title: string, path: string, about: string];
@@ -72,6 +74,9 @@ const optional: Link[] = [
     '/for/calls',
     'How Zen Mode keeps hidden menu bar items out of a call, what turns it on, and what it cannot detect.',
   ],
+  ...Object.values(forPages).map(
+    ({ page, href, holds }): Link => [siteLabels[page].label, href, holds],
+  ),
   [
     'Thaw trust center',
     '/trust',

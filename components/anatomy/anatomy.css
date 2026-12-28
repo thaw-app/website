@@ -631,13 +631,9 @@ path.an-fine {
       gap: 0 2rem;
     }
 
-    :root:has(.site-news):not(.news-closed) .anatomy {
-      --news: 2.75rem;
-    }
-
     .anatomy-head {
       grid-area: 1 / 1;
-      min-height: calc(100svh - 3.5rem - var(--page-top) - var(--news, 0rem));
+      min-height: calc(100svh - 3.5rem - var(--page-top));
       padding-bottom: 0;
     }
 
@@ -648,7 +644,7 @@ path.an-fine {
     .anatomy-figure {
       top: 0;
       grid-area: 1 / 2 / span 2;
-      height: calc(100svh - var(--news, 0rem));
+      height: 100svh;
       margin: calc(-3.5rem - var(--page-top)) calc(var(--page-inset) * -1) 0 -3rem;
       padding: 3.5rem min(2rem, var(--page-inset)) 0 1rem;
       background: none;

@@ -201,24 +201,6 @@
     transform: none;
   }
 
-  /* The news over the header has no place on a desktop either, and would be gone by the
-     time the header is there. It takes no room, and shows itself to the keyboard as well. */
-  html:root:has(.home-cover[data-bar="true"]) .site-news {
-    position: absolute;
-    z-index: 41;
-    inset: 0 0 auto;
-    transform: translateY(-100%);
-  }
-
-  html:root:has(.home-cover[data-bar="true"]) .site-news:has(:focus-visible) {
-    transform: none;
-  }
-
-  /* So the cover is the whole window, with no line of news to leave room for. */
-  html:root:has(.home-cover[data-bar="true"]) .home-with-desk .home-hero {
-    --news: 0rem;
-  }
-
   /* The bar is at the top of the window, and the header pushes it down as it comes. */
   .home-cover[data-bar="true"] .home-bar {
     transform: translateY(max(0rem, var(--home-h) * 3.5rem - min(1, var(--home-p) * 1.6) * 4.5rem));
@@ -230,41 +212,19 @@
   }
 
   /* A pointer held at the top edge of the window brings the header out as well (desktop-cover.tsx),
-     and the news with it, to be read and closed: the header is under the news, and the bar
-     under both. The news is the page's and leaves as the page is scrolled, so the header
-     takes its room back at the pace of the page: 90px is where desktop-cover.tsx has the header
-     all there. They slide for a pointer and not for the page, which moves them itself. */
-  html:root:has(.home-cover[data-bar="true"]) {
-    --home-news: 0rem;
-  }
-
-  html:root:has(.site-news):not(.news-closed):has(.home-cover[data-bar="true"]) {
-    --home-news: 2.75rem;
-  }
-
-  html:root:has(.home-cover[data-bar="true"][data-head]) :is(#nd-nav, .site-news),
+     with the bar under it. They slide for a pointer and not for the page, which moves them
+     itself. */
+  html:root:has(.home-cover[data-bar="true"][data-head]) #nd-nav,
   html:root:has(#nd-nav) .home-cover[data-bar="true"][data-head] .home-bar {
     transition: transform 0.2s ease-out;
   }
 
   html:root:has(.home-cover[data-bar="true"][data-head="in"]) #nd-nav {
-    transform: translateY(max(0px, var(--home-news) - var(--home-h) * 90px));
-  }
-
-  html:root:has(.home-cover[data-bar="true"][data-head="in"]) .site-news {
     transform: none;
   }
 
   html:root:has(#nd-nav) .home-cover[data-bar="true"][data-head="in"] .home-bar {
-    transform: translateY(
-      max(
-        0rem,
-        3.5rem +
-        max(0px, var(--home-news) - var(--home-h) * 90px) -
-        min(1, var(--home-p) * 1.6) *
-        4.5rem
-      )
-    );
+    transform: translateY(max(0rem, 3.5rem - min(1, var(--home-p) * 1.6) * 4.5rem));
   }
 }
 

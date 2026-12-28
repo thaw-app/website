@@ -405,7 +405,10 @@ test('the home says what Thaw is in two named columns, each line leading to wher
   await expect(block).not.toContainText('Screen Recording');
   await expect(block).not.toContainText('pointer');
   for (const [text, href] of facts) {
-    await expect(page.getByRole('link', { name: text, exact: true })).toHaveAttribute('href', href);
+    await expect(block.getByRole('link', { name: text, exact: true })).toHaveAttribute(
+      'href',
+      href,
+    );
   }
   for (const [, href, proof] of facts) {
     const response = await page.request.get(href);
@@ -681,8 +684,9 @@ test('Floe’s page shows the launcher in one desktop and the rest in small piec
     features
       .locator('.home-scene')
       .filter({ has: page.getByRole('heading', { name, exact: true }) });
-  // The launcher, which a wide window shows in the cover's desktop, and four small ones.
-  await expect(features.locator('.home-scene')).toHaveCount(5);
+  // The launcher and the extensions, which a wide window shows in the cover's desktop, then
+  // Thaw's actions and three small ones.
+  await expect(features.locator('.home-scene')).toHaveCount(6);
   await expect(features.getByRole('heading', { name: 'The basics, built in' })).toBeVisible();
 
   // The launcher answers to what is typed, a quicklink's keyword included. A wide window
@@ -707,13 +711,34 @@ test('Floe’s page shows the launcher in one desktop and the rest in small piec
   await shortcut.click();
   await expect(field).toBeFocused();
 
+  // Extensions are the desktop's last step in a wide window, where the launcher has shut,
+  // and a scene of their own on a phone.
+  if (!isMobile) {
+    const cover = page.locator('.home-cover');
+    await expect
+      .poll(
+        async () => {
+          await page.mouse.wheel(0, 100);
+          return cover.getAttribute('data-step');
+        },
+        { intervals: [100] },
+      )
+      .toBe('3');
+    await expect(cover.getByRole('heading', { name: 'Runs Raycast extensions' })).toBeVisible();
+    await expect(field).toBeHidden();
+  }
   // A row of settings is the app's own, and its switch moves.
-  const raycast = scene('Runs Raycast extensions').getByRole('switch', {
+  const extensions = isMobile ? scene('Runs Raycast extensions') : search;
+  const raycast = extensions.getByRole('switch', {
     name: 'Include extensions installed in Raycast',
   });
   await expect(raycast).toHaveAttribute('aria-checked', 'true');
   await raycast.click();
   await expect(raycast).toHaveAttribute('aria-checked', 'false');
+  // Thaw's actions are under the desktop at any width, in a launcher that has searched for it.
+  await expect(scene('Thaw').locator('.floe-found').getByRole('listitem').first()).toContainText(
+    'Toggle hidden menu bar items',
+  );
   await expect(
     scene('Ask AI').getByRole('switch', { name: 'Only use AI that runs on this Mac' }),
   ).toBeVisible();
@@ -1012,6 +1037,117 @@ test('the headings of the docs are the header’s, and the site’s pages come o
   await expect(site).toHaveCount(0);
 });
 
+test('the notch page shows the hidden items in each of their three places', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/for/notch');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'The notch is hiding your icons.',
+  );
+  const notch = page.getByRole('region', { name: 'Where the hidden items show.' });
+  const thawBar = notch.locator('.home-thawbar-bar');
+  const panel = notch.locator('.home-thawbar-panel');
+  await expect(thawBar).toHaveAttribute('data-open', 'true');
+  await expect(panel).toHaveAttribute('data-layout', 'row');
+  await notch.getByRole('button', { name: 'Grid' }).click();
+  await expect(panel).toHaveAttribute('data-layout', 'grid');
+
+  await notch.getByRole('button', { name: 'In the menu bar' }).click();
+  await expect(thawBar).toHaveAttribute('data-open', 'false');
+  await expect(notch.locator('[data-section="kept"] [data-id="github"]')).toBeVisible();
+
+  await notch.getByRole('button', { name: 'In the notch', exact: true }).click();
+  await expect(notch.locator('.droppy-notch')).toHaveAttribute('data-open', 'items');
+  await expect(thawBar).toHaveAttribute('data-open', 'false');
+
+  // A layout is the Thaw Bar's alone, so choosing one goes back to it.
+  await notch.getByRole('button', { name: 'Column' }).click();
+  await expect(panel).toHaveAttribute('data-layout', 'column');
+  await expect(thawBar).toHaveAttribute('data-open', 'true');
+  await expect(notch.getByRole('button', { name: 'Below the notch' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  // Droppy's own page for its Thaw Droplet, at the address the project's data has for it.
+  await expect(page.getByRole('link', { name: 'Droppy’s Thaw Droplet' })).toHaveAttribute(
+    'href',
+    'https://getdroppy.app/droplets#thaw',
+  );
+});
+
+test('the keyboard page finds an item by its name, by a letter and with the arrow keys', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/for/keyboard');
+  const keys = page.getByRole('region', { name: 'Every item is a few keys away.' });
+  await keys.locator('.for-piece').scrollIntoViewIfNeeded();
+  // The page types the name of an item that is hidden, and search finds it.
+  await expect(keys.getByLabel('Search menu bar items')).toHaveValue('git');
+  await expect(keys.locator('.home-search li')).toHaveText(['GitHubHidden']);
+
+  // Each item the bar shows gets a letter, home row first, and typing one clicks its item.
+  await keys.getByRole('button', { name: 'By letter', exact: true }).click();
+  const letters = keys.locator('.for-letter');
+  await expect(letters.first()).toContainText('A');
+  const first = (await letters.first().locator('.sr-only').textContent())?.trim();
+  await page.keyboard.press('a');
+  await expect(keys.getByRole('status')).toHaveText(`Thaw clicks ${first}`);
+  await expect(letters).toHaveCount(0);
+  // Any other key puts the letters away, and so does opening the Thaw Bar.
+  await keys.getByRole('button', { name: 'Press the shortcut' }).click();
+  await expect(letters.first()).toBeVisible();
+  await keys.locator('.home-scene-bar [data-id="thaw"]').click();
+  await expect(letters).toHaveCount(0);
+
+  // In Layout the arrows go from item to item, and move one only with Option held.
+  await keys.getByRole('button', { name: 'Layout', exact: true }).click();
+  const shown = keys.locator('.home-layout [data-bar="visible"] [data-item]');
+  await keys.locator('.home-layout [data-item="droppy"]').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(keys.locator('.home-layout [data-item="wifi"]')).toBeFocused();
+  await expect(shown.nth(1)).toHaveAttribute('data-item', 'droppy');
+  await page.keyboard.press('Alt+ArrowLeft');
+  await expect(shown.nth(1)).toHaveAttribute('data-item', 'wifi');
+  // The menu bar over it follows.
+  await expect(
+    keys.locator('.home-scene-bar [data-section="visible"] [data-id]').nth(1),
+  ).toHaveAttribute('data-id', 'wifi');
+});
+
+test('a Focus switches the profile, and its end brings the display’s back', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/for/profiles');
+  const profiles = page.getByRole('region', { name: 'One for work, one for after.' });
+  const first = profiles.locator('.home-scene-bar [data-section="visible"] [data-id]').first();
+  await expect(profiles.getByRole('status')).toHaveText('Personal profile');
+  await expect(first).toHaveAttribute('data-id', 'github');
+
+  await profiles.getByRole('button', { name: 'Turn on Work Focus' }).click();
+  await expect(profiles.getByRole('status')).toHaveText('Work profile');
+  await expect(first).toHaveAttribute('data-id', 'dockdoor');
+
+  await profiles.getByRole('button', { name: 'Turn off Work Focus' }).click();
+  await expect(profiles.getByRole('status')).toHaveText('Personal profile');
+  await expect(first).toHaveAttribute('data-id', 'github');
+  await expect(profiles.getByRole('button', { name: 'Work Focus off' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});
+
+test('the features page leads to each page on Thaw in one situation', async ({ page }) => {
+  await page.goto('/features');
+  const pages = page.getByRole('navigation', { name: 'Thaw in one situation' });
+  for (const [name, path] of [
+    ['Thaw on a call', '/for/calls'],
+    ['Thaw and the notch', '/for/notch'],
+    ['Thaw from the keyboard', '/for/keyboard'],
+    ['Thaw at work and at home', '/for/profiles'],
+  ]) {
+    await expect(pages.getByRole('link', { name }), path).toHaveAttribute('href', path);
+  }
+});
+
 test('the pages a visitor moves between all answer', async ({ page }) => {
   for (const path of [
     '/',
@@ -1025,6 +1161,9 @@ test('the pages a visitor moves between all answer', async ({ page }) => {
     '/trust/website',
     '/trust/website',
     '/for/calls',
+    '/for/notch',
+    '/for/keyboard',
+    '/for/profiles',
     '/features',
     '/community',
     '/roadmap',
@@ -1352,8 +1491,7 @@ test('with motion reduced the paper hangs still, and the close button is a stop 
     await page.waitForTimeout(800);
     expect((await strip.screenshot()).equals(first)).toBe(true);
   }).toPass({ timeout: 20000 });
-  // Tab order: the news line's link and close button come before the strip's.
-  for (let i = 0; i < 4; i++) await page.keyboard.press('Tab');
+  for (let i = 0; i < 2; i++) await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Close the papel picado' })).toBeFocused();
 });
 
@@ -1485,31 +1623,22 @@ test('the short string is real paper, over a product’s own page, and stays clo
   await expect(page.locator('.papel-strip')).toBeHidden();
 });
 
-test('the news says Thaw 3 is out, over Thaw’s and Floe’s pages, and stays closed once closed', async ({
+test('each product’s page has its own name in the tab, no news over it, and says under its download what is fetched', async ({
   page,
 }) => {
-  for (const path of ['/', '/floe']) {
+  for (const [path, title, facts] of [
+    ['/', /^Thaw: /, /^v\d+\.\d+\.\d+ · \d+\.\d MB download · macOS 15 to 27 · free · GPL-3\.0$/],
+    [
+      '/floe',
+      /^Floe: /,
+      /^v\d+\.\d+\.\d+ · \d+\.\d MB download · macOS 26 or later · free · AGPL-3\.0$/,
+    ],
+  ] as const) {
     await page.goto(path);
-    await expect(page.locator('.site-news')).toContainText('Thaw 3 is out.');
+    await expect(page).toHaveTitle(title);
+    await expect(page.locator('.site-news')).toHaveCount(0);
+    await expect(page.locator('.home-hero .product-facts')).toHaveText(facts);
   }
-  await page.goto('/docs/thaw');
-  await expect(page.locator('.site-news')).toHaveCount(0);
-  await page.goto('/');
-  await bringHeaderOut(page);
-  await page.locator('.site-news').getByRole('link', { name: 'What’s new' }).click();
-  await expect(page).toHaveURL(/\/changelog\/3\.0\.0$/);
-  await page.goto('/');
-  await bringHeaderOut(page);
-  await page.getByRole('button', { name: 'Close the news about Thaw 3' }).click();
-  await expect(page.locator('.site-news')).toHaveCount(0);
-  // Floe's pages are another layout, reached without a reload.
-  await bringHeaderOut(page);
-  await page.locator('a[href="/floe"]:visible').first().click();
-  await expect(page).toHaveURL(/\/floe$/);
-  await expect(page.locator('.site-news')).toBeHidden();
-  await page.reload();
-  await expect(page.locator('h1')).toBeVisible();
-  await expect(page.locator('.site-news')).toBeHidden();
 });
 
 test('Christmas runs from December 12 to January 6, with snow round each icon that takes no clicks', async ({
@@ -2293,6 +2422,9 @@ test('AI tools get each page as Markdown, a Markdown not-found, and a skill', as
     '/trust',
     '/trust/punkto',
     '/for/calls',
+    '/for/notch',
+    '/for/keyboard',
+    '/for/profiles',
     '/built-with',
     '/changelog/2.1.0',
   ]) {

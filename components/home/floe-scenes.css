@@ -308,9 +308,32 @@
   height: 20.75rem;
 }
 
-/* After a jump the launcher is as the page has it, with nothing left to open or shut. */
-.home[data-tone="floe"] .home-cover[data-jump] .floe-launcher {
+/* The settings of the last step are glass too, and each part of them is faded by itself, as
+   the pieces of Thaw's desktop are (cover.css). */
+.home[data-tone="floe"] .home-desk-piece .floe-settings :is(h4, .floe-group, .floe-group-foot) {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.home[data-tone="floe"]
+  .home-desk-piece[data-current="true"]
+  .floe-settings
+  :is(h4, .floe-group, .floe-group-foot) {
+  opacity: 1;
+}
+
+/* After a jump the launcher is as the page has it, with nothing left to open or shut, and
+   the settings with nothing left to fade. */
+.home[data-tone="floe"]
+  .home-cover[data-jump]
+  :is(.floe-launcher, .floe-settings :is(h4, .floe-group, .floe-group-foot)) {
   transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home[data-tone="floe"] .home-desk-piece .floe-settings :is(h4, .floe-group, .floe-group-foot) {
+    transition: none;
+  }
 }
 
 /* And is gone with the desktop, however the page left it: from its first step to the head of

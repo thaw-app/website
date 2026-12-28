@@ -20,6 +20,7 @@ const features: FloeSceneFeatures = {
   apps: told('Your own apps'),
   ai: told('Ask AI'),
   privacy: told('Private'),
+  thaw: worksWith('Thaw'),
 };
 
 /** What Floe does: a scene for each thing it leads with, as Thaw's page had (features.tsx).
@@ -49,9 +50,10 @@ function worksWith(name: string): SceneFeature {
   return { title: item.name, detail: item.how };
 }
 
-// What the desktop shows by itself: each is something the launcher finds, and none is a
-// setting. Extensions are not among them, as the demo's launcher has none to list.
-const shown = [features.search, also('Quicklinks'), worksWith('Thaw')] as const;
+// What the desktop shows by itself: two things the launcher finds, and the extensions it
+// runs, which are what the cover leads with. The demo's launcher has none to list, so that
+// step shows the settings Floe has for them. Thaw's actions are a scene under the desktop.
+const shown = [features.search, also('Quicklinks'), features.extensions] as const;
 
 /**
  * What Floe does, on the scheme of Thaw's page: the cover turns into a desktop where Floe

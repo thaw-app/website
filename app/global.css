@@ -2726,8 +2726,7 @@ h1.font-display {
 /* Papel picado, or what it stands in for: lib/season.ts sets the attribute before the first paint. */
 :root:not([data-papel]) .in-season,
 :root[data-papel] .off-season,
-:root.papel-closed .papel-strip,
-:root.news-closed .site-news {
+:root.papel-closed .papel-strip {
   display: none;
 }
 
@@ -2940,6 +2939,15 @@ h1.font-display {
 
 /* Punkto's icon by night is a black tile, and so is the page under it: a hairline of light round
    the tile's own shape, so it is seen. */
+/* What a download fetches, in one line under its button (components/product-facts.tsx), in the
+   type Punkto's page has for it. */
+.product-facts {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--color-fd-muted-foreground);
+}
+
 .punkto-tile {
   filter: drop-shadow(0 0 0.5px rgb(255 255 255 / 0.7))
     drop-shadow(0 0 0.5px rgb(255 255 255 / 0.35));

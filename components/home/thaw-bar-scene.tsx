@@ -12,6 +12,7 @@ import {
 import { BarItemView } from '@/components/desktop/bar-item';
 import { MenuBar } from '@/components/desktop/menu-bar';
 import { barItems, initialMenuBar, menuBarReducer } from '@/components/desktop/menu-bar-model';
+import type { Appearance } from '@/components/desktop/model';
 import { Segments } from './bar-pieces';
 import { whole } from './moments';
 import { Scene, useSeen } from './scene';
@@ -68,17 +69,46 @@ function shapeOf(bar: HTMLElement): Shape {
   };
 }
 
+/** The Thaw Bar's layouts as one of the scenes on Thaw's front page. */
+export function ThawBarScene() {
+  const piece = useRef<HTMLDivElement>(null);
+  const seen = useSeen(piece);
+  return (
+    <Scene feature={feature} kind="small" piece={piece}>
+      <ThawBarPiece seen={seen} />
+    </Scene>
+  );
+}
+
+/** Where the hidden items show: in the Thaw Bar, in the menu bar on the left, or in the notch. */
+export type ThawBarPlace = 'bar' | 'left' | 'notch';
+
 /**
  * The Thaw Bar in each of its layouts, with or without the names under its icons, under a
  * menu bar whose dot opens and closes it. It moves as the app's does: the glass grows out of
  * the menu bar and goes back quicker than it came (PanelMorph.swift), one shape becomes the
  * next with its items carried along, and the highlight slides from icon to icon.
  */
-export function ThawBarScene() {
-  const piece = useRef<HTMLDivElement>(null);
+export function ThawBarPiece({
+  seen,
+  appearance = whole,
+  place = 'bar',
+  names = true,
+  onLayout,
+}: {
+  /** Whether the piece has come into view, which starts its tour of the layouts. */
+  seen: boolean;
+  appearance?: Appearance;
+  /** Where the hidden items show. Anywhere but in the Thaw Bar, it is put away. */
+  place?: ThawBarPlace;
+  /** Whether names under the icons are offered. */
+  names?: boolean;
+  /** Called when the visitor chooses a layout, which is the Thaw Bar's alone. */
+  onLayout?: () => void;
+}) {
   const bar = useRef<HTMLDivElement>(null);
   const was = useRef<Shape>(undefined);
-  const seen = useSeen(piece);
+  const open = place === 'bar';
   const [model, dispatch] = useReducer(menuBarReducer, {
     ...initialMenuBar,
     thawBar: true,
@@ -146,24 +176,31 @@ export function ThawBarScene() {
     keep();
     change();
     dispatch({ type: 'set', change: { hiddenShown: true } });
+    onLayout?.();
   };
 
   return (
-    <Scene feature={feature} kind="small" piece={piece}>
-      <div className="home-scene-bar" data-shown={model.hiddenShown} data-notch="false">
+    <>
+      <div
+        className="home-scene-bar"
+        data-shown={model.hiddenShown}
+        data-notch={appearance.shape === 'notch'}
+      >
         <MenuBar
           model={model}
           dispatch={dispatch}
-          appearance={whole}
+          appearance={appearance}
           showIcon
           hideMenus={false}
           settingsOpen={false}
           onMenu={toggle}
+          inNotch={place === 'notch'}
+          keptLeft={place === 'left'}
         />
       </div>
       <div className="home-thawbar-room">
         <div className="home-thawbar-stage">
-          <div ref={bar} className="home-thawbar-bar" data-open={model.hiddenShown}>
+          <div ref={bar} className="home-thawbar-bar" data-open={open && model.hiddenShown}>
             <span
               aria-hidden
               className="home-thawbar-glass menu-glass absolute"
@@ -185,7 +222,7 @@ export function ThawBarScene() {
               className="home-thawbar-panel"
               data-layout={layout}
               data-named={named}
-              aria-hidden={!model.hiddenShown}
+              aria-hidden={!(open && model.hiddenShown)}
               aria-label="Thaw Bar"
               style={{ '--columns': columns } as CSSProperties}
               onPointerLeave={() => setLit(undefined)}
@@ -218,21 +255,23 @@ export function ThawBarScene() {
               choose: () => choose(() => setLayout(id)),
             }))}
           />
-          <div className="home-thawbar-names">
-            <Segments
-              name="Names"
-              options={[
-                {
-                  label: 'Names below icons',
-                  on: named,
-                  choose: () => choose(() => setNamed(!named)),
-                },
-              ]}
-            />
-            <span className="home-scene-beta">3.1 beta</span>
-          </div>
+          {names && (
+            <div className="home-thawbar-names">
+              <Segments
+                name="Names"
+                options={[
+                  {
+                    label: 'Names below icons',
+                    on: named,
+                    choose: () => choose(() => setNamed(!named)),
+                  },
+                ]}
+              />
+              <span className="home-scene-beta">3.1 beta</span>
+            </div>
+          )}
         </div>
       </div>
-    </Scene>
+    </>
   );
 }

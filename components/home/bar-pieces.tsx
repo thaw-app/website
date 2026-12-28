@@ -2,12 +2,15 @@
 
 import { Search } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import { BarItemView } from '@/components/desktop/bar-item';
+import { type Badges, MenuBar, ThawBar } from '@/components/desktop/menu-bar';
 import {
   barItems,
   initialMenuBar,
+  type MenuBarAction,
   type MenuBarModel,
+  menuBarReducer,
   type SectionId,
 } from '@/components/desktop/menu-bar-model';
 import { type Appearance, tints } from '@/components/desktop/model';
@@ -42,6 +45,69 @@ export const useNarrow = () => useWithin(639);
  * and every item it has, words and all, so what is hidden opens in the Thaw Bar.
  */
 export const useTight = () => useWithin(1023);
+
+/** A scene's own menu bar: the phone's opens its hidden items in the Thaw Bar. */
+export function useBar(start: Partial<MenuBarModel>, tight = false) {
+  const narrow = useNarrow();
+  const [model, dispatch] = useReducer(menuBarReducer, { ...initialMenuBar, ...start });
+  const thawBar = start.thawBar || narrow || tight;
+  return { model: { ...model, thawBar }, dispatch, narrow };
+}
+
+export function Bar({
+  model,
+  act,
+  appearance = whole,
+  quiet = false,
+  menus = false,
+  long = false,
+  inNotch = false,
+  badges,
+  keptLeft = false,
+}: {
+  model: MenuBarModel;
+  act: (action: MenuBarAction) => void;
+  appearance?: Appearance;
+  /** Whether the app menus step aside for what the bar says. */
+  quiet?: boolean;
+  /** Whether the bar has an app's menus, and not only its name. */
+  menus?: boolean;
+  /** Whether its items are words, which a phone has to draw smaller to fit. */
+  long?: boolean;
+  /** Whether Droppy shows the hidden items in the notch, in place of the Thaw Bar. */
+  inNotch?: boolean;
+  /** The Dock badges of some items' apps. */
+  badges?: Badges;
+  /** Whether the hidden items are in the menu bar itself, on the left, in place of the Thaw Bar. */
+  keptLeft?: boolean;
+}) {
+  return (
+    <div
+      className="home-scene-bar"
+      data-menus={menus || undefined}
+      data-long={long || undefined}
+      data-shown={model.hiddenShown}
+      data-notch={appearance.shape === 'notch'}
+    >
+      <MenuBar
+        model={model}
+        dispatch={act}
+        appearance={appearance}
+        showIcon
+        hideMenus={quiet}
+        settingsOpen={false}
+        onMenu={() => act({ type: 'toggle-hidden' })}
+        inNotch={inNotch}
+        badges={badges}
+        keptLeft={keptLeft}
+      />
+      <ThawBar
+        model={inNotch || keptLeft ? { ...model, hiddenShown: false } : model}
+        badges={badges}
+      />
+    </div>
+  );
+}
 
 export const profiles: { name: string; sections: Sections; look: Appearance }[] = [
   {

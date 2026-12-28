@@ -2,6 +2,7 @@ import localFont from 'next/font/local';
 import { droplet, release } from '@/app/(punkto)/build';
 import community from '@/lib/community.json';
 import floeCommunity from '@/lib/floe-community.json';
+import { forLinks } from '@/lib/for-pages';
 import { feedUrl } from '@/lib/releases';
 import { changelogUrl, docsRoute, links, type ProductSlug, products, repoUrl } from '@/lib/shared';
 import { AsciiField } from './ascii-field';
@@ -142,7 +143,7 @@ const feet: Record<FootProduct, Foot> = {
           // { text: 'Try it in your browser', href: '/#try' },
           { text: 'Features', href: '/features' },
           { text: 'The anatomy of the menu bar', href: '/anatomy' },
-          { text: 'Thaw on a call', href: '/for/calls' },
+          ...forLinks,
           { text: 'Questions', href: '/faq' },
           { text: 'Floe, the launcher', href: '/floe' },
         ],

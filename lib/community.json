@@ -475,6 +475,10 @@
       "baseline3": 114
     }
   },
+  "disk": {
+    "tag": "3.0.2",
+    "size": 15945438
+  },
   "translators": [
     {
       "language": "Bahasa Indonesia",

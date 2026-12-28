@@ -32,9 +32,13 @@ export function LayoutBars({
   dispatch,
   rows,
   locked,
+  optionMoves = false,
 }: {
   model: MenuBarModel;
   dispatch: Dispatch<MenuBarAction>;
+  /** Whether the arrow keys alone go from item to item and move one only with Option held, as
+   * the app's do. Without it they move the focused item. */
+  optionMoves?: boolean;
   /** Kept for the pages that drew this surface before the Layout page did. */
   folded?: boolean;
   rows?: number[];
@@ -70,6 +74,13 @@ export function LayoutBars({
     else if (event.key === 'ArrowDown' && row < sections.length - 1) to = sections[row + 1];
     else return;
     event.preventDefault();
+    if (optionMoves && !event.altKey) {
+      const items = rootRef.current?.querySelectorAll<HTMLElement>(
+        `[data-bar="${to}"] [data-item]`,
+      );
+      items?.[to === section ? index : Math.min(at, items.length - 1)]?.focus();
+      return;
+    }
     if (to !== section) index = model.sections[to].length;
     if (index < 0 || (to === section && index >= model.sections[section].length)) return;
     refocus.current = id;
@@ -154,8 +165,8 @@ export function LayoutBars({
       className={`thaw-folded ${rows ? 'thaw-sections' : ''} ${locked ? 'thaw-sections-locked' : ''}`}
     >
       <p id={hintId} className="sr-only">
-        Arrow keys move the focused item: left and right along its section, up and down to another
-        section.
+        {optionMoves ? 'Arrow keys go from item to item. With Option held, they' : 'Arrow keys'}{' '}
+        move the focused item: left and right along its section, up and down to another section.
       </p>
       {sections.map((section, row) => {
         // The marker for new items is a place, not an item, and is not counted.

@@ -75,6 +75,23 @@ export const sitePages = {
     title: 'Share your screen, not your menu bar.',
     shared: 'Zen Mode puts your hidden items away for the call, and brings them back after it.',
   },
+  notch: {
+    label: 'Thaw and the notch',
+    title: 'The notch is hiding your icons.',
+    shared: 'The Thaw Bar shows the items a notch would cover in a bar of their own, just below.',
+  },
+  keyboard: {
+    label: 'Thaw from the keyboard',
+    title: 'Never reach for the menu bar.',
+    shared:
+      'Search finds any menu bar item, hidden ones included, and a shortcut opens one by its letter.',
+  },
+  profiles: {
+    label: 'Thaw at work and at home',
+    title: 'One Mac, more than one menu bar.',
+    shared:
+      'A profile saves a whole setup. Switch in one step, or bind it to a display, a Space or a Focus.',
+  },
   anatomy: {
     label: 'Anatomy',
     title: 'The anatomy of the menu bar.',

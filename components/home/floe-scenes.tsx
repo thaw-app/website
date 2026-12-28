@@ -11,7 +11,7 @@ import { PopUp, Switch } from '@/components/desktop/thaw-ui';
 import { Scene, type SceneFeature, useSeen } from './scene';
 import './floe-scenes.css';
 
-const names = ['search', 'extensions', 'basics', 'apps', 'ai', 'privacy'] as const;
+const names = ['search', 'extensions', 'basics', 'apps', 'ai', 'privacy', 'thaw'] as const;
 type Name = (typeof names)[number];
 
 /** What the scenes show, each with its name and what is said of it. */
@@ -31,20 +31,23 @@ export function FloeScenes({
   part,
 }: {
   features: FloeSceneFeatures;
-  /** One part of them in place of all six: the launcher, which a desktop shows by itself where
-   * it runs (floe-cover.tsx), or the ones it leaves out that have a piece worth showing. The
-   * basics are told under those in words (floe-features.tsx). A part has no numbers: the
-   * desktop numbers its own steps. */
+  /** One part of them in place of the six the page once had: the launcher and the extensions,
+   * which a desktop shows by itself where it runs (floe-cover.tsx), or the ones it leaves out
+   * that have a piece worth showing, Thaw's actions first. The basics are told under those in
+   * words (floe-features.tsx). A part has no numbers: the desktop numbers its own steps. */
   part?: 'shown' | 'rest';
 }) {
   return (
     <div className="home-scenes">
       {part !== 'rest' && <LauncherScene number={part ? undefined : 1} feature={features.search} />}
+      {part !== 'rest' && (
+        <Scene number={part ? undefined : 2} feature={features.extensions}>
+          <ExtensionsPiece />
+        </Scene>
+      )}
+      {part === 'rest' && <ThawScene feature={features.thaw} />}
       {part !== 'shown' && (
         <>
-          <Scene number={part ? undefined : 2} feature={features.extensions}>
-            <Settings groups={[rows('commands', 'Extensions', ['raycast', 'Runtime'])]} />
-          </Scene>
           {!part && (
             <Scene number={3} feature={features.basics}>
               <Settings
@@ -120,6 +123,39 @@ function LauncherScene({ number, feature }: { number?: number; feature: SceneFea
       />
     </Scene>
   );
+}
+
+// The app whose actions Floe lists, as a visitor would type it.
+const thaw = 'thaw';
+
+/** The launcher with Thaw in its field, over the actions Thaw 3 hands it. */
+function ThawScene({ feature }: { feature: SceneFeature }) {
+  const [touched, setTouched] = useState(false);
+  const [open, setOpen] = useState(true);
+  const [query, setQuery] = useState(thaw);
+
+  return (
+    <Scene feature={feature}>
+      <LauncherPiece
+        query={query}
+        open={open}
+        said={touched}
+        onQuery={(next) => {
+          setTouched(true);
+          setQuery(next);
+        }}
+        onOpen={(next) => {
+          setTouched(true);
+          setOpen(next);
+        }}
+      />
+    </Scene>
+  );
+}
+
+/** The settings Floe has for extensions: whether Raycast's own count, and what runs them. */
+export function ExtensionsPiece() {
+  return <Settings groups={[rows('commands', 'Extensions', ['raycast', 'Runtime'])]} />;
 }
 
 /**

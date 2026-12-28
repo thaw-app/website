@@ -26,7 +26,8 @@ export const metadata: Metadata = {
   // One address for the page, whichever domain it was reached on.
   alternates: pageAlternates('/floe', '/floe.md'),
   openGraph: { images: '/og/site/floe/image.png' },
-  title: 'Floe',
+  // Its own name first, as Thaw's page has its own: Floe is a product and not a page of Thaw's.
+  title: { absolute: `${products.floe.name}: the open source launcher for macOS` },
   description:
     'Floe is the open source launcher for macOS: one hotkey opens a search over your apps, commands and settings, and it runs Raycast extensions unmodified.',
 };

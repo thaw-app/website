@@ -12,7 +12,7 @@ export const privacyFacts = [
   },
   {
     name: 'Kept in your browser',
-    said: 'Two things: which theme you chose (light, dark or your Mac’s), so the site opens that way next time, and that you closed the line of news at the top, so it stays closed. Both stay in your browser and are not sent anywhere.',
+    said: 'Which theme you chose (light, dark or your Mac’s), so the site opens that way next time. It stays in your browser and is not sent anywhere.',
   },
   {
     name: 'Search',

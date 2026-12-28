@@ -98,7 +98,9 @@ sidebar lists the open tab's pages.
   ways down the page and the latest release. Nothing else is set in it but Floe's name. Thaw's
   cover says less than Floe's (December 2026, as it had come to hold too much text): its title
   in the text's light weight, one sentence, and at the right the download and the command on
-  glass. The release is in the news over the header, and the terms and the numbers in the
+  glass, with one line under them of what is fetched, as Punkto's page has
+  (components/product-facts.tsx): the version, the disk image's size, the macOS it is for, free
+  and the licence, read from the changelog and the sync. The terms and the numbers are in the
   page's foot. On a phone the cover ends where its words do.
 - Floe's page is another record in the same collection: broken floes under Antarctic mountains, the
   name in cream behind the ridge, and the page in green. The demo comes right after the features.
@@ -108,8 +110,12 @@ sidebar lists the open tab's pages.
   The same day its cover became a desktop as Thaw's did (components/home/floe-cover.tsx, on
   the scroll driver they share, cover-turn.ts), with two differences: the site's header
   stays where it is, since the menu bar is Thaw's product and not Floe's, and what the
-  desktop shows is the launcher, with the scroll typing into it through three steps (one
-  search, a quicklink, Thaw's actions). Under it are the other features in small pieces, the
+  desktop shows is the launcher, with the scroll typing into it through two steps (one
+  search, a quicklink), and for the third the launcher shuts and Floe's settings for
+  extensions take its place: a review the owner handed on said the Raycast extensions are
+  what the cover leads with and should be a held step, where Thaw's actions had been. Those
+  are now the first scene under the desktop, a launcher that has searched for Thaw. A phone
+  has the launcher and the extensions as scenes, then the same. Under it are the other features in small pieces, the
   basics as a title and a sentence, and "Also in Floe" closed until it is asked for. Where
   Thaw has its counts Floe has none worth setting large: its block is the community page's
   headline as the statement, the faces of those who make it, what it has none of (no
@@ -391,7 +397,7 @@ sidebar lists the open tab's pages.
   foot (components/punkto-frame.tsx, app/(punkto)/changelog and trust) at the addresses they
   had; lib/header-pages.ts names the three pages once. It is under the
   site's header, with Changelog and Trust from its name and Thaw and Floe at the far end, and
-  has no news and no papel picado.
+  has no papel picado.
   The menu bar's panel follows the app as of Punkto 0.2.0 (27 December 2026), rebuilt from its
   Swift at that tag: Droppy, hidden, has a badge on its Dock icon, so Punkto's icon carries a dot
   and the panel and the Punkto Bar show the badge; Menu Bar Icon has the Chevron, left while apps
@@ -404,9 +410,9 @@ sidebar lists the open tab's pages.
   with no accent and no season, and the browser's bars and the shared picture take them too.
   The header links to it after the other product. Since Punkto shipped it is in the sitemap,
   with its changelog, and search engines may list it.
-- A line of news over Thaw's and Floe's pages (components/site-news.tsx) says Punkto is out
-  and links to its page. It scrolls away, a visitor can close it for good, and it stays off the
-  docs. The next piece of news takes a new id in lib/season.ts.
+- The line of news that stood over Thaw's and Floe's pages is gone (27 December 2026, at the
+  owner's word): a release is told by the line under the download button. Floe's page has its
+  own name in the tab, as Thaw's has.
 
 ## The mock desktop
 
