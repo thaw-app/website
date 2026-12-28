@@ -3,11 +3,7 @@ import defaultMdxComponents from 'fumadocs-ui/mdx';
 import type { MDXComponents } from 'mdx/types';
 import Link from 'next/link';
 import { type ComponentProps, isValidElement, type ReactNode } from 'react';
-import { Assurance } from './assurance';
 import { Callout } from './callout';
-import { FeatureList } from './feature-list';
-import { FloeAssurance, FloeFeatures, FloeInstall } from './floe-parts';
-import { InstallTabs } from './install-tabs';
 import { Mermaid } from './mermaid';
 import { Marks } from './product-marks';
 import {
@@ -101,15 +97,9 @@ function CodeFigure({ title, children, ...props }: ComponentProps<typeof CodeBlo
 export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
-    Assurance,
     Callout,
     Card,
     Cards,
-    FeatureList,
-    FloeAssurance,
-    FloeFeatures,
-    FloeInstall,
-    InstallTabs,
     Marks,
     Mermaid,
     Issue,
@@ -123,8 +113,6 @@ export function getMDXComponents(components?: MDXComponents) {
     ...components,
   } satisfies MDXComponents;
 }
-
-export const useMDXComponents = getMDXComponents;
 
 declare global {
   type MDXProvidedComponents = ReturnType<typeof getMDXComponents>;

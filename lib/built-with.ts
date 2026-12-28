@@ -191,6 +191,22 @@ export const thanks = [
     href: 'https://unsplash.com/photos/_xR8PdWofRY',
   },
   {
+    to: 'Iceberg near sunset, by amanderson2',
+    forWhat: 'The picture on Thaw’s home page, resized, under the CC BY 2.0 licence.',
+    href: 'https://commons.wikimedia.org/wiki/File:Iceberg_near_sunset_Coral_Princess_Antarctica.jpg',
+  },
+  {
+    to: 'Antarctic mountains, pack ice and ice floes, by Jason Auch',
+    forWhat: 'The picture on Floe’s page, resized, under the CC BY 2.0 licence.',
+    href: 'https://commons.wikimedia.org/wiki/File:Antarctic_mountains,_pack_ice_and_ice_floes.jpg',
+  },
+  {
+    to: 'Climate Crisis, by Helsingin Sanomat',
+    forWhat:
+      'The letters of Thaw’s and Floe’s names on their own pages, under the SIL Open Font License.',
+    href: 'https://github.com/dancoull/ClimateCrisis',
+  },
+  {
     to: 'The Nix snowflake, by Simon Frankau and Tim Cuthbertson',
     forWhat: 'The Nix logo on the roadmap, used under the CC BY 4.0 licence.',
     href: 'https://github.com/NixOS/nixos-artwork/tree/master/logo',

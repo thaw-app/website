@@ -38,14 +38,7 @@ import { contentDir, products, shared } from './sync/config.mjs';
 import { communityNumbers, contributors } from './sync/numbers.mjs';
 import { punktoReleases } from './sync/punkto.mjs';
 import { roadmapIssues, roadmapRequests } from './sync/roadmap.mjs';
-import {
-  curlQuotes,
-  describe,
-  readmeBody,
-  rewriteLinks,
-  roadmapBody,
-  splitTitle,
-} from './sync/text.mjs';
+import { curlQuotes, describe, rewriteLinks, splitTitle } from './sync/text.mjs';
 import { trustFacts } from './sync/trust.mjs';
 
 function checkout({ slug, repo }, ref) {
@@ -223,13 +216,14 @@ async function syncProduct(product, other, contentOnly) {
     const sources = [...own, ...borrowed];
     const slugs = new Map(sources.map((source) => [source.path, source.slug]));
 
-    // Everything this script wrote last time; .mdx pages and meta.json are kept.
+    // Everything this script wrote last time, and the README's page an older version of it
+    // wrote; other .mdx pages and meta.json are kept.
     const generated = (dir) =>
-      existsSync(dir) ? readdirSync(dir).filter((name) => name.endsWith('.md')) : [];
+      existsSync(dir)
+        ? readdirSync(dir).filter((name) => name.endsWith('.md') || name === 'readme.mdx')
+        : [];
     for (const name of generated(outDir)) rmSync(join(outDir, name));
     rmSync(join(outDir, 'contribute'), { recursive: true, force: true });
-    // readme.mdx and roadmap.mdx are written over in place: removing them first makes a
-    // running dev server lose the page for a moment, and sometimes for good.
     // The shared pages written in this repo, pointed at this product's docs.
     for (const name of readdirSync(shared.dir, { recursive: true })) {
       const from = join(shared.dir, name);
@@ -253,21 +247,8 @@ async function syncProduct(product, other, contentOnly) {
         continue;
       }
       if (product.writtenHere?.includes(slug)) continue;
-      if (slug === 'readme') {
-        writeFileSync(
-          // As MDX, so the README's own HTML (its folded list, its table) is kept.
-          join(outDir, 'readme.mdx'),
-          `${[
-            '---',
-            `title: ${JSON.stringify(`${product.name} readme`)}`,
-            `description: ${JSON.stringify(`The README of the ${product.name} repository.`)}`,
-            `source: ${JSON.stringify(repoPath)}`,
-            '---',
-            '',
-          ].join('\n')}${rewriteLinks(readmeBody(markdown, product), repoPath, slugs, links)}`,
-        );
-        continue;
-      }
+      // A README has no page: it is listed so that a link to it goes to its product's own page.
+      if (slug === 'readme') continue;
       const split = splitTitle(markdown, slug);
       const title = curlQuotes(split.title);
       const body = curlQuotes(split.body);
@@ -292,11 +273,9 @@ async function syncProduct(product, other, contentOnly) {
         '---',
         '',
       ].join('\n');
-      // The roadmap is written as MDX, so its lists can be drawn as a board.
-      const file = join(outDir, slug === 'roadmap' ? 'roadmap.mdx' : `${slug}.md`);
+      const file = join(outDir, `${slug}.md`);
       mkdirSync(join(file, '..'), { recursive: true });
-      const linked = rewriteLinks(body, repoPath, slugs, links);
-      writeFileSync(file, frontmatter + (slug === 'roadmap' ? roadmapBody(linked) : linked));
+      writeFileSync(file, frontmatter + rewriteLinks(body, repoPath, slugs, links));
     }
 
     console.log(
@@ -324,7 +303,6 @@ export {
   linkMentions,
   parseTag,
   peopleIn,
-  readmeBody,
   releaseBoilerplate,
   rewriteLinks,
   splitReleases,

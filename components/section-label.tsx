@@ -38,16 +38,19 @@ export function SectionLabel({
 export function Section({
   label,
   id,
+  className = '',
   children,
 }: {
   label: string;
   id?: string;
+  /** Anything of its own (open-page.css). */
+  className?: string;
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-6">
+    <section className={`part part-section ${className}`}>
       <SectionLabel id={id}>{label}</SectionLabel>
-      {children}
+      <div className="flex min-w-0 flex-col gap-6">{children}</div>
     </section>
   );
 }

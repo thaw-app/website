@@ -1,0 +1,251 @@
+/* The room under the menu bar: the Thaw Bar at the bar's right end, and what changes it. */
+.home-thawbar-room {
+  position: relative;
+  container-type: inline-size;
+  align-self: stretch;
+}
+
+/* The Thaw Bar opens right under the menu bar, nearer than the piece's other parts are. */
+.home-scene-piece > .home-scene-bar + .home-thawbar-room {
+  margin-top: -1.25rem;
+}
+
+/* As tall as the tallest layout, a column with names, so that choosing another moves
+   nothing under it. It is the size of the menu bar over it, which home.css sets by the
+   window. */
+.home-thawbar-stage {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  min-height: 15.5rem;
+}
+
+/* The bar keeps its top right corner under the menu bar whatever its shape is. Its glass is a
+   layer of its own, so that it can go from one shape to the next while the items it holds
+   are carried to their places (thaw-bar-scene.tsx). */
+.home-thawbar-bar {
+  position: relative;
+  font-size: 13px;
+  transform-origin: top right;
+}
+
+.home-thawbar-glass {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 1.125rem;
+}
+
+.home-thawbar-glass[data-round="true"] {
+  border-radius: 999px;
+}
+
+/* The highlight under the pointer, which slides from one icon to the next. */
+.home-thawbar-lit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 0.5rem;
+  background: rgb(255 255 255 / 0.16);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.home-thawbar-lit[data-on="true"] {
+  opacity: 1;
+}
+
+.home-thawbar-panel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0.25rem 0.5rem;
+  list-style: none;
+}
+
+@media (max-width: 639.98px) {
+  .home-thawbar-stage {
+    zoom: min(1, calc(100vw / 26rem));
+  }
+}
+
+/* It is drawn at the size of the menu bar over it, which home.css sets by the window. */
+@media (min-width: 64rem) and (max-width: 89.98rem) {
+  .home-thawbar-stage {
+    zoom: 0.85;
+  }
+}
+
+.home-thawbar-panel[data-layout="column"] {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0.5rem 0.25rem;
+}
+
+.home-thawbar-panel[data-layout="grid"] {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), auto);
+  padding: 0.375rem 0.5rem;
+}
+
+/* Put away, the glass is a quarter of its size at the corner it grew from. */
+.home-thawbar-bar[data-open="false"] {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.25);
+}
+
+/* It opens in 0.15 seconds and closes in 0.09, as the app's panel does, and less motion is
+   the fade alone. */
+@media (prefers-reduced-motion: no-preference) {
+  .home-thawbar-bar {
+    transition:
+      opacity 0.15s ease-out,
+      transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .home-thawbar-bar[data-open="false"] {
+    transition-duration: 0.09s;
+  }
+
+  .home-thawbar-lit {
+    transition:
+      transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+      width 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+      height 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.12s ease-out;
+  }
+
+  .home-thawbar-name {
+    animation: home-thawbar-name 0.3s ease-out both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-thawbar-bar[data-open="false"] {
+    transform: none;
+  }
+
+  .home-thawbar-bar {
+    transition: opacity 0.1s linear;
+  }
+}
+
+@keyframes home-thawbar-name {
+  from {
+    opacity: 0;
+  }
+}
+
+/* An item: its picture in the height the real bar keeps for one, and its name under it when
+   the bar shows names, cut at the end where it is long (ThawBarItemLabel.swift). */
+.home-thawbar-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  padding: 0 0.5625rem;
+  border-radius: 0.375rem;
+}
+
+.home-thawbar-glyph {
+  display: grid;
+  place-items: center;
+  height: 1.75rem;
+}
+
+.home-thawbar-name {
+  max-width: 5rem;
+  padding: 0 0.25rem 0.1875rem;
+  overflow: hidden;
+  font-size: 10px;
+  line-height: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-thawbar-panel[data-named="true"] .home-thawbar-item {
+  padding-inline: 0.25rem;
+}
+
+/* The choices are under the room, and beside the Thaw Bar where the room is wide enough for
+   its widest layout and them. */
+.home-thawbar-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.home-thawbar-names {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+/* On a phone the choices go over the menu bar. There they stay put while the Thaw Bar under
+   it changes size, and no room has to be kept for its tallest layout. */
+@media (max-width: 639.98px) {
+  .home-scene-piece > .home-scene-bar + .home-thawbar-room {
+    display: contents;
+  }
+
+  .home-thawbar-choices {
+    order: -1;
+    margin-top: 0;
+  }
+
+  .home-thawbar-stage {
+    align-self: stretch;
+    min-height: 0;
+    margin-top: -1.25rem;
+  }
+}
+
+/* Where the room is wide, and in a scene that shares its row, the choices are beside the
+   Thaw Bar: under the height of a row or a grid of it, which have the whole width, while a
+   column goes down past them. */
+@container (min-width: 39rem) {
+  .home-thawbar-choices {
+    position: absolute;
+    top: 0.25rem;
+    left: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: 0;
+  }
+}
+
+@media (min-width: 64rem) {
+  .home-thawbar-room {
+    min-height: 13.5rem;
+  }
+
+  .home-thawbar-stage {
+    min-height: 0;
+  }
+
+  .home-thawbar-choices {
+    position: absolute;
+    top: 6rem;
+    left: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: 0;
+  }
+
+  .home-thawbar-names {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.375rem;
+  }
+
+  .home-thawbar-names .home-scene-beta {
+    padding-left: 0.875rem;
+  }
+}

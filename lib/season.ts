@@ -28,10 +28,11 @@ const vice = `var n=Date.now();if(/[?&]season=vice(&|$)/.test(location.search)||
 // conure wears a Santa hat, wherever the visitor is. `?season=christmas` shows it on any day.
 const christmasFrom = [2026, 11, 12] as const; // December 12: months count from 0.
 const christmasTo = [2027, 0, 6] as const; // January 6.
-// Punkto's pages keep their own bars (app/(punkto)/layout.tsx), thawsucks.app among them. A move
+// Punkto's pages keep their own bars (app/(punkto)/layout.tsx), thawsucks.app among them and
+// its changelog and trust page, which are dark alone. A move
 // between pages changes React's theme-color, so the check is made again whenever the head changes,
 // in a function of its own so that nothing else on the page can take its names.
-const christmasBars = `(function(){var b=[['light','#fcfaf5'],['dark','#0a120e']].map(function(t){var m=document.createElement('meta');m.name='theme-color';m.media='(prefers-color-scheme: '+t[0]+')';m.content=t[1];return m});var g=function(){var on=!/^\\/(punkto|thawsucks)(\\/|$)/.test(location.pathname)&&!/^(www\\.)?thawsucks\\.app$/.test(location.hostname);b.forEach(function(m){if(on&&!m.parentNode)document.head.prepend(m);if(!on&&m.parentNode)m.remove()})};g();new MutationObserver(g).observe(document.head,{childList:true,subtree:true,attributes:true,attributeFilter:['content']})})();`;
+const christmasBars = `(function(){var b=[['light','#fcfaf5'],['dark','#0a120e']].map(function(t){var m=document.createElement('meta');m.name='theme-color';m.media='(prefers-color-scheme: '+t[0]+')';m.content=t[1];return m});var g=function(){var on=!/^\\/(punkto|thawsucks|changelog\\/punkto|trust\\/punkto)(\\/|$)/.test(location.pathname)&&!/^(www\\.)?thawsucks\\.app$/.test(location.hostname);b.forEach(function(m){if(on&&!m.parentNode)document.head.prepend(m);if(!on&&m.parentNode)m.remove()})};g();new MutationObserver(g).observe(document.head,{childList:true,subtree:true,attributes:true,attributeFilter:['content']})})();`;
 const christmas = `var c=Date.now();if(/[?&]season=christmas(&|$)/.test(location.search)||(c>=new Date(${christmasFrom.join(',')}).getTime()&&c<new Date(${christmasTo[0]},${christmasTo[1]},${christmasTo[2] + 1}).getTime())){document.documentElement.dataset.christmas='';${christmasBars}}`;
 
 // Hides a closed papel strip before paint (components/papel-strip.tsx). Blocked storage shows it.
@@ -39,13 +40,7 @@ export const papelClosedKey = 'papel-strip-closed';
 export const papelClosedClass = 'papel-closed';
 const closed = `try{if(localStorage.getItem('${papelClosedKey}')==='true')document.documentElement.classList.add('${papelClosedClass}')}catch(e){}`;
 
-// The same for the news line (components/site-news.tsx). It stores the id closed, so new news shows.
-export const newsId = 'thaw-3-out';
-export const newsClosedKey = 'news-closed';
-export const newsClosedClass = 'news-closed';
-const newsClosed = `try{if(localStorage.getItem('${newsClosedKey}')==='${newsId}')document.documentElement.classList.add('${newsClosedClass}')}catch(e){}`;
-
-export const seasonScript = papel + vice + christmas + closed + newsClosed;
+export const seasonScript = papel + vice + christmas + closed;
 
 export const inSeason = () => document.documentElement.dataset.papel !== undefined;
 export const inVice = () => document.documentElement.dataset.vice !== undefined;

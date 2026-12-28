@@ -168,10 +168,9 @@ export function RoadmapList({
             </Heading>
             {here && <span className="text-sm font-medium text-(--product-ink)">You are here</span>}
           </div>
-          {note && <p className="mt-1.5 max-w-2xl text-fd-muted-foreground text-pretty">{note}</p>}
-          {/* What is being finished now is ruled into cards, the one boxed thing on the
-              page, so it is what the eye lands on. Everything planned after it is set open
-              in columns by name, and a name opens on its sentence (hover-lines.tsx). */}
+          {note && <p className="mt-1.5 max-w-4xl text-fd-muted-foreground text-pretty">{note}</p>}
+          {/* What is being finished now is written out, a size up. Everything planned after it
+              is set in columns by name, and a name opens on its sentence (hover-lines.tsx). */}
           {state === 'now' ? (
             // An odd number in two columns would leave a hole at the end: the last takes the row.
             <div
@@ -272,7 +271,7 @@ export function RoadmapRequests({ product = 'thaw' }: { product?: ProductSlug })
         Asked for{' '}
         {list.length > 0 && <span className="font-normal tabular-nums">{list.length}</span>}
       </Heading>
-      <p className="mt-6 max-w-2xl text-fd-muted-foreground text-pretty">
+      <p className="mt-6 max-w-4xl text-fd-muted-foreground text-pretty">
         The feature requests open on GitHub. A thumbs-up on one tells the team it matters to you,
         and the ones with the most are looked at first.{' '}
         <a href={`${repo}/issues/new/choose`}>Ask for something that is missing</a>, or see the{' '}

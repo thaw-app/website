@@ -5,7 +5,8 @@ import { useGallery } from './conure-greeting';
 import { useNear } from './use-near';
 
 // The moving wordmark brings a shader library and measures its own letters, and the conure
-// is six hundred lines of drawing. Neither is fetched until the foot of the page is near.
+// is six hundred lines of drawing. Neither is in the first load, which every route shares with
+// the root not-found.
 const FooterConure = dynamic(
   () => import('./footer-conure').then((module) => module.FooterConure),
   { ssr: false },
@@ -21,14 +22,13 @@ const FooterWordmark = dynamic(
 );
 
 /**
- * The art at the foot of every page: "thaw & floe" in moving type, and the conure that
- * comes by to sit on it. Its room is kept from the start (the stylesheet gives it a
+ * The art of the page for an address that is no page: "thaw & floe" in moving type, and the
+ * conure that comes by to sit on it, and that opens a shooting gallery if it is touched. Its room is kept from the start (the stylesheet gives it a
  * height), so nothing moves when it arrives.
  */
-export function FooterArt({ conure = true }: { conure?: boolean }) {
+export function FooterArt() {
   const { stage, near } = useNear<HTMLDivElement>();
-  // Where there is no conure here, the page's own gallery is somewhere else.
-  const { playing, close } = useGallery(conure);
+  const { playing, close } = useGallery();
 
   return (
     <div
@@ -38,9 +38,9 @@ export function FooterArt({ conure = true }: { conure?: boolean }) {
     >
       {near && (
         <>
-          {conure && <FooterConure />}
+          <FooterConure />
           <FooterWordmark />
-          {playing && <FooterShootout onDone={close} leaving="footer" />}
+          {playing && <FooterShootout onDone={close} />}
         </>
       )}
     </div>

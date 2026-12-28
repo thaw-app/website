@@ -1,11 +1,66 @@
 @import "tailwindcss";
 @import "fumadocs-ui/css/neutral.css";
 @import "fumadocs-ui/css/preset.css";
+@import "../components/open-page.css";
+
+/*
+ * Dark is what the nearest thing to name a scheme says. A page or a scene names the dark one
+ * with the class, as before. The demo's desktop and the windows on it name theirs with
+ * data-scheme (components/desktop/scheme.ts), since they follow the visitor's theme and
+ * their own Theme setting on pages that are dark whatever the visitor chose: light there is
+ * not dark although something around it is, and dark inside that light is dark again. The
+ * demo's own dark rules (thaw-window.css, floe-window.css and the two below) end in the
+ * same words.
+ */
+@custom-variant dark (
+  &:where(.dark, .dark *):where(
+    :not(:where([data-scheme="light"], [data-scheme="light"] *)),
+    [data-scheme="light"] .dark,
+    [data-scheme="light"] .dark *
+  )
+);
 
 @theme {
   --font-sans: var(--font-text), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-text), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-code), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/*
+ * The site is set in Innovator Grotesk where the build had its files (scripts/fetch-fonts.mjs),
+ * and in Schibsted Grotesk where it did not. It has two weights here: Medium stands in for
+ * everything bolder. Titles are SemiBold, a face under a name of its own, so that nothing else
+ * that asks for a bold weight changes with them.
+ */
+@font-face {
+  font-family: "Innovator Grotesk";
+  src: url("/fonts/InnovatorGrotesk-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Innovator Grotesk";
+  src: url("/fonts/InnovatorGrotesk-Medium.woff2") format("woff2");
+  font-weight: 500 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Innovator Grotesk Title";
+  src: url("/fonts/InnovatorGrotesk-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+html.innovator {
+  --font-text: "Innovator Grotesk", "Schibsted Grotesk";
+  --font-title: "Innovator Grotesk Title", var(--font-sans);
+}
+
+:is(h1, h2):not(.section-label, footer *, [data-tone="punkto"]:not(.open-page, .home) *) {
+  font-family: var(--font-title, var(--font-sans));
+  font-weight: 600;
 }
 
 /*
@@ -84,14 +139,143 @@ kbd,
   --color-fd-card: var(--color-fd-background);
 }
 
+/* Fumadocs gives the sidebar greys of its own by night; it takes the page's colours. */
+.dark #nd-sidebar {
+  --color-fd-muted: inherit;
+  --color-fd-secondary: inherit;
+  --color-fd-muted-foreground: inherit;
+}
+
 #nd-sidebar.border-e:not(.border) {
   border-inline-end-width: 0;
+}
+
+/* The docs' headings in the header (components/docs-bar.tsx): the open one is marked in the
+   product's colour, on the bar's own edge. */
+.docs-tabs {
+  display: flex;
+  align-self: stretch;
+  gap: 1.5rem;
+}
+
+.docs-tabs a {
+  display: inline-flex;
+  align-items: center;
+  height: 3.5rem;
+  border-block: 2px solid transparent;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  color: var(--color-fd-muted-foreground);
+  transition: color 150ms;
+}
+
+.docs-tabs a:hover,
+.docs-tabs a[data-active="true"] {
+  color: var(--color-fd-foreground);
+}
+
+.docs-tabs a[data-active="true"] {
+  border-bottom-color: var(--product-tone);
+}
+
+/* The name, and the bar of the site's pages it brings out underneath. */
+.docs-name {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.docs-name > button,
+.docs-site-bar {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .docs-name {
+    height: 3.5rem;
+  }
+
+  /* The other product's name, which holds the site's header still, would part the arrow from
+     this one's. */
+  .docs-name a > span > [aria-hidden] {
+    display: none;
+  }
+
+  /* Over the sidebar and the page, for the bar that comes out of it. */
+  #nd-subnav {
+    z-index: 30;
+  }
+
+  .docs-name > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.75rem;
+    border-radius: 0.5rem;
+    color: var(--color-fd-muted-foreground);
+  }
+
+  .docs-name > button svg {
+    transition: rotate 200ms;
+  }
+
+  .docs-name[data-open="true"] > button svg {
+    rotate: 180deg;
+  }
+
+  /* The room over the bar is part of it, so the pointer can cross to it. */
+  .docs-site-bar {
+    position: absolute;
+    top: 100%;
+    left: -1.25rem;
+    display: block;
+    padding-top: 0.5rem;
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 -0.5rem;
+    transition:
+      visibility 160ms,
+      opacity 160ms,
+      translate 220ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+
+  .docs-name[data-open="true"] .docs-site-bar {
+    visibility: visible;
+    opacity: 1;
+    translate: 0;
+  }
+
+  .docs-site-bar > nav {
+    display: flex;
+    gap: 1.5rem;
+    padding: 0.75rem 1.25rem;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--color-fd-background) 86%, white);
+    box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 0.35);
+    white-space: nowrap;
+  }
+
+  #nd-sidebar > div:first-child {
+    display: none;
+  }
+
+  #nd-sidebar > div:nth-child(2) {
+    padding-block-start: 0.75rem;
+    padding-inline-start: 1rem;
+  }
+}
+
+@media (min-width: 64rem) and (prefers-reduced-motion: reduce) {
+  .docs-site-bar {
+    translate: 0;
+  }
 }
 
 /* Where the reader is on a page: the heading in the list beside the text is marked in the
    accent, as the page is in the sidebar (see "The docs, kept as plain as a manual"). */
 
-#nd-toc .bg-fd-primary {
+:is(#nd-toc, .page-toc) .bg-fd-primary {
   background-color: var(--product-tone);
 }
 
@@ -101,12 +285,6 @@ kbd,
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--color-fd-foreground);
-}
-
-.dark #nd-sidebar {
-  --color-fd-muted: #111111;
-  --color-fd-secondary: #141414;
-  --color-fd-muted-foreground: #a1a1a1;
 }
 
 /*
@@ -131,18 +309,15 @@ kbd,
 }
 
 /* Floe's own pages, its changelog among them: the accent and a release's number are its
-   blue. Floe's docs are told by what is on the page, since their contents and sidebar sit
-   outside it. */
-[data-tone="floe"],
-#nd-notebook-layout:has([data-product="floe"]) {
+   blue. */
+[data-tone="floe"] {
   --product-tone: #2563c9;
   --product-ink: #2563c9;
   --world-lit: #2563c9;
   --release-2: #0b4fd8;
 }
 
-.dark [data-tone="floe"],
-.dark #nd-notebook-layout:has([data-product="floe"]) {
+.dark [data-tone="floe"] {
   --product-tone: #4f93ff;
   --product-ink: #4f93ff;
   --world-lit: #4f93ff;
@@ -150,23 +325,29 @@ kbd,
 }
 
 /* Punkto's page: its icon's colours, no accent, no season. On the root so the scrollbar gutter matches. */
-:root:has([data-tone="punkto"]) {
+:root:has([data-tone="punkto"]:not(.open-page)) {
   --punkto-ground: #f7f7f4;
   --punkto-ink: #1f1f1d;
-  --punkto-strong: #0a0a09;
+  --punkto-strong: #0a0f0e;
   --punkto-muted: #6b6a66;
   --punkto-rule: #e4e3df;
   --punkto-bar: #fdfdfb;
   background: var(--punkto-ground);
 }
 
-.dark:has([data-tone="punkto"]) {
-  --punkto-ground: #08090a;
+/* Punkto's pages are dark alone (components/providers.tsx), so the header's choice of theme has
+   nothing to change on them. */
+:root:has(main[data-tone="punkto"]) [data-theme-toggle] {
+  display: none;
+}
+
+.dark:has([data-tone="punkto"]:not(.open-page)) {
+  --punkto-ground: #0a0f0e;
   --punkto-ink: #e6e6e3;
   --punkto-strong: #fafaf8;
   --punkto-muted: #9a9a96;
-  --punkto-rule: #1c1d1f;
-  --punkto-bar: #111214;
+  --punkto-rule: #1c201f;
+  --punkto-bar: #111615;
 }
 
 .dark {
@@ -222,20 +403,13 @@ kbd,
   --product-tone: #f677b0;
   --product-ink: #f677b0;
 }
-:root[data-vice].dark #nd-sidebar {
-  --color-fd-muted: #1a1630;
-  --color-fd-secondary: #1d1834;
-  --color-fd-muted-foreground: #a69cc4;
-}
-:root[data-vice] [data-tone="floe"],
-:root[data-vice] #nd-notebook-layout:has([data-product="floe"]) {
+:root[data-vice] [data-tone="floe"] {
   --product-tone: #00728f;
   --product-ink: #00658a;
   --world-lit: #00728f;
   --release-2: #00658a;
 }
-:root[data-vice].dark [data-tone="floe"],
-:root[data-vice].dark #nd-notebook-layout:has([data-product="floe"]) {
+:root[data-vice].dark [data-tone="floe"] {
   --product-tone: #41b7d1;
   --product-ink: #41b7d1;
   --world-lit: #41b7d1;
@@ -286,20 +460,13 @@ kbd,
   --product-tone: #ff6b6b;
   --product-ink: #ff6b6b;
 }
-:root[data-christmas].dark #nd-sidebar {
-  --color-fd-muted: #121e17;
-  --color-fd-secondary: #14211a;
-  --color-fd-muted-foreground: #9db2a5;
-}
-:root[data-christmas] [data-tone="floe"],
-:root[data-christmas] #nd-notebook-layout:has([data-product="floe"]) {
+:root[data-christmas] [data-tone="floe"] {
   --product-tone: #17723f;
   --product-ink: #14653a;
   --world-lit: #17723f;
   --release-2: #a81f26;
 }
-:root[data-christmas].dark [data-tone="floe"],
-:root[data-christmas].dark #nd-notebook-layout:has([data-product="floe"]) {
+:root[data-christmas].dark [data-tone="floe"] {
   --product-tone: #5cc98a;
   --product-ink: #5cc98a;
   --world-lit: #5cc98a;
@@ -499,7 +666,11 @@ html > body[data-scroll-locked] {
   background: #7fa9a4;
 }
 
-.dark .desktop-wallpaper {
+.desktop-wallpaper:is(.dark, .dark *):where(
+  :not(:where([data-scheme="light"], [data-scheme="light"] *)),
+  [data-scheme="light"] .dark,
+  [data-scheme="light"] .dark *
+) {
   background: #121214;
 }
 
@@ -513,7 +684,11 @@ html > body[data-scroll-locked] {
   color: #111113;
 }
 
-.dark .menu-glass {
+.menu-glass:is(.dark, .dark *):where(
+  :not(:where([data-scheme="light"], [data-scheme="light"] *)),
+  [data-scheme="light"] .dark,
+  [data-scheme="light"] .dark *
+) {
   --bar-item-hover: rgb(255 255 255 / 0.18);
   --bar-item-held: rgb(255 255 255 / 0.28);
   --bar-item-filter: none;
@@ -569,6 +744,12 @@ html > body[data-scroll-locked] {
   .desktop-menu {
     animation: desktop-menu-in 0.12s ease-out both;
     transform-origin: top left;
+  }
+
+  /* Thaw's icon pane grows out of the icon it hangs from. Backwards and not both: once open
+     it keeps no transform, and is sized by its scale alone (components/desktop/icon-pane.tsx). */
+  .icon-pane-sheet {
+    animation: desktop-menu-in 0.16s ease-out backwards;
   }
 
   /* The hop a Dock icon gives when its app is opened. */
@@ -643,6 +824,139 @@ html > body[data-scroll-locked] {
   background: var(--bar-item-hover, rgb(255 255 255 / 0.18));
 }
 
+/* A Live Activity in the menu bar, after macOS 27's for a song: a black capsule with the
+   artwork, the title and the sound's level. */
+.bar-live {
+  display: flex;
+  align-items: center;
+  height: 1.25rem;
+  padding: 0 0.375rem 0 0.4375rem;
+  border-radius: 999px;
+  background: #000;
+  color: rgb(255 255 255 / 0.86);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* A stand-in for a record's cover: a sun over a horizon, and no record's own picture. */
+.bar-live-art {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 0.1875rem;
+  background:
+    radial-gradient(circle at 50% 38%, #f3efe6 0 17%, transparent 19%),
+    linear-gradient(#9fb0c0 0 58%, #54483f 58%);
+}
+
+.bar-live-title {
+  min-width: 0;
+  margin-inline: 0.8125rem 0.75rem;
+  overflow: hidden;
+}
+
+/* With its title the level is six thin bars of one height, as macOS draws it. */
+.bar-live-level {
+  --low: 0.6;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1.5px;
+  height: 0.4375rem;
+}
+
+.bar-live-level > i {
+  width: 1.5px;
+  height: 100%;
+  border-radius: 0.5px;
+  background: #fff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bar-live-level > i {
+    animation: bar-live-level 0.9s ease-in-out infinite alternate;
+    animation-delay: calc(var(--at) * -0.23s);
+  }
+}
+
+@keyframes bar-live-level {
+  from {
+    transform: scaleY(var(--low));
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* On a phone it is the compact form: a larger cover and the level as a wave, short at its
+   ends. The title is kept for a screen reader. */
+@media (max-width: 639.98px) {
+  .bar-live {
+    padding: 0 0.375rem 0 0.4375rem;
+  }
+
+  .bar-live-art {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  .bar-live-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    clip-path: inset(50%);
+  }
+
+  .bar-live-level {
+    --low: 0.7;
+    height: 0.625rem;
+    margin-left: 0.625rem;
+  }
+
+  .bar-live-level > i {
+    height: calc(var(--level) * 100%);
+    border-radius: 1px;
+    background: rgb(255 255 255 / 0.82);
+  }
+}
+
+/* An app's badge, as the Dock draws it and the Thaw Bar after it: white on a red capsule
+   (ThawBarItemBadge.swift). The red is deep enough for its figure to be read. */
+.bar-item:has(> .bar-badge, > .bar-badge-dot) {
+  position: relative;
+}
+
+.bar-badge {
+  position: absolute;
+  top: -3px;
+  right: 1px;
+  display: grid;
+  place-items: center;
+  min-width: 13px;
+  height: 13px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: #d70015;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The dot Thaw's own icon gets while a hidden app has one. */
+.bar-badge-dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #ff453a;
+}
+
 .bar-item-dragging {
   background: var(--bar-item-held, rgb(255 255 255 / 0.28));
   cursor: grabbing;
@@ -707,8 +1021,64 @@ html > body[data-scroll-locked] {
 .droppy-notch:hover::before,
 .droppy-notch:hover::after,
 .droppy-notch:focus-visible::before,
-.droppy-notch:focus-visible::after {
+.droppy-notch:focus-visible::after,
+.droppy-notch[data-open]::before,
+.droppy-notch[data-open]::after {
   opacity: 1;
+}
+
+/* Held open on Thaw's items it is Droppy's own panel: wider than the nod and black all through,
+   its name and tools at the level of the bar and the items under them. */
+.droppy-notch[data-open="items"] {
+  width: 25rem;
+  height: 6.5rem;
+}
+
+.droppy-notch[data-open="items"] .droppy-notch-body {
+  border-radius: 0 0 1.75rem 1.75rem;
+  background: #000;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.35);
+}
+
+.droppy-items {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 25rem;
+  height: 6.5rem;
+  padding: 0.625rem 1.125rem 0.875rem;
+}
+
+.droppy-items-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.droppy-items-tools {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.droppy-items-tools > span {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.14);
+}
+
+.droppy-items-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  zoom: 1.2;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -728,42 +1098,16 @@ html > body[data-scroll-locked] {
   .droppy-notch::after {
     transition: opacity 0.2s ease 0.1s;
   }
+
+  .droppy-items {
+    animation: droppy-items-in 0.25s ease 0.15s both;
+  }
 }
 
-/* A blank line in a code block keeps its height. Fumadocs gives one to `.line:empty`, but
-   Shiki puts an empty span inside each blank line, so it is not empty and folds away. */
-.shiki .line:has(> span:only-child:empty) {
-  height: 1lh;
-}
-
-/* The README on the home page: its folded feature list and its table of languages. A line
-   that opens (components/hover-lines.tsx) is not one of its folds, and styles itself. */
-.readme details:not(.line) {
-  margin-block: 1.25rem;
-  border-block: 1px solid var(--color-fd-border);
-}
-
-.readme details:not(.line) > summary {
-  cursor: pointer;
-  padding-block: 0.75rem;
-  color: var(--color-fd-muted-foreground);
-}
-
-.readme details:not(.line) > summary:hover {
-  color: var(--color-fd-foreground);
-}
-
-/* The README's own tables only: one a component draws (inside .not-prose) styles itself. */
-.readme table:not(.not-prose *) {
-  width: 100%;
-  margin-block: 1.25rem;
-  border-collapse: collapse;
-  font-size: 0.9375rem;
-}
-
-.readme td:not(.not-prose *) {
-  padding: 0.5rem 0.75rem 0.5rem 0;
-  border-bottom: 1px solid var(--color-fd-border);
+@keyframes droppy-items-in {
+  from {
+    opacity: 0;
+  }
 }
 
 /* The roadmap's lists: a hollow mark for what is planned, a tick for what shipped. */
@@ -1125,7 +1469,12 @@ html > body[data-scroll-locked] {
   height: calc(24vw + 5rem);
 }
 
-/* The conure on the footer's wordmark: 24 pixels by 22, the top two for a hat, drawn large with hard edges.
+/* On the blue by day the gradient's deep colours are too near the ground to be read. */
+html:not(.dark) .footer-light {
+  filter: brightness(1.4);
+}
+
+/* The conure on the wordmark: 24 pixels by 22, the top two for a hat, drawn large with hard edges.
    The wordmark says where the letters' tops are and how big one of its pixels should be. */
 .footer-conure {
   width: calc(24 * var(--pixel, 4px));
@@ -1138,28 +1487,6 @@ html > body[data-scroll-locked] {
   will-change: translate;
   /* Over the words, not behind them. */
   z-index: 1;
-}
-
-/* The same bird at the end of the 404 page's headline, standing on the line the words sit
-   on: its feet are 13 pixels down the picture, and its tail hangs below the line. The box
-   in the line is only as wide as its body, so the tail's tip does not push it off the words. */
-.stray-conure {
-  --pixel: 3px;
-  position: relative;
-  display: inline-block;
-  width: calc(13 * var(--pixel));
-  height: 0;
-  margin-inline-start: 0.2em;
-}
-
-.stray-conure > canvas {
-  position: absolute;
-  bottom: calc(-7 * var(--pixel));
-  left: calc(-4 * var(--pixel));
-  width: calc(24 * var(--pixel));
-  max-width: none;
-  height: calc(22 * var(--pixel));
-  image-rendering: pixelated;
 }
 
 /* The keyboard's way to the conure: out of sight until it has the focus, then a small note,
@@ -1184,14 +1511,14 @@ html > body[data-scroll-locked] {
   overflow: hidden;
 }
 
-/* In the corner of the footer. */
+/* In the corner of the art. */
 .footer-art .conure-wave {
   top: auto;
   bottom: 0.5rem;
   left: 0.5rem;
 }
 
-/* The shooting gallery the conure opens over the footer. A desert fades in over the wordmark,
+/* The shooting gallery the conure opens over the wordmark. A desert fades in over the wordmark,
    which comes back when the game closes. Everything is drawn in one size of pixel, a whole
    number of the screen's: the conure stands at the left, and the icons come up from behind
    crates and barrels at the right, each drawn to fit that pixel. */
@@ -1212,12 +1539,6 @@ html > body[data-scroll-locked] {
    The ring the page gives anything focused would only frame it. */
 .footer-shootout:focus-visible {
   outline: none;
-}
-
-/* On the page for an address that is no page, it opens over the section the conure is in,
-   which is given the height the game wants. */
-.stray-stage[data-shootout] {
-  min-height: 20rem;
 }
 
 @keyframes shootout-in {
@@ -1353,10 +1674,6 @@ html > body[data-scroll-locked] {
 @media (max-width: 639px) {
   .footer-art[data-shootout] {
     height: max(calc(24vw + 5rem), 22rem);
-  }
-
-  .stray-stage[data-shootout] {
-    min-height: 22rem;
   }
 
   .footer-shootout {
@@ -1797,6 +2114,16 @@ h1.font-display {
   letter-spacing: -0.03em;
 }
 
+/*
+ * What is read at length, the docs and the release notes, is set a little larger and looser than
+ * the rest of the site.
+ */
+:is(#nd-page .prose, .release-notes)
+  :is(p, li, blockquote):not(:where(.not-prose, .not-prose *, .callout *, table *)) {
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
 /* A ruled grid with a small plus where its lines cross, as on a drawing: it says the grid
    was set out and not left to fall. Each cell draws the four at its own corners, so a
    neighbour's land on the same spots and the edges get theirs too. */
@@ -1840,10 +2167,8 @@ h1.font-display {
 }
 
 /* The name over a section, the same on every page (components/section-label.tsx): a small
-   quiet label with its rule running on from it to the edge. The home page's sections are
-   headings in the synced README, so they take the same look from here. */
-.section-label,
-.readme > h2 {
+   quiet label with its rule running on from it to the edge. */
+.section-label {
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -1854,35 +2179,11 @@ h1.font-display {
   color: var(--color-fd-muted-foreground);
 }
 
-.section-label::after,
-.readme > h2::after {
+.section-label::after {
   content: "";
   flex: 1;
   height: 1px;
   background: var(--color-fd-border);
-}
-
-/* On the home page the sections follow one another in running text, so they bring their
-   own room; elsewhere the page's own gaps do it. */
-/* The same room over a section as over a part of one ("Also in Thaw"), so the page keeps
-   one step from the install box to its foot. */
-.readme > h2 {
-  margin-top: 2.5rem;
-  margin-bottom: 1.25rem;
-}
-
-.readme .section-label {
-  margin-top: 2.5rem;
-  margin-bottom: 1.25rem;
-}
-
-/* The first section is how to get Thaw, which needs no name over it. */
-.readme > h2:first-child {
-  display: none;
-}
-
-.readme > h2:first-child + * {
-  margin-top: 0;
 }
 
 /* The header is a sheet of frosted glass the page scrolls under. Saturated a little, as the
@@ -1901,6 +2202,18 @@ h1.font-display {
 
 /* The header's logo starts where the page's text starts, and its last icon ends where
    the page's content ends: the same side padding as the columns under it. */
+/* Every page's name fits beside the search in a window between a phone and a tablet. */
+@media (min-width: 40rem) and (max-width: 50rem) {
+  #nd-nav > nav > div > ul {
+    gap: 0;
+    padding-inline: 0.75rem 0.25rem;
+  }
+
+  #nd-nav > nav > div > ul a {
+    padding-inline: 0.25rem;
+  }
+}
+
 #nd-nav > nav > div {
   padding-inline: 1.5rem;
 }
@@ -1911,12 +2224,51 @@ h1.font-display {
   }
 }
 
-/* The header's own controls are square, as every other control on the site is: Fumadocs
-   draws its search box and its theme switch as pills. Thaw's dot stays round, being a dot. */
-/* With three choices the switch is a box of buttons and not one button, so the box is named too. */
-:is(#nd-nav, #nd-subnav, #nd-sidebar-mobile)
-  :is(button, button > svg, kbd, div:has(> button[aria-label="System"])) {
-  border-radius: 0;
+/* The product's own pages lead from its name, and the other products stand apart at the far end,
+   beside the search: the list takes the room between, and the first of the others is pushed
+   across it. Punkto is the last in Thaw's and Floe's headers, so the other product is the one
+   before it; in Punkto's own the others are Thaw and then Floe. */
+#nd-nav > nav > div > ul {
+  flex: 1 1 auto;
+}
+
+#nd-nav > nav > div > ul > li:has(+ li > a[href="/punkto"]),
+#nd-nav > nav > div > ul > li:has(> a[href="/"]):has(+ li > a[href="/floe"]) {
+  margin-inline-start: auto;
+}
+
+#nd-nav > nav > div > ul + div {
+  flex: none;
+}
+
+/* A header of eight pages, as Floe's is, is longer than the room it has at the narrow end of
+   each layout, where it would run under the product's name. There its names are set smaller,
+   or closer together, and grow back with the window. */
+@media (min-width: 40rem) and (max-width: 44rem) {
+  #nd-nav > nav > div > ul:has(> li:nth-child(8)) a {
+    font-size: clamp(0.75rem, 3.125vw - 0.5rem, 0.875rem);
+  }
+}
+
+@media (min-width: 50rem) and (max-width: 54rem) {
+  #nd-nav > nav > div > ul:has(> li:nth-child(8)) {
+    gap: 0;
+    padding-inline: 0.75rem 0.25rem;
+  }
+
+  #nd-nav > nav > div > ul:has(> li:nth-child(8)) a {
+    padding-inline: 0.25rem;
+  }
+}
+
+@media (min-width: 64rem) and (max-width: 69rem) {
+  #nd-nav > nav > div > ul:has(> li:nth-child(8)) {
+    gap: 0.25rem;
+  }
+
+  #nd-nav > nav > div > ul:has(> li:nth-child(8)) a {
+    padding-inline: clamp(0.25rem, 6.25vw - 3.75rem, 0.5rem);
+  }
 }
 
 /* The roadmap's marks again, small, in the row that sums it up. */
@@ -1966,10 +2318,9 @@ h1.font-display {
   color: var(--color-fd-foreground);
 }
 
-/* Code named in running text sits in a square box, as every other box on the site is. Where
-   it breaks over a line, each part keeps a whole box, so neither reads as cut open. */
+/* Code named in running text sits in a box with the page's corners. Where it breaks over a line, each part keeps a whole box, so neither reads as cut open. */
 .prose :not(pre) > code {
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
@@ -1979,7 +2330,7 @@ h1.font-display {
    comments and punctuation. Set on the block, so the accent is the page's: Floe's docs get
    Floe's blue. */
 .shiki {
-  --code-text: var(--color-fd-foreground);
+  --code-foreground: var(--color-fd-foreground);
   --code-keyword: var(--product-ink);
   --code-string: color-mix(in oklab, var(--product-ink) 55%, var(--color-fd-foreground));
   --code-comment: var(--color-fd-muted-foreground);
@@ -2054,6 +2405,25 @@ h1.font-display {
   }
 }
 
+/* The docs' headings and everything at the right, in a window just wide enough for both. */
+@media (min-width: 64rem) and (max-width: 74.99rem) {
+  .docs-tabs {
+    gap: 0.75rem;
+  }
+
+  #nd-subnav [data-header-body] [data-search-full] {
+    width: 7rem;
+  }
+
+  #nd-subnav [data-search-full] > div:last-child {
+    display: none;
+  }
+
+  #nd-subnav [data-theme-toggle] {
+    flex-shrink: 0;
+  }
+}
+
 /* The page the reader is on: the text's own colour, and a thin line in the accent beside
    it. No panel behind it. The line is what tells it from the name over a group of pages,
    which is set in the same colour and weight. */
@@ -2115,6 +2485,11 @@ h1.font-display {
 #nd-page {
   justify-self: center;
   width: 100%;
+}
+
+/* What is in it goes the whole way across: the layout stops it at 900px of its own. */
+#nd-page > * {
+  max-width: none;
 }
 
 @media (min-width: 1280px) {
@@ -2188,14 +2563,40 @@ h1.font-display {
   }
 }
 
+/* The running text is a step towards the page's blue, so the full white is left to the
+   headings, the links and what is in bold. */
+#nd-page .prose {
+  --tw-prose-body: color-mix(
+    in oklab,
+    var(--color-fd-foreground) 55%,
+    var(--color-fd-muted-foreground)
+  );
+}
+
+#nd-page .prose code:not(pre code, a code, :is(h2, h3, h4) code) {
+  color: color-mix(in oklab, var(--color-fd-foreground) 80%, var(--color-fd-muted-foreground));
+}
+
 /* Headings under the title are pulled together as the site's display type is, less as they
-   get smaller. */
+   get smaller, and each sits nearer to what it opens than to what it follows. */
 #nd-page .prose h2 {
-  letter-spacing: -0.02em;
+  margin-top: 4rem;
+  margin-bottom: 1rem;
+  font-size: clamp(1.625rem, 1.4rem + 0.8vw, 2rem);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
 }
 
 #nd-page .prose h3 {
-  letter-spacing: -0.01em;
+  margin-top: 2.5rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.375rem;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+#nd-page .prose > :is(h2, h3):first-child {
+  margin-top: 1.5rem;
 }
 
 /* A block of code has a strip over it with its language and its copy button, set like the
@@ -2211,7 +2612,7 @@ h1.font-display {
 
 /* The list of a page's headings marks where the reader is with the product's colour, in a
    line as heavy as the sidebar's. */
-#nd-toc svg.absolute path {
+:is(#nd-toc, .page-toc) svg.absolute path {
   stroke: var(--product-tone);
   stroke-width: 2;
 }
@@ -2234,8 +2635,25 @@ h1.font-display {
   fill: none;
 }
 
+/* A Verified value's bar fills once, the first time it is scrolled to (wait-for-view.tsx). */
+@media (prefers-reduced-motion: no-preference) {
+  .verified-level {
+    transform-origin: left;
+    transition: transform 0.5s ease-out;
+  }
+
+  [data-wait] .verified-level {
+    transform: scaleX(0);
+  }
+}
+
+/* It keeps its width in a full header: squeezed, its three pictures were dots. */
+[data-theme-toggle] {
+  flex-shrink: 0;
+}
+
 /* A diagram in the docs (components/mermaid.tsx), in the site's own ground, type and lines:
-   square corners, neutral boxes, and the product's colour for what Pele marks out. The colours
+   round corners, neutral boxes, and the product's colour for what Pele marks out. The colours
    are variables, so a change of theme recolours it without drawing it again. */
 .diagram .pele {
   --pele-bg: var(--color-fd-background);
@@ -2252,7 +2670,7 @@ h1.font-display {
   --pele-accent: var(--product-tone);
   --pele-font: var(--font-sans);
   --pele-font-mono: var(--font-mono);
-  --pele-radius: 0;
+  --pele-radius: 8px;
 }
 
 /* Shrunk to a phone's width a diagram's words are too small to read, so there it keeps a
@@ -2308,8 +2726,7 @@ h1.font-display {
 /* Papel picado, or what it stands in for: lib/season.ts sets the attribute before the first paint. */
 :root:not([data-papel]) .in-season,
 :root[data-papel] .off-season,
-:root.papel-closed .papel-strip,
-:root.news-closed .site-news {
+:root.papel-closed .papel-strip {
   display: none;
 }
 
@@ -2403,20 +2820,20 @@ h1.font-display {
   }
 }
 
-/* Punkto's panel (app/(punkto)/punkto/menu-bar.tsx), after the app's macOS glass. */
-.punkto-panel {
+/* Punkto's panel (app/(punkto)/punkto/menu-bar.tsx), after the app's macOS glass: one sheet
+   under its item, or as a sidebar a column of cards, each of the same glass. Thaw's icon pane
+   in the demo (components/desktop/icon-pane.tsx) is the same panel in the app, and is drawn
+   by these classes too. */
+.punkto-panel,
+.punkto-column {
   --panel-dim: rgb(0 0 0 / 0.58);
   --panel-fill: rgb(0 0 0 / 0.07);
   --panel-hover: rgb(0 0 0 / 0.06);
   --panel-selected: #fff;
   --panel-rule: rgb(0 0 0 / 0.1);
   --panel-accent: #007aff;
-  border-radius: 18px;
-  background: rgb(246 246 248 / 0.82);
-  backdrop-filter: blur(24px) saturate(1.6);
-  box-shadow:
-    0 0 0 0.5px rgb(0 0 0 / 0.14),
-    0 18px 50px rgb(0 0 0 / 0.22);
+  --panel-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.14), 0 18px 50px rgb(0 0 0 / 0.22);
+  --panel-glass: rgb(246 246 248 / 0.82);
   color: #1d1d1f;
   font:
     13px / 1.35 -apple-system,
@@ -2426,18 +2843,86 @@ h1.font-display {
   -webkit-font-smoothing: auto;
 }
 
-.dark .punkto-panel {
+.punkto-panel,
+.punkto-card,
+.punkto-menu {
+  border-radius: 18px;
+  background: var(--panel-glass);
+  backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: var(--panel-shadow);
+}
+
+/* The cards stand close together, so each casts less than the sheet does. */
+.punkto-column {
+  --panel-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.14), 0 8px 24px rgb(0 0 0 / 0.14);
+  animation: punkto-slide 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Each card fades on its own: a fading column would leave its cards nothing to blur. */
+.punkto-column .punkto-card {
+  animation: punkto-fade 0.3s ease-out;
+}
+
+/* Dark as the dark variant above is: not inside a desktop that is drawn light on a dark page. */
+:is(.punkto-panel, .punkto-column):is(.dark, .dark *):where(
+  :not(:where([data-scheme="light"], [data-scheme="light"] *)),
+  [data-scheme="light"] .dark,
+  [data-scheme="light"] .dark *
+) {
   --panel-dim: rgb(255 255 255 / 0.55);
   --panel-fill: rgb(255 255 255 / 0.1);
   --panel-hover: rgb(255 255 255 / 0.08);
   --panel-selected: rgb(255 255 255 / 0.24);
   --panel-rule: rgb(255 255 255 / 0.12);
   --panel-accent: #0a84ff;
-  background: rgb(40 40 44 / 0.8);
-  box-shadow:
-    0 0 0 0.5px rgb(255 255 255 / 0.16),
-    0 18px 50px rgb(0 0 0 / 0.5);
+  --panel-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.16), 0 18px 50px rgb(0 0 0 / 0.5);
+  --panel-glass: rgb(40 40 44 / 0.8);
   color: #fff;
+}
+
+.punkto-column:is(.dark, .dark *):where(
+  :not(:where([data-scheme="light"], [data-scheme="light"] *)),
+  [data-scheme="light"] .dark,
+  [data-scheme="light"] .dark *
+) {
+  --panel-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.16), 0 8px 24px rgb(0 0 0 / 0.4);
+}
+
+.punkto-menu {
+  border-radius: 10px;
+}
+
+/* Keyboard focus in Thaw's icon pane is a ring in the panel's accent: the page's ring is the
+   page's text colour, which a light sheet of glass on a dark page does not show. The pane
+   itself takes the keyboard when it opens and wears no ring for it. */
+.icon-pane :where(button, input):focus-visible {
+  outline: 2px solid var(--panel-accent);
+  outline-offset: 1px;
+}
+
+.icon-pane:focus-visible,
+.icon-pane input:focus-visible {
+  outline: none;
+}
+
+/* A sidebar comes in from its edge of the screen with a fade (PanelSlide); on a phone the edge is
+   nearer than its 24 points. Under Reduce Motion it only fades. */
+@keyframes punkto-slide {
+  from {
+    transform: translateX(min(24px, 3vw));
+  }
+}
+
+@keyframes punkto-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .punkto-column {
+    animation: none;
+  }
 }
 
 /* The Punkto Bar under the demo's menu bar: square-ish and shadowed, as PunktoBarHost draws it. */
@@ -2450,6 +2935,43 @@ h1.font-display {
 
 .dark .punkto-bar {
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+}
+
+/* Punkto's icon by night is a black tile, and so is the page under it: a hairline of light round
+   the tile's own shape, so it is seen. */
+/* What a download fetches, in one line under its button (components/product-facts.tsx), in the
+   type Punkto's page has for it. */
+.product-facts {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--color-fd-muted-foreground);
+}
+
+.punkto-tile {
+  filter: drop-shadow(0 0 0.5px rgb(255 255 255 / 0.7))
+    drop-shadow(0 0 0.5px rgb(255 255 255 / 0.35));
+}
+
+/* The demo on a Mac's screen (PunktoMenuBar's desk, on Punkto's front page): the menu bar is the
+   system's own over a dark wallpaper, clear with white items, and the panel's glass is dark with
+   it, as Thaw's sidebar is on its front page. The ring round the badge's dot is the wallpaper's
+   grey under the bar. */
+.punkto-desk {
+  --punkto-ink: #fff;
+  --punkto-strong: #fff;
+  --punkto-muted: rgb(255 255 255 / 0.62);
+  --punkto-rule: rgb(255 255 255 / 0.18);
+  --punkto-bar: #4a4a4a;
+  /* The menu bar is set in the system's face, as the panel under it is. */
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  -webkit-font-smoothing: auto;
+}
+
+.punkto-desk .punkto-bar {
+  border-color: rgb(255 255 255 / 0.16);
+  background: rgb(40 40 44 / 0.8);
+  backdrop-filter: blur(24px) saturate(1.6);
 }
 
 /* thawsucks.app (app/(punkto)/thawsucks/page.tsx): the lines arrive one after another, like a

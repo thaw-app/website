@@ -6,7 +6,7 @@ function missing(request: Request) {
     404,
     'not_found',
     `There is no API at ${new URL(request.url).pathname}.`,
-    'The site has one API, /api/search. Its description is at /openapi.json.',
+    'The site has a search API, /api/search, described at /openapi.json, and an MCP server at /api/mcp.',
   );
 }
 

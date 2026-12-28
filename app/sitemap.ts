@@ -22,26 +22,32 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const site: [string, string | undefined][] = [
     ['/', read],
     ['/floe', newest.floe],
+    ['/floe/features', newest.floe],
     ['/floe/roadmap', newest.floe],
     ['/floe/community', Object.values(floeCommunity.readOn).sort().at(-1)],
-    ['/floe/verified', Object.values(floeCommunity.readOn).sort().at(-1)],
+    ['/features', newest.thaw],
     ['/community', read],
-    ['/verified', read],
-    ['/trust', undefined],
+    ['/for/calls', undefined],
+    ['/for/notch', undefined],
+    ['/for/keyboard', undefined],
+    ['/for/profiles', undefined],
+    ['/trust', read],
+    ['/trust/punkto', undefined],
+    ['/trust/website', undefined],
+    ['/floe/trust', Object.values(floeCommunity.readOn).sort().at(-1)],
+    ['/anatomy', undefined],
     ['/faq', undefined],
+    ['/docs', undefined],
     ['/built-with', undefined],
     ['/generate', undefined],
     ['/roadmap', newest.thaw],
     ['/roadmap/thawui', newest.thaw],
     ['/punkto', punkto],
-    ['/punkto/changelog', punkto],
-    ['/privacy', undefined],
+    ['/changelog/punkto', punkto],
   ];
-  const docs = source.getPages().filter((page) => page.slugs.at(-1) !== 'readme');
   return [
     ...site.map(([path, day]) => ({ url: `${siteUrl}${path}`, ...(day && { lastModified: day }) })),
-    // A README is drawn on its product's own page, listed above, and not as a docs page.
-    ...docs.map((page) => {
+    ...source.getPages().map((page) => {
       const day =
         page.data.release?.date ?? (page.data.releaseIndex ? newest[page.slugs[0]] : undefined);
       return { url: `${siteUrl}${page.url}`, ...(day && { lastModified: day }) };

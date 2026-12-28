@@ -1,7 +1,7 @@
 'use client';
 
 import { Download } from 'lucide-react';
-import Link from 'next/link';
+// import Link from 'next/link';
 import { type KeyboardEvent, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { CopyCommand } from '@/components/copy-command';
 import { InstallFacts } from '@/components/install-facts';
@@ -141,9 +141,9 @@ export function InstallTabs() {
         <InstallFacts facts={facts} />
 
         <p className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t px-4 py-2.5 text-sm">
-          <Link href="/#try" className="tap font-medium link">
+          {/* <Link href="/#try" className="tap font-medium link">
             Try it in your browser first
-          </Link>
+          </Link> */}
           <a href={`${repoUrl('thaw')}/issues`} className="tap link link-quiet">
             Stuck? Ask on GitHub
           </a>

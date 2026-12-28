@@ -199,6 +199,7 @@ export function PopUp({
   label,
   options,
   chosen,
+  icon,
   pull,
   onChoose,
   onPress,
@@ -209,6 +210,8 @@ export function PopUp({
   /** null is a divider. */
   options?: (string | null)[] | null;
   chosen?: string;
+  /** A symbol before the choice, where the real control shows one. */
+  icon?: ReactNode;
   pull?: boolean;
   onChoose?: (option: string) => void;
   onPress?: () => void;
@@ -228,6 +231,7 @@ export function PopUp({
         // Let narrower than what it says, it keeps its right edge and spills to the left.
         className={`flex min-w-0 flex-1 items-center justify-end gap-1.5 rounded-full whitespace-nowrap ${ring}`}
       >
+        {icon}
         {chosen && <span className="text-[color:var(--value,currentColor)]">{chosen}</span>}
         <i aria-hidden className="relative size-5 flex-none rounded-full bg-(--popup)">
           {pull ? (

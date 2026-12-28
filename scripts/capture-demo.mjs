@@ -43,7 +43,7 @@ try {
     console.log(`Wrote ${asset(name)}`);
   }
 
-  // The cube from the top of the home page, for the picture a shared link shows
+  // The cube from the foot of the home page, for the picture a shared link shows
   // (lib/og.tsx). In the dark theme and held still, so it is the same frame every time,
   // and read off its own canvas so the ground behind it stays clear.
   const dark = await browser.newPage({
@@ -54,10 +54,10 @@ try {
   });
   dark.setDefaultTimeout(30_000);
   await dark.goto(site);
-  await dark.locator('html.dark canvas.ascii-cube').waitFor();
+  await dark.locator('html.dark .foot-icon canvas.ascii-cube').waitFor();
   await dark.waitForTimeout(500);
   const cube = await dark.evaluate(() =>
-    document.querySelector('canvas.ascii-cube').toDataURL('image/png'),
+    document.querySelector('.foot-icon canvas.ascii-cube').toDataURL('image/png'),
   );
   const cubeFile = asset(join('og', 'cube.png'));
   writeFileSync(cubeFile, Buffer.from(cube.split(',')[1], 'base64'));

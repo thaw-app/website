@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import Image, { type StaticImageData } from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
   type CSSProperties,
@@ -19,63 +19,70 @@ import { Dock } from './dock';
 import { hotkeyMatches } from './floe-controls';
 import { defaultFloeData } from './floe-pages';
 import { FloeWindow } from './floe-window';
+import { IconPane, type IconPaneClose, type IconPanePlacement, iconPaneSize } from './icon-pane';
 import { Launcher } from './launcher';
 import { MenuBar, ThawBar } from './menu-bar';
 import { initialMenuBar, menuBarReducer } from './menu-bar-model';
 import {
-  type Appearance,
   type DesktopAction,
   defaultAppearance,
   defaultFloeSettings,
+  defaultIconPane,
+  defaultLook,
+  defaultRightClick,
   defaultSwitches,
+  floeLook,
+  type IconPaneMemory,
+  rightClicks,
 } from './model';
+import { textScales, useSiteScheme } from './scheme';
 import { StatusMenu, type StatusMenuRow } from './status-menu';
-import {
-  itemsFor,
-  labelBefore,
-  type PaneItem,
-  type PaneValues,
-  paneDefinitions,
-} from './thaw-pane';
-import { ThawWindow } from './thaw-window';
+import type { PaneValue, PaneValues } from './thaw-pane';
+import { type ThawPane, ThawWindow } from './thaw-window';
 import { usePresence } from './use-presence';
 import { Window } from './window';
 
 /**
- * The panes start as the real window was captured, with two corrections so
- * they agree with the menu bar's own starting state: Click reveals hidden
- * items, and the Thaw Bar is as the capture had it.
+ * The panes start as the real window was captured. Where a control's state is the
+ * desktop's own (thaw-bindings.ts), it shows that, and nothing is kept for it here.
  */
-const initialPaneValues: Record<string, PaneValues> = (() => {
-  const at = (pane: string, match: (item: PaneItem, index: number, items: PaneItem[]) => boolean) =>
-    paneDefinitions.find((definition) => definition.id === pane)?.items.findIndex(match) ?? -1;
-  const click = at('visibility', (item) => item.t === 'segment' && item.text === 'Click');
-  const thawBar = at(
-    'thaw-bar',
-    (item, index, items) => item.t === 'switch' && labelBefore(items, index) === 'Use Thaw Bar',
-  );
-  // Always Hidden was on in the capture, and the menu bar starts without it.
-  const alwaysHidden = at(
-    'layout',
-    (item, index, items) => item.t === 'switch' && labelBefore(items, index) === 'Always Hidden',
-  );
-  return {
-    visibility: click >= 0 ? { [click]: true } : {},
-    'thaw-bar': thawBar >= 0 ? { [thawBar]: initialMenuBar.thawBar } : {},
-    layout: alwaysHidden >= 0 ? { [alwaysHidden]: initialMenuBar.alwaysHidden } : {},
-  };
-})();
+const initialPaneValues: Record<string, PaneValues> = {};
 
 /** The settings window's real size in points, and the room to leave around it. */
-const thawWindow = { width: 918, height: 652 };
+const thawWindow = { width: 918, height: 652, least: 540 };
+const floeWindowSize = { width: 820, height: 560, least: 420 };
+// One panel with nothing to scroll, so it is never made shorter.
+const launcherSize = { width: 750, height: 474, least: 474 };
+/** How far down the desktop the launcher opens. */
+const launcherTop = 0.14;
 const margin = { side: 12, top: 38, bottom: 8 };
+/** The Dock's own height and how far it stands off the desktop's bottom edge (dock.tsx). */
+const dock = { height: 68, bottom: 12, least: 0.45 };
+/** A press on Thaw's icon that closed its pane does not open it again for this long (IconPanePlacement.reopenGuard). */
+const reopenGuard = 500;
 
 /**
  * A mock Mac desktop: a menu bar Thaw tidies, Thaw's settings window copied
  * from the real one, Floe's launcher, and a Dock to open them from. None of
  * it is the real apps, and the page says so beside it.
  */
-export function Desktop({ start = 'thaw' }: { start?: ProductSlug }) {
+export function Desktop({
+  start = 'thaw',
+  wallpaper,
+  pane,
+  simple,
+  onSimple,
+}: {
+  start?: ProductSlug;
+  /** The pane Thaw's settings open on, where it is not General. */
+  pane?: ThawPane;
+  /** A photograph in place of the two below, for a page that has one of its own. */
+  wallpaper?: StaticImageData;
+  /** Whether Thaw's settings are in Simple Mode, where the page around the demo chooses it too. */
+  simple?: boolean;
+  /** Told when the window itself changes it. */
+  onSimple?: (simple: boolean) => void;
+}) {
   const desktopRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const settingsRef = useRef<HTMLDivElement>(null);
@@ -86,7 +93,13 @@ export function Desktop({ start = 'thaw' }: { start?: ProductSlug }) {
   const router = useRouter();
   const [menuBar, dispatchMenuBar] = useReducer(menuBarReducer, initialMenuBar);
   const [switches, setSwitches] = useState(defaultSwitches);
+  useEffect(() => {
+    if (simple === undefined) return;
+    setSwitches((current) => (current.simple === simple ? current : { ...current, simple }));
+  }, [simple]);
   const [appearance, setAppearance] = useState(defaultAppearance);
+  const [look, setLook] = useState(defaultLook);
+  const scheme = useSiteScheme();
   const [paneValues, setPaneValues] = useState(initialPaneValues);
   // A line shown when a control is used that has nothing behind it in the demo.
   const [notice, setNotice] = useState<string | null>(null);
@@ -111,6 +124,14 @@ export function Desktop({ start = 'thaw' }: { start?: ProductSlug }) {
   }, []);
 
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+  // General's Right-click: the menu, or the icon pane under the icon or as a sidebar.
+  const [rightClick, setRightClick] = useState(defaultRightClick);
+  // The pane while it is open, placed as it was opened, with its left edge under the icon.
+  const [iconPane, setIconPane] = useState<{ placement: IconPanePlacement; left: number } | null>(
+    null,
+  );
+  const [iconPaneMemory, setIconPaneMemory] = useState(defaultIconPane);
+  const iconPaneClosedAt = useRef(0);
   // On Floe's page the desktop opens on the launcher, and Thaw's settings wait in the Dock.
   const [launcherOpen, setLauncherOpen] = useState(start === 'floe');
   const [settingsOpen, setSettingsOpen] = useState(start === 'thaw');
@@ -156,20 +177,66 @@ export function Desktop({ start = 'thaw' }: { start?: ProductSlug }) {
   const floeWindow = usePresence(floeSettingsOpen);
   const floeWindowShown = usePresence(!floeSettingsMinimized, 300);
 
-  const scale = size
-    ? Math.min(
-        1,
-        (size.width - 2 * margin.side) / thawWindow.width,
-        (size.height - margin.top - margin.bottom) / thawWindow.height,
-      )
-    : 1;
+  // The room a window has on the desktop: across it, and down it from where the window starts.
+  const wide = size ? size.width - 2 * margin.side : 0;
+  const tall = (top = margin.top) => (size ? size.height - top - margin.bottom : 0);
+  const scale = size ? Math.min(1, wide / thawWindow.width, tall() / thawWindow.height) : 1;
+  /**
+   * A window at its app's Text size (scheme.ts). It grows with its text as far as the desktop
+   * is wide. Where the desktop is not as tall, the window is made shorter, down to its
+   * least, and scrolls more: larger text in a window no taller, as the apps have it.
+   */
+  function sized(textSize: number, window: typeof thawWindow, top?: number) {
+    if (!size) return { scale: 1, height: window.height };
+    const most = Math.max(scale, Math.min(wide / window.width, tall(top) / window.least));
+    const zoom = Math.min(scale * textScales[textSize], most);
+    return { scale: zoom, height: Math.min(window.height, Math.round(tall(top) / zoom)) };
+  }
+  const thawSize = sized(look.textSize, thawWindow);
+  const floeTextSize = floeLook(floeSettings).textSize;
+  const floeSize = sized(floeTextSize, floeWindowSize);
+  // The launcher grows with Floe's text, as its Text size setting says it does.
+  const launcherScale = sized(
+    floeTextSize,
+    launcherSize,
+    size ? size.height * launcherTop : 0,
+  ).scale;
+
+  const thawIcon = () =>
+    desktopRef.current?.querySelector<HTMLElement>('[data-section="visible"] [data-id="thaw"]');
+
+  // Asked for again while open, the pane closes, as a menu does (IconPane.toggle).
+  function toggleIconPane(box: DOMRect) {
+    if (iconPane) {
+      setIconPane(null);
+      return;
+    }
+    if (performance.now() - iconPaneClosedAt.current < reopenGuard) return;
+    const icon = thawIcon()?.getBoundingClientRect();
+    setMenu(null);
+    setIconPane({
+      placement: rightClick === 'Open the pane as a sidebar' ? 'sidebar' : 'under-icon',
+      left: (icon?.left ?? box.right) - box.left,
+    });
+  }
+
+  function closeIconPane(how: IconPaneClose) {
+    if (how === 'icon') iconPaneClosedAt.current = performance.now();
+    // The keyboard goes back to the icon the pane hangs from, unless a press took it elsewhere.
+    if (how === 'key' || how === 'done') thawIcon()?.focus({ preventScroll: true });
+    setIconPane(null);
+  }
 
   function openMenu(point: { clientX: number; clientY: number }, source: 'icon' | 'bar') {
-    // A right-click on the bar itself only counts while that setting is on.
-    if (source === 'bar' && !switches['right-click']) return;
     const desktop = desktopRef.current;
     if (!desktop) return;
     const box = desktop.getBoundingClientRect();
+    if (source === 'icon' && rightClick !== rightClicks[0]) {
+      toggleIconPane(box);
+      return;
+    }
+    // A right-click on the bar itself only counts while that setting is on.
+    if (source === 'bar' && !switches['right-click']) return;
     // Keep the menu inside the desktop's right edge.
     setMenu({ x: Math.min(point.clientX - box.left, box.width - 220), y: 32 });
   }
@@ -214,58 +281,8 @@ export function Desktop({ start = 'thaw' }: { start?: ProductSlug }) {
     onPick: () => onInert(said),
   });
 
-  function onPaneChange(
-    pane: string,
-    index: number,
-    value: boolean | number | string,
-    item: PaneItem,
-  ) {
-    setPaneValues((current) => ({ ...current, [pane]: { ...current[pane], [index]: value } }));
-
-    // A switch has no name of its own; it is known by the label of its row in its tab.
-    const { items, index: at } = itemsFor(
-      paneDefinitions.find((definition) => definition.id === pane),
-      index,
-    );
-    const label = item.label || item.text || labelBefore(items, at);
-    const set = (change: Parameters<typeof dispatchMenuBar>[0] & { type: 'set' }) =>
-      dispatchMenuBar(change);
-
-    if (pane === 'visibility') {
-      if (item.t === 'segment' && item.multi) {
-        const way = (item.text ?? '').toLowerCase() as 'click' | 'hover' | 'scroll';
-        set({ type: 'set', change: { revealOn: { ...menuBar.revealOn, [way]: value === true } } });
-      } else if (item.t === 'switch' && label === 'Automatically rehide') {
-        set({ type: 'set', change: { autoRehide: value === true } });
-      } else if (item.t === 'slider' && typeof value === 'number') {
-        set({ type: 'set', change: { rehideSeconds: value } });
-      }
-    } else if (pane === 'layout' && item.t === 'switch' && label === 'Always Hidden') {
-      set({ type: 'set', change: { alwaysHidden: value === true } });
-    } else if (pane === 'thaw-bar' && item.t === 'switch' && label === 'Use Thaw Bar') {
-      set({ type: 'set', change: { thawBar: value === true } });
-    }
-    if (pane !== 'appearance') return;
-
-    // The Appearance pane restyles the menu bar above the window as it is edited.
-    const shapes = ['none', 'full', 'split', 'notch'];
-    const picked = item.t === 'choice' && typeof value === 'number' ? item.options?.[value] : null;
-    if (picked && shapes.includes(picked.text.toLowerCase())) {
-      setAppearance((current) => ({
-        ...current,
-        shape: picked.text.toLowerCase() as Appearance['shape'],
-      }));
-    } else if (item.t === 'slider' && item.text === 'Corners' && typeof value === 'number') {
-      // Corners slides from square to round; the menu bar drawn here has the two ends.
-      setAppearance((current) => ({ ...current, ends: value < 0.5 ? 'square' : 'round' }));
-    } else if (item.t === 'popup' && label.startsWith('Shape fill') && typeof value === 'string') {
-      // Glass and the adaptive fills take their colour from what is behind the bar,
-      // which here is the plain blurred bar.
-      const tint = value === 'Solid' ? 'solid' : value.includes('Gradient') ? 'gradient' : 'none';
-      setAppearance((current) => ({ ...current, tint }));
-    } else if (item.t === 'check' && item.label === 'Border') {
-      setAppearance((current) => ({ ...current, border: value === true }));
-    }
+  function onPaneChange(pane: string, key: number, value: PaneValue) {
+    setPaneValues((current) => ({ ...current, [pane]: { ...current[pane], [key]: value } }));
   }
 
   function showFloeSettings(page?: string) {
@@ -346,26 +363,40 @@ export function Desktop({ start = 'thaw' }: { start?: ProductSlug }) {
       inert={compact}
       onKeyDown={onKeyDown}
       // The shape of a 14-inch MacBook Pro's screen: 1512 by 982 points.
+      data-scheme={scheme}
       className="desktop-wallpaper relative isolate flex aspect-[1512/982] w-full flex-col overflow-hidden rounded-3xl border text-white"
     >
       {/* One photograph for each appearance (credited on Built with). The one not showing
           is lazy, so it is not fetched unless the appearance changes. */}
-      <Image
-        src={lightWallpaper}
-        alt=""
-        fill
-        sizes="(min-width: 1592px) 1512px, 100vw"
-        placeholder="blur"
-        className="-z-10 object-cover dark:hidden"
-      />
-      <Image
-        src={darkWallpaper}
-        alt=""
-        fill
-        sizes="(min-width: 1592px) 1512px, 100vw"
-        placeholder="blur"
-        className="-z-10 hidden object-cover dark:block"
-      />
+      {wallpaper ? (
+        <Image
+          src={wallpaper}
+          alt=""
+          fill
+          sizes="(min-width: 1592px) 1512px, 100vw"
+          placeholder="blur"
+          className="-z-10 object-cover"
+        />
+      ) : (
+        <>
+          <Image
+            src={lightWallpaper}
+            alt=""
+            fill
+            sizes="(min-width: 1592px) 1512px, 100vw"
+            placeholder="blur"
+            className="-z-10 object-cover dark:hidden"
+          />
+          <Image
+            src={darkWallpaper}
+            alt=""
+            fill
+            sizes="(min-width: 1592px) 1512px, 100vw"
+            placeholder="blur"
+            className="-z-10 hidden object-cover dark:block"
+          />
+        </>
+      )}
       <MenuBar
         model={menuBar}
         dispatch={dispatchMenuBar}
@@ -379,8 +410,8 @@ export function Desktop({ start = 'thaw' }: { start?: ProductSlug }) {
       <ThawBar model={menuBar} />
 
       {menu && (
-        // The menu Thaw opens from its icon, or from a right-click on the menu bar. The rows
-        // and their order are the app's; three of them do something here.
+        // The menu Thaw opens from a right-click on the menu bar, or on its icon where General's
+        // Right-click says so. The rows and their order are the app's; three of them do something here.
         <StatusMenu
           label="Thaw"
           at={menu}
@@ -405,6 +436,37 @@ export function Desktop({ start = 'thaw' }: { start?: ProductSlug }) {
             [inertRow('Quit Thaw')],
           ]}
           onClose={closeMenu}
+        />
+      )}
+
+      {iconPane && size && (
+        <IconPane
+          placement={iconPane.placement}
+          // Kept on the desktop, a margin in from its edges (PanelFrame.frame).
+          left={Math.max(
+            iconPaneSize.margin,
+            Math.min(iconPane.left, size.width - iconPaneSize.margin - iconPaneSize.sheet * scale),
+          )}
+          scale={scale}
+          // From under the menu bar to a margin above the Dock.
+          room={
+            size.height -
+            (30 + iconPaneSize.gap) -
+            (dock.bottom + dock.height * Math.max(scale, dock.least)) -
+            iconPaneSize.margin
+          }
+          model={menuBar}
+          dispatch={dispatchMenuBar}
+          icon={thawIcon}
+          memory={iconPaneMemory}
+          onMemory={(change: Partial<IconPaneMemory>) =>
+            setIconPaneMemory((current) => ({ ...current, ...change }))
+          }
+          simple={switches.simple}
+          onClose={closeIconPane}
+          onSettings={showThawSettings}
+          onWhatsNew={() => router.push('/changelog')}
+          onInert={onInert}
         />
       )}
 
@@ -441,15 +503,20 @@ export function Desktop({ start = 'thaw' }: { start?: ProductSlug }) {
           <div
             className="desktop-pop"
             data-closing={launcher.closing}
-            style={{ width: 750 * scale, height: 474 * scale }}
+            style={{
+              width: launcherSize.width * launcherScale,
+              height: launcherSize.height * launcherScale,
+            }}
           >
-            <div style={{ scale: String(scale), transformOrigin: 'top left' }}>
+            <div style={{ scale: String(launcherScale), transformOrigin: 'top left' }}>
               <Launcher
                 inputRef={searchRef}
                 onAction={onAction}
                 onClose={() => setLauncherOpen(false)}
                 settings={floeSettings}
                 quicklinks={floeData.quicklinks}
+                fallbacks={floeData.fallbacks}
+                hotkeys={floeData.hotkeys}
                 searches={floeData.searches}
                 onRemember={(query) =>
                   setFloeData((current) => ({
@@ -493,18 +560,30 @@ export function Desktop({ start = 'thaw' }: { start?: ProductSlug }) {
               }
             >
               <ThawWindow
-                scale={scale}
+                scale={thawSize.scale}
+                height={thawSize.height}
                 dragProps={dragProps}
                 switches={switches}
                 onInert={onInert}
                 onNotice={onNotice}
-                onSwitch={(id) => setSwitches((current) => ({ ...current, [id]: !current[id] }))}
+                onSwitch={(id) => {
+                  const on = !switches[id];
+                  setSwitches((current) => ({ ...current, [id]: on }));
+                  if (id === 'simple') onSimple?.(on);
+                }}
+                appearance={appearance}
+                onAppearance={(change) => setAppearance((current) => ({ ...current, ...change }))}
+                look={look}
+                onLook={(change) => setLook((current) => ({ ...current, ...change }))}
+                rightClick={rightClick}
+                onRightClick={setRightClick}
                 menuBar={menuBar}
                 dispatchMenuBar={dispatchMenuBar}
                 paneValues={paneValues}
                 onPaneChange={onPaneChange}
                 onClose={closeThawSettings}
                 onMinimize={minimizeThawSettings}
+                pane={pane}
               />
             </div>
           )}
@@ -515,7 +594,10 @@ export function Desktop({ start = 'thaw' }: { start?: ProductSlug }) {
         <Window
           title="Floe Settings"
           boundsRef={desktopRef}
-          initial={{ x: (size.width - 820 * scale) / 2, y: margin.top + 40 * scale }}
+          initial={{
+            x: (size.width - floeWindowSize.width * scale) / 2,
+            y: margin.top + 40 * scale,
+          }}
           front={front === 'floe-settings'}
           hidden={!floeWindowShown.mounted}
           onFocus={() => setFront('floe-settings')}
@@ -537,7 +619,8 @@ export function Desktop({ start = 'thaw' }: { start?: ProductSlug }) {
               }
             >
               <FloeWindow
-                scale={scale}
+                scale={floeSize.scale}
+                height={floeSize.height}
                 dragProps={dragProps}
                 pageId={floePage}
                 onPage={setFloePage}

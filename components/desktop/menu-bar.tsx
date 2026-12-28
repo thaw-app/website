@@ -1,5 +1,6 @@
 'use client';
 
+import { PanelTop, RectangleEllipsis, RotateCw } from 'lucide-react';
 import {
   type CSSProperties,
   type Dispatch,
@@ -33,9 +34,18 @@ interface MenuBarProps {
   settingsOpen: boolean;
   /** Asks for the Thaw menu at a point on the page. */
   onMenu: (point: { clientX: number; clientY: number }, source: 'icon' | 'bar') => void;
-  /** Asks for Floe's own menu, under its item. */
-  onFloeMenu: (point: { clientX: number }) => void;
+  /** Asks for Floe's own menu, under its item. Without it the item is only a picture. */
+  onFloeMenu?: (point: { clientX: number }) => void;
+  /** Whether the notch is open on Droppy's panel of Thaw's items, with the hidden ones in it. */
+  inNotch?: boolean;
+  /** What the Dock icons of some items' apps are badged with, by item. */
+  badges?: Badges;
+  /** Whether the hidden items are kept in view on the left, after the front app's menus. */
+  keptLeft?: boolean;
 }
+
+/** An app's Dock badge for each item that has one, as unread messages would give. */
+export type Badges = Readonly<Record<string, string>>;
 
 /**
  * The menu bar, drawn from the shared model: the visible section on the
@@ -50,6 +60,9 @@ export function MenuBar({
   settingsOpen,
   onMenu,
   onFloeMenu,
+  inNotch = false,
+  badges,
+  keptLeft = false,
 }: MenuBarProps) {
   const barRef = useRef<HTMLDivElement>(null);
   // The item being dragged along the bar, which takes holding Command, as on a Mac.
@@ -137,6 +150,19 @@ export function MenuBar({
     </div>
   );
 
+  // Layout's option that keeps Hidden in view on the left. Where they do not all fit, the row
+  // is cut at its end, as a real bar's is by a notch.
+  const kept = keptLeft && (
+    <div
+      data-section="kept"
+      className="flex min-w-0 shrink items-center self-stretch overflow-hidden pl-1"
+    >
+      {model.sections.hidden.filter(real).map((id) => (
+        <Item key={id} id={id} badge={badges?.[id]} />
+      ))}
+    </div>
+  );
+
   const section = (name: SectionId, shown: boolean) => (
     <div
       data-section={name}
@@ -164,7 +190,7 @@ export function MenuBar({
       <div data-section="visible" className="flex shrink-0 items-center">
         {model.sections.visible.map((id) =>
           barItems[id]?.kind === 'thaw' ? (
-            // Thaw's icon: click to show or hide, double-click for Always Hidden, right-click for its menu.
+            // Thaw's icon: click to show or hide, double-click for Always Hidden, right-click for its menu or its pane.
             <button
               key={id}
               type="button"
@@ -185,6 +211,10 @@ export function MenuBar({
               }`}
             >
               <BarItemView id={id} />
+              {/* A hidden app has a badge on its Dock icon. */}
+              {badges && model.sections.hidden.some((hidden) => badges[hidden]) && (
+                <span aria-hidden className="bar-badge-dot" />
+              )}
             </button>
           ) : (
             <Item
@@ -216,25 +246,49 @@ export function MenuBar({
   // The notch is Droppy's home on a real Mac, so pointing at it opens a small
   // panel the way Droppy's does there: it drops from the notch, black at the
   // top and melting into glass below. It says so and links to our partner.
+  // Held open, it is Droppy's panel of Thaw's items, with the hidden ones in it.
   const notch = (
     <a
       href="https://getdroppy.app/"
       target="_blank"
       rel="noreferrer"
       aria-label="Droppy, the app that lives in your notch. Works with Thaw."
+      data-open={inNotch ? 'items' : undefined}
       className="droppy-notch group absolute top-0 left-1/2 z-10 hidden -translate-x-1/2 text-white outline-none md:block"
     >
       <span className="droppy-notch-body">
-        <span className="flex h-full items-end gap-3 px-5 pb-4 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-hover:delay-150 group-focus-visible:opacity-100 motion-reduce:transition-none">
-          <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-[#2b84f0]">
-            {/* biome-ignore lint/performance/noImgElement: Droppy's own menu bar glyph at its exact size */}
-            <img src={items.droppy} alt="" width={15} height={18} />
+        {inNotch ? (
+          <span className="droppy-items">
+            <span className="droppy-items-head">
+              <RectangleEllipsis aria-hidden className="size-4" />
+              <span>Thaw Items</span>
+              <span aria-hidden className="droppy-items-tools">
+                <span>
+                  <PanelTop className="size-3.5" />
+                </span>
+                <span>
+                  <RotateCw className="size-3.5" />
+                </span>
+              </span>
+            </span>
+            <span className="droppy-items-row">
+              {model.sections.hidden.filter(real).map((id) => (
+                <Item key={id} id={id} />
+              ))}
+            </span>
           </span>
-          <span className="flex flex-col pb-0.5 text-left leading-tight whitespace-nowrap">
-            <span className="text-[13px] font-semibold">Droppy lives up here</span>
-            <span className="text-[12px] text-white/60">Works with Thaw</span>
+        ) : (
+          <span className="flex h-full items-end gap-3 px-5 pb-4 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-hover:delay-150 group-focus-visible:opacity-100 motion-reduce:transition-none">
+            <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-[#2b84f0]">
+              {/* biome-ignore lint/performance/noImgElement: Droppy's own menu bar glyph at its exact size */}
+              <img src={items.droppy} alt="" width={15} height={18} />
+            </span>
+            <span className="flex flex-col pb-0.5 text-left leading-tight whitespace-nowrap">
+              <span className="text-[13px] font-semibold">Droppy lives up here</span>
+              <span className="text-[12px] text-white/60">Works with Thaw</span>
+            </span>
           </span>
-        </span>
+        )}
       </span>
     </a>
   );
@@ -246,6 +300,7 @@ export function MenuBar({
       <>
         <Surface appearance={appearance} faded={menusHidden}>
           {menus}
+          {kept}
         </Surface>
         {gap}
         <Surface appearance={appearance}>{statusItems}</Surface>
@@ -256,6 +311,7 @@ export function MenuBar({
       <>
         <Surface appearance={appearance} grow>
           {menus}
+          {kept}
           {gap}
         </Surface>
         {/* The stretch the two halves leave clear for the notch. */}
@@ -270,6 +326,7 @@ export function MenuBar({
     bar = (
       <Surface appearance={appearance} grow>
         {menus}
+        {kept}
         {gap}
         {statusItems}
       </Surface>
@@ -305,8 +362,11 @@ function Item({
   dragging,
   onGrab,
   onFloeMenu,
+  badge,
 }: {
   id: string;
+  /** Its app's Dock badge, drawn on it as the Thaw Bar draws one. */
+  badge?: string;
   dragging?: boolean;
   /** Called when the item is pressed, so the bar can start a Command-drag. */
   onGrab?: (event: PointerEvent, id: string) => void;
@@ -342,6 +402,11 @@ function Item({
       title={barItems[id]?.name}
     >
       <BarItemView id={id} />
+      {badge && (
+        <span aria-hidden className="bar-badge">
+          {badge}
+        </span>
+      )}
     </span>
   );
 }
@@ -396,7 +461,7 @@ function Surface({
  * The Thaw Bar: with it switched on, the hidden items open in a bar of their
  * own under the menu bar, which keeps them clear of a notch.
  */
-export function ThawBar({ model }: { model: MenuBarModel }) {
+export function ThawBar({ model, badges }: { model: MenuBarModel; badges?: Badges }) {
   const shown = model.thawBar && model.hiddenShown;
   const ids = [
     ...(model.alwaysHiddenShown ? model.sections.alwaysHidden : []),
@@ -411,7 +476,7 @@ export function ThawBar({ model }: { model: MenuBarModel }) {
       }`}
     >
       {ids.map((id) => (
-        <Item key={id} id={id} />
+        <Item key={id} id={id} badge={badges?.[id]} />
       ))}
     </div>
   );

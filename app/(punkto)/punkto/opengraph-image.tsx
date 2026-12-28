@@ -9,7 +9,7 @@ export const contentType = 'image/png';
 
 const asset = (path: string) => readFile(join(process.cwd(), 'assets', path));
 
-const ink = { ground: '#f7f7f4', strong: '#0a0a09', muted: '#6b6a66' };
+const ink = { ground: '#f7f7f4', strong: '#0a0f0e', muted: '#6b6a66' };
 
 export default async function Image() {
   const [icon, regular] = await Promise.all([

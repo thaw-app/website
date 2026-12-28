@@ -1,0 +1,432 @@
+/*
+ * Floe's page in the terms of Thaw's (home.css): the same cover, the same scenes and the same
+ * two sizes of title, with Floe's launcher and its settings where Thaw has a menu bar. Every
+ * rule here names Floe, as a stylesheet stays with a visitor who goes on to Thaw's page.
+ */
+
+/* ---- The cover, which says as little as Thaw's: its title in the text's own light weight,
+   one sentence, and beside them the download and the command, on glass ---- */
+
+.home-hero.home-hero-floe {
+  padding-bottom: 3rem;
+}
+
+.home-hero.home-hero-floe h1 {
+  font-family: var(--font-sans);
+  font-size: clamp(1.625rem, 2.3vw, 2.125rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.home-hero.home-hero-floe .home-command > div {
+  background: rgb(255 255 255 / 0.16);
+  backdrop-filter: blur(14px) saturate(1.4);
+}
+
+@media (min-width: 1024px) {
+  .home-hero.home-hero-floe .home-intro {
+    align-items: end;
+  }
+}
+
+@media (max-width: 40rem), (max-width: 64rem) and (orientation: portrait) {
+  /* There is less under the picture than a tall phone has room for, so the cover ends where
+     its words do and the page goes on. */
+  .home-hero.home-hero-floe {
+    min-height: 0;
+    padding-bottom: 2.5rem;
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 52rem) {
+  .home-hero.home-hero-floe {
+    padding-bottom: 2.25rem;
+  }
+}
+
+/* ---- What the page shares with Thaw's, in Floe's colours ---- */
+
+/* Cream where Thaw has orange. */
+.home[data-tone="floe"] .home-scene-number {
+  color: var(--product-tone);
+}
+
+/* What sits under a section is in the smaller of the page's two sizes of title. */
+.home[data-tone="floe"]:has(.home-scenes) section > div > h2.home-title {
+  font-size: var(--home-title-minor);
+  letter-spacing: -0.03em;
+}
+
+/* The command and the download are round, as the command in Thaw's tabs is. */
+.home[data-tone="floe"] .home-install .not-prose > div > div:first-child > :is(div, a) {
+  overflow: hidden;
+  border-radius: 0.875rem;
+}
+
+/* ---- The pieces of Floe's scenes (floe-scenes.tsx) ---- */
+
+.floe-piece {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 30rem;
+}
+
+/* The launcher at the width its panel has on a Mac. */
+.floe-piece-launcher {
+  max-width: 46.875rem;
+}
+
+/* The panel to the measurements of Floe's own (launcher.tsx): corners of 24, the field set in
+   by 12, rows 36 high with a 24-point icon. */
+.floe-launcher {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  width: 100%;
+  padding: 0.75rem;
+  border-radius: 1.5rem;
+  font-size: 0.9375rem;
+  transition:
+    opacity 0.2s ease-out,
+    scale 0.26s cubic-bezier(0.2, 0.9, 0.25, 1.08),
+    visibility 0s;
+}
+
+/* Closed, it keeps its room, so the page under it stays where it is. It is there to be seen
+   until it has faded, and there for the keyboard as soon as it opens. */
+.floe-launcher[data-open="false"] {
+  opacity: 0;
+  scale: 0.96;
+  visibility: hidden;
+  transition:
+    opacity 0.2s ease-out,
+    scale 0.26s cubic-bezier(0.2, 0.9, 0.25, 1.08),
+    visibility 0s 0.2s;
+}
+
+.floe-field {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 2.75rem;
+  padding-inline: 0.875rem;
+  border-radius: 0.75rem;
+  background: rgb(255 255 255 / 0.07);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15);
+}
+
+/* The ring Floe's field takes, in its blue. */
+.floe-field:focus-within {
+  box-shadow: inset 0 0 0 2px #6aa5ff;
+}
+
+.floe-field input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  font-size: 1.0625rem;
+  outline: none;
+}
+
+.floe-field input::placeholder {
+  color: rgb(255 255 255 / 0.6);
+}
+
+.floe-field input::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* Room for its two groups of four, so what is typed does not move the page. */
+.floe-found {
+  height: 23rem;
+  overflow: hidden;
+}
+
+.floe-found-title {
+  padding: 0.625rem 0.375rem;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  color: rgb(255 255 255 / 0.62);
+}
+
+.floe-found li {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 2.25rem;
+  padding-inline: 0.5rem;
+  border-radius: 0.75rem;
+}
+
+.floe-found li[data-current] {
+  background: rgb(255 255 255 / 0.13);
+}
+
+.floe-found-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 0.3125rem;
+  background: rgb(255 255 255 / 0.09);
+}
+
+.floe-found-owner {
+  flex: none;
+  font-size: 0.75rem;
+  color: rgb(255 255 255 / 0.62);
+}
+
+.floe-piece .home-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.floe-piece .home-hint kbd {
+  font-family: var(--font-sans);
+  font-size: inherit;
+  color: rgb(255 255 255 / 0.7);
+}
+
+/* Groups of Floe's settings, each a piece of glass under its name. */
+.floe-settings {
+  align-items: stretch;
+  gap: 1.25rem;
+  font-size: 0.9375rem;
+  text-align: start;
+}
+
+.floe-settings h4 {
+  margin-bottom: 0.5rem;
+  padding-inline: 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.floe-group {
+  padding-inline: 0.875rem;
+  border-radius: 1rem;
+}
+
+.floe-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.625rem 1.5rem;
+  min-height: 3rem;
+  padding-block: 0.6875rem;
+}
+
+/* A phone has no room for a shortcut's control beside its name, so it goes under it. */
+@media (max-width: 639.98px) {
+  .floe-setting[data-kind="hotkey"] {
+    flex-direction: column;
+    align-items: start;
+  }
+}
+
+.floe-setting + .floe-setting {
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+}
+
+.floe-setting-detail,
+.floe-group-foot {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: rgb(255 255 255 / 0.66);
+  text-wrap: pretty;
+}
+
+.floe-setting-detail {
+  margin-top: 0.1875rem;
+}
+
+.floe-group-foot {
+  margin-top: 0.5rem;
+  padding-inline: 0.875rem;
+}
+
+/* The controls are the window's own, drawn a little larger than a Mac draws them. */
+.floe-setting-control {
+  flex: none;
+  zoom: 1.2;
+}
+
+/* What a row only says is in the page's size, and in the fainter tone. */
+.floe-setting-control:has(.floe-setting-value) {
+  zoom: 1;
+  color: rgb(255 255 255 / 0.66);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floe-launcher {
+    transition: none;
+  }
+}
+
+/* ---- The cover as a desktop (floe-cover.tsx), on the scheme of Thaw's (cover.css) ---- */
+
+/* How large the Mac is drawn: the launcher at the width its panel has on a screen as wide as
+   the window, and no larger than leaves room under it for what is said. */
+.home[data-tone="floe"] .home-desk {
+  --floe-mac: clamp(0.8, min(calc(100vw / 90rem), calc(100svh / 56rem)), 1.5);
+  /* The desktop is dark whatever the page is, and what is dark has Thaw's orange (global.css):
+     a step's number keeps the cream of Floe's page. */
+  --product-tone: inherit;
+}
+
+/* The bar of the Mac is furniture here, at the size of the launcher under it and not larger
+   than life as on Thaw's page, where it is what the page is about. */
+.home[data-tone="floe"] .home-desk .home-bar .home-scene-bar {
+  zoom: var(--floe-mac);
+}
+
+.home[data-tone="floe"] .home-desk-pieces {
+  padding-top: clamp(4.75rem, 11svh, 8rem);
+  zoom: var(--floe-mac);
+}
+
+/* The glass over the photograph takes the green of Floe's page where Thaw's takes its blue. */
+.home[data-tone="floe"] .home-desk.dark :is(.menu-glass, .home-hint) {
+  background: linear-gradient(
+    color-mix(in srgb, var(--color-fd-background) 66%, transparent),
+    color-mix(in srgb, var(--color-fd-background) 56%, transparent)
+  );
+}
+
+/* Room for seven rows and no more, which is the most a search finds here: the words of a
+   step are under it, and a short window has little to spare. */
+.home[data-tone="floe"] .home-desk .floe-found {
+  height: 20.75rem;
+}
+
+/* The settings of the last step are glass too, and each part of them is faded by itself, as
+   the pieces of Thaw's desktop are (cover.css). */
+.home[data-tone="floe"] .home-desk-piece .floe-settings :is(h4, .floe-group, .floe-group-foot) {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.home[data-tone="floe"]
+  .home-desk-piece[data-current="true"]
+  .floe-settings
+  :is(h4, .floe-group, .floe-group-foot) {
+  opacity: 1;
+}
+
+/* After a jump the launcher is as the page has it, with nothing left to open or shut, and
+   the settings with nothing left to fade. */
+.home[data-tone="floe"]
+  .home-cover[data-jump]
+  :is(.floe-launcher, .floe-settings :is(h4, .floe-group, .floe-group-foot)) {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home[data-tone="floe"] .home-desk-piece .floe-settings :is(h4, .floe-group, .floe-group-foot) {
+    transition: none;
+  }
+}
+
+/* And is gone with the desktop, however the page left it: from its first step to the head of
+   the page is one state and not a jump, and a launcher still shutting over the cover at rest
+   is the wrong thing to see there. */
+.home[data-tone="floe"] .home-cover[data-live="false"] :is(.home-desk-piece, .floe-launcher) {
+  visibility: hidden;
+  transition: none;
+}
+
+/* ---- The rest of the app under the desktop ---- */
+
+/* The basics in their sentence beside what Floe works with, and under them everything else
+   it does, by name, shut until it is asked for. */
+.floe-more {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.home[data-tone="floe"] .floe-more .home-more {
+  align-items: start;
+}
+
+.home[data-tone="floe"] .floe-more .home-scene-title {
+  font-size: var(--home-title-minor);
+  letter-spacing: -0.03em;
+}
+
+.floe-more .home-scene-words > p {
+  max-width: 30rem;
+  font-size: 1rem;
+}
+
+/* Where the cover is not turned (cover.css), the scenes are one list with no room between
+   them, and this follows the list as the way to all of Thaw's features follows Thaw's. */
+@media (max-width: 1023.98px), (max-width: 64rem) and (orientation: portrait), (scripting: none) {
+  .home-rest > .floe-more {
+    margin-top: clamp(3rem, 5vw, 4.5rem);
+  }
+}
+
+.floe-with {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.floe-also > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: fit-content;
+  cursor: pointer;
+  list-style: none;
+}
+
+.floe-also > summary::-webkit-details-marker {
+  display: none;
+}
+
+.floe-also > summary svg {
+  width: 0.7em;
+  height: 0.7em;
+  opacity: 0.6;
+  transition: rotate 0.2s ease-out;
+}
+
+.floe-also[open] > summary svg {
+  rotate: 180deg;
+}
+
+.floe-also > summary + * {
+  margin-top: 2.5rem;
+}
+
+@media (hover: hover) {
+  .floe-also > summary:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.16em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floe-also > summary svg {
+    transition: none;
+  }
+}
+
+/* ---- What Floe says of itself, where Thaw's page has its counts ---- */
+
+/* A longer sentence than Thaw's, with nothing beside it: it has the width of the page. */
+.home[data-tone="floe"] .home-said .home-statement {
+  max-width: 19ch;
+}

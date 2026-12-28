@@ -6,12 +6,13 @@ one domain. Built with [Fumadocs](https://fumadocs.dev) on Next.js.
 | Path          | What it is                                                                                                                                                               |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `/`           | Home page: install, features, what has been verified, and Thaw rebuilt in the browser to try                                                                             |
+| `/features`   | Every feature of Thaw, by what it is for, with a search across them. Floe's is `/floe/features`                                                                          |
 | `/community`  | The project in numbers, where its people are, the team, contributors and translators. Floe's is `/floe/community`                                                        |
-| `/verified`   | What each security badge on the home page means, and who vouches for it                                                                                                  |
+| `/trust`      | The trust center, a page for each app: the outside checks on how it is built and what it can reach. Also `/trust/punkto`, `/floe/trust`, `/trust/website`                |
 | `/built-with` | The stack, the services, the licences and every package, with thanks                                                                                                     |
-| `/floe`       | Floe's page: the same parts as the home page, built from Floe's README, with Floe's launcher open in the demo                                                            |
+| `/floe`       | Floe's page: the same parts as the home page, with Floe's launcher open in the demo                                                                                      |
 | `/roadmap`    | What is being worked on, what is next and what has shipped; written in `content/site/roadmap.mdx`. Floe's is `/floe/roadmap`, written in `content/site/floe-roadmap.mdx` |
-| `/changelog`  | Every release of Thaw, with what each lists as new and fixed; a release is at `/changelog/<tag>`, and Floe's are under `/changelog/floe`                                 |
+| `/changelog`  | Every release of Thaw, with what each lists as new and fixed; a release is at `/changelog/<tag>`; also `/changelog/floe`, `/changelog/punkto`                            |
 | `/docs/thaw`  | Thaw documentation                                                                                                                                                       |
 | `/docs/floe`  | Floe documentation                                                                                                                                                       |
 
@@ -116,12 +117,15 @@ How a free-text location becomes a country is in `scripts/countries.mjs`: a
 country's name, a US state, or a town on its list. Add a town there when a
 common one is going uncounted.
 
-Four files are made by hand-run scripts and committed, not built each time:
+Some files are made by hand-run scripts and committed, not built each time:
 
 - `assets/desktop-still.png` and `assets/desktop-still-floe.png`, the pictures of the
   demo a phone is shown in its place on the home page and on Floe's, by
   `node scripts/capture-demo.mjs` against a running site. Take them again when the
   demo changes.
+- `public/covers/`, the moving covers of the two front pages, by
+  `python3 scripts/moving-covers.py thaw public/covers` (or `floe`) from the photographs
+  in `assets/`. It needs numpy, OpenCV and ffmpeg.
 - `lib/world-map.json`, the dotted map, by `node scripts/build-world-map.mjs`
   from the outline in `scripts/data/`.
 - `components/desktop/thaw-panes.json`, Thaw's settings panes in the demo, by
@@ -176,12 +180,12 @@ Three things are kept off a page's first load, since most visits never need them
 
 - The search box and its code, fetched when it is first opened or a search button is
   pointed at (`components/providers.tsx`).
-- The moving wordmark and the conure at the foot of the page, fetched when the footer is
-  within a screen and a half (`components/footer-art.tsx`).
+- The moving wordmark and the conure of the 404 page, fetched after it, since the root not-found
+  is in every route's first load (`components/footer-art.tsx`).
 - The code font and the badge's serif, which are not preloaded (`app/layout.tsx`,
   `app/(home)/page.tsx`).
 
-On a touch device the home page's cube redraws twelve times a second.
+On a touch device the footer's cube redraws twelve times a second.
 
 ## Running it
 
@@ -208,8 +212,13 @@ all of it, with a production build, on every push.
 
 ## Fonts
 
-Text is set in Schibsted Grotesk and code in Fragment Mono. Both are under the SIL Open
-Font License. `next/font` fetches them when the site is built and serves them
+The site is set in Innovator Grotesk, by Yep! Type Foundry. Its licence does not allow
+the files in a public repo, so `scripts/fetch-fonts.mjs` fetches them before a build from
+private storage (`FONTS_URL`, `BLOB_READ_WRITE_TOKEN`) into `public/fonts/`, which git
+ignores. A build without them uses Schibsted Grotesk.
+
+Code is set in Fragment Mono. It
+and Schibsted Grotesk are under the SIL Open Font License. `next/font` fetches them when the site is built and serves them
 from the site itself, so no visitor's browser calls Google.
 
 The pictures a shared link shows (`lib/og.tsx`) are drawn at build time and

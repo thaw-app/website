@@ -1,6 +1,8 @@
 import type * as PageTree from 'fumadocs-core/page-tree';
+import { forPages } from '@/lib/for-pages';
 import { feedUrl } from '@/lib/releases';
 import { changelogUrl, type ProductSlug, products, siteUrl } from '@/lib/shared';
+import { sitePages as siteLabels } from '@/lib/site-pages';
 import { source } from '@/lib/source';
 
 type Link = [title: string, path: string, about: string];
@@ -30,6 +32,7 @@ const sitePages: Record<ProductSlug, Link[]> = {
   ],
   floe: [
     ['Floe', '/floe', 'What Floe does, how to get it, and a demo of the launcher in the browser.'],
+    ['Everything Floe can do', '/floe/features', 'Every feature of Floe 0.8, by what it is for.'],
     [
       'Floe roadmap',
       '/floe/roadmap',
@@ -41,9 +44,9 @@ const sitePages: Record<ProductSlug, Link[]> = {
       'Floe in numbers, where to find the people behind it, and who has contributed.',
     ],
     [
-      'What Verified means for Floe',
-      '/floe/verified',
-      'What SLSA, the OpenSSF badges, the Scorecard and test coverage are, who vouches for each, and where Floe stands.',
+      'Floe trust center',
+      '/floe/trust',
+      'What SLSA, the OpenSSF badges, the Scorecard and test coverage are and where Floe stands; what Floe asks macOS for, what it sends over the network and the risks that remain.',
     ],
     ['Floe changelog', changelogUrl('floe'), 'Every Floe release and what it changed.'],
     ['Floe release feed', feedUrl('floe'), 'Floe’s releases as an Atom feed.'],
@@ -52,29 +55,52 @@ const sitePages: Record<ProductSlug, Link[]> = {
 
 const optional: Link[] = [
   [
+    'All documentation',
+    '/docs',
+    'Every page of Thaw’s and Floe’s docs by what it is for, with the changelogs, roadmaps and trust centers.',
+  ],
+  [
     'Community',
     '/community',
     'Thaw in numbers, where to find the people behind it, and who has contributed.',
   ],
   [
-    'What Verified means',
-    '/verified',
-    'What SLSA, the OpenSSF badges, the Scorecard and test coverage are, who vouches for each, and where Thaw stands.',
+    'Everything Thaw can do',
+    '/features',
+    'Every feature of Thaw 3, by what it is for, and which are only in the 3.1 beta.',
   ],
   [
-    'What Thaw, Punkto and Floe can reach',
+    'Thaw on a call',
+    '/for/calls',
+    'How Zen Mode keeps hidden menu bar items out of a call, what turns it on, and what it cannot detect.',
+  ],
+  ...Object.values(forPages).map(
+    ({ page, href, holds }): Link => [siteLabels[page].label, href, holds],
+  ),
+  [
+    'Thaw trust center',
     '/trust',
-    'What each app asks macOS for, what it sends over the network, the risks that remain, and the services on thaw.run, from their docs.',
+    'What SLSA, the OpenSSF badges, the Scorecard and test coverage are and where Thaw stands; what Thaw asks macOS for, what it sends over the network and the risks that remain.',
+  ],
+  [
+    'Punkto trust center',
+    '/trust/punkto',
+    'What Punkto asks macOS for, what it reads and where it goes online.',
+  ],
+  [
+    'Privacy',
+    '/trust/website',
+    'What this website collects about its visitors: no analytics, no cookies and no tracking.',
+  ],
+  [
+    'The anatomy of the menu bar',
+    '/anatomy',
+    'What is behind the menu bar on macOS 27: the notch, the items and their apps, MenuBarAgent, and what Thaw reads and writes.',
   ],
   [
     'Built with',
     '/built-with',
     'What Thaw, Floe and this site are built with, the services the project runs on, the licences everything is under, and who it owes.',
-  ],
-  [
-    'Privacy',
-    '/privacy',
-    'What this website collects about its visitors: no analytics, no cookies and no tracking.',
   ],
   [
     'Every page in full',
@@ -85,6 +111,11 @@ const optional: Link[] = [
     'Search API',
     '/openapi.json',
     'Search the docs and release notes from code: GET /api/search?query=…, read-only, no key. Described in OpenAPI.',
+  ],
+  [
+    'MCP server',
+    '/api/mcp',
+    'The site as tools for an AI app that speaks MCP: search the docs and release notes, list every page, read one as Markdown. Streamable HTTP, read-only, no key.',
   ],
   [
     'Installing Thaw',

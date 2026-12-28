@@ -25,7 +25,7 @@ export default function FaqPage() {
   return (
     <PageShell>
       <JsonLd data={faqData(thawFaq)} />
-      <PageHeader {...sitePages.faq}>
+      <PageHeader className="part-aside" {...sitePages.faq}>
         <Lead>
           What people ask before they install Thaw. If yours is not here,{' '}
           <a href={`${repoUrl('thaw')}/issues`} className="tap text-fd-foreground link">
@@ -34,7 +34,9 @@ export default function FaqPage() {
           .
         </Lead>
       </PageHeader>
-      <FaqList questions={thawFaq} />
+      <div className="part part-beside">
+        <FaqList questions={thawFaq} />
+      </div>
     </PageShell>
   );
 }

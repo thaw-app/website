@@ -7,6 +7,7 @@ import { Lead, PageHeader } from '@/components/page-header';
 import { PageShell } from '@/components/page-shell';
 import { ProductChoice } from '@/components/product-choice';
 import {
+  changelogChoices,
   hasEarlierReleases,
   ReleaseList,
   ReleaseSteps,
@@ -66,10 +67,7 @@ export function ChangelogView({ path }: { path?: string[] }) {
     : page.data.description;
 
   if (page.data.releaseIndex) {
-    // A product with nothing released yet has no changelog to choose.
-    const others = (Object.keys(products) as ProductSlug[]).filter((name) =>
-      source.getPages().some((other) => other.slugs[0] === name && other.data.release),
-    );
+    const choices = changelogChoices();
     return (
       <PageShell tone={slug}>
         <PageHeader
@@ -83,13 +81,10 @@ export function ChangelogView({ path }: { path?: string[] }) {
               ' The newest has its notes written out. A line of an older one opens its notes under it.'}
           </Lead>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            {others.length > 1 && (
+            {choices.length > 1 && (
               <ProductChoice
                 label="Whose changelog"
-                choices={others.map((name) => ({
-                  name: products[name].name,
-                  href: changelogUrl(name),
-                }))}
+                choices={choices}
                 current={products[slug].name}
               />
             )}
@@ -98,16 +93,14 @@ export function ChangelogView({ path }: { path?: string[] }) {
             </a>
           </div>
         </PageHeader>
-        <div>
-          <ReleaseList product={slug} />
-        </div>
+        <ReleaseList product={slug} />
       </PageShell>
     );
   }
 
   return (
     <PageShell tone={slug}>
-      <article className="mx-auto flex w-full max-w-4xl flex-col gap-10">
+      <article className="contents">
         <PageHeader
           // The title names the product already ("Thaw 2.2.0"), so the label above it does not.
           label={sitePages.changelog.label}
@@ -115,9 +108,15 @@ export function ChangelogView({ path }: { path?: string[] }) {
           title={pageTitle(page)}
         >
           {lead && <Lead>{lead}</Lead>}
-          {release && <ReleaseProperties release={release} commit={commit} build={build} />}
         </PageHeader>
-        <PageNotes page={page} />
+        {release && (
+          <div className="part">
+            <ReleaseProperties release={release} commit={commit} build={build} />
+          </div>
+        )}
+        <div className="part">
+          <PageNotes page={page} />
+        </div>
         {release && <ReleaseSteps product={slug} url={page.url} />}
       </article>
     </PageShell>
@@ -226,9 +225,8 @@ function ReleaseProperties({
   ].filter((field) => !!field);
 
   return (
-    // A spec list: each field's name and its value on a line, in two columns where there is
-    // room, filled across.
-    <dl className="not-prose grid text-sm md:grid-cols-2 md:gap-x-10">
+    // A spec list: each field's name and its value on a line.
+    <dl className="not-prose grid text-sm">
       {fields.map((field) => (
         <div
           key={field.name}

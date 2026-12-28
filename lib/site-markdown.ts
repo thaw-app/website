@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { anatomySources, anatomySteps } from '@/lib/anatomy';
 import { made, ours, packages, runsOn, thanks } from '@/lib/built-with';
+import { callsFacts } from '@/lib/calls';
 import community from '@/lib/community.json';
 import {
   contributorNumbers,
@@ -10,6 +12,8 @@ import {
   numbers,
   translatorCount,
 } from '@/lib/community-page';
+import { type DocsGroup, type DocsLink, docsGroups, moreDocs } from '@/lib/docs-groups';
+import { floeAllFeatures, floeFeaturesOf } from '@/lib/floe-all-features';
 import {
   floeContributorNumbers,
   floeContributors,
@@ -28,6 +32,7 @@ import {
   floeWorksWith,
 } from '@/lib/floe-features';
 import floeRequests from '@/lib/floe-roadmap-requests.json';
+import { type ForPage, forPages, forVersions } from '@/lib/for-pages';
 import { installFacts, installWays } from '@/lib/install';
 import { markdownLink } from '@/lib/markdown-link';
 import { privacyFacts, privacyOthers } from '@/lib/privacy';
@@ -43,6 +48,7 @@ import {
 } from '@/lib/shared';
 import { sitePages } from '@/lib/site-pages';
 import { docsLlms, source } from '@/lib/source';
+import { allFeatures } from '@/lib/thaw-all-features';
 import { thawFaq } from '@/lib/thaw-faq';
 import { thawAlso, thawFeatures, thawWorksWith } from '@/lib/thaw-features';
 import {
@@ -50,11 +56,13 @@ import {
   partHref,
   platformTrust,
   punktoTrust,
+  servicesOf,
   type TrustRow,
   trustChecks,
   trustFor,
   trustServices,
 } from '@/lib/trust';
+import { type TrustProduct, trustPages } from '@/lib/trust-pages';
 import { meaningsFor, standing, verifiedFrom } from '@/lib/verified';
 
 // The site's own pages as Markdown, for AI tools: what each page says, read from the same
@@ -137,7 +145,7 @@ function floe() {
     verifiedFrom(floeCommunity.assurance, 'floe').map(
       (entry) => `- ${link(entry.label, entry.href)}: ${entry.value}. ${entry.detail}`,
     ),
-    `What each of these means: ${link('What Verified means', '/floe/verified')}.`,
+    `What each of these means: ${link('What Verified means', '/floe/trust#verified')}.`,
   );
 }
 
@@ -154,6 +162,26 @@ function faq() {
         ...(entry.more ? ['', link(entry.more.label, entry.more.href)] : []),
       ].join('\n'),
     ),
+  );
+}
+
+const docsLine = ({ title, url, description }: DocsLink) =>
+  `- ${link(title, url)}${description ? `: ${description}` : ''}`;
+
+const docsGroupLines = (groups: DocsGroup[]) =>
+  groups.flatMap((group) => [`### ${group.heading}`, group.pages.map(docsLine)]);
+
+/** The docs' front page: both products' docs by their headings, then the pages that go with them. */
+function docsHome() {
+  return page(
+    sitePages.docs.title.replace(/\.$/, ''),
+    sitePages.docs.shared,
+    ...(Object.keys(products) as ProductSlug[]).flatMap((slug) => {
+      const { name, index, groups } = docsGroups(slug);
+      return [`## ${name}`, ...(index ? [docsLine(index)] : []), ...docsGroupLines(groups)];
+    }),
+    '## More',
+    ...docsGroupLines(moreDocs),
   );
 }
 
@@ -194,18 +222,6 @@ function roadmap(file: string, title: string, summary: string) {
     .replace(/\n{3,}/g, '\n\n')
     .trim();
   return page(title, summary, body);
-}
-
-function privacy() {
-  return page(
-    'Privacy',
-    'This site does not track you. This page is about the website, not the Thaw app.',
-    '## What the site collects',
-    privacyFacts.map((fact) => `- **${fact.name}.** ${fact.said}`),
-    '## Who else is involved',
-    privacyOthers.map((other) => `- **${other.name}.** ${other.said}`),
-    `What the app sends: ${link('What Thaw sends over the network', `${docsRoute}/thaw/network`)}. The site’s code is public: ${link('thaw-app/website', 'https://github.com/thaw-app/website')}.`,
-  );
 }
 
 function changelog(product: ProductSlug) {
@@ -286,27 +302,6 @@ function floeCommunityPage() {
   );
 }
 
-function verifiedPage(slug: ProductSlug) {
-  const assurance = slug === 'floe' ? floeCommunity.assurance : community.assurance;
-  const { name } = products[slug];
-  const now = verifiedFrom(assurance, slug);
-  return page(
-    `What Verified means for ${name}`,
-    `${sitePages.verified.title} These are the outside checks on how ${name} is built and released: what each one is, where ${name} stands, and who vouches for it. ${standing(assurance, slug)}`,
-    ...meaningsFor(slug).map((entry) => {
-      const value = now.find((item) => item.id === entry.id)?.value;
-      return [
-        `## ${entry.term}${value ? `: ${value}` : ''}`,
-        '',
-        entry.meaning,
-        '',
-        `Who says so: ${entry.checkedBy} ${link(new URL(entry.href).hostname.replace(/^www\./, ''), entry.href)}`,
-      ].join('\n');
-    }),
-    `How to check a release yourself: ${link('Verifying releases', `${docsRoute}/${slug}/verifying-releases`)}.`,
-  );
-}
-
 function trustParts(slug: ProductSlug) {
   const { name } = products[slug];
   const { permissions, grant, network, risks } = trustFor(slug);
@@ -319,18 +314,19 @@ function trustParts(slug: ProductSlug) {
           .join(' ')}`,
     );
   return [
-    `## ${name}`,
     ...(permissions
       ? [
-          '### What it asks macOS for',
-          permissions.rows ? rows(permissions.rows) : (permissions.paragraphs?.slice(0, 1) ?? []),
+          '## What it asks macOS for',
+          permissions.rows
+            ? rows(permissions.rows)
+            : (permissions.paragraphs?.slice(0, 2).join('\n\n') ?? []),
           grant?.paragraphs?.slice(0, 2).join('\n\n') ?? [],
           `In the docs: ${link(`${name}’s permissions`, partHref(slug, grant ?? permissions))}.`,
         ]
       : []),
     ...(network?.rows
       ? [
-          '### What it sends over the network',
+          '## What it sends over the network',
           rows(network.rows),
           network.paragraphs?.slice(0, 1) ?? [],
           `In the docs: ${link(`${name}’s network use`, partHref(slug, network))}.`,
@@ -338,33 +334,162 @@ function trustParts(slug: ProductSlug) {
       : []),
     ...(risks?.items
       ? [
-          '### Risks that remain',
+          '## Risks that remain',
           risks.items.map((item) => `- ${item}`),
           `Each explained: ${link(`${name}’s assurance case`, partHref(slug, risks))}.`,
         ]
       : []),
-    '### Check it yourself',
+    '## Check it yourself',
     trustChecks(slug).map((check) => `- ${link(check.text, check.href)}`),
   ];
 }
 
-function trustPage() {
+function featuresPage() {
   return page(
-    sitePages.trust.title.replace(/\.$/, ''),
-    'What each app’s documentation says about what it can reach, in short. Every part links to the section it comes from.',
-    ...trustParts('thaw'),
-    '## Punkto',
-    punktoTrust.join('\n\n'),
-    ...trustParts('floe'),
-    '## Services',
-    'The services behind the apps, which run on Vercel. Each one’s code is in `thaw-app/backend`.',
-    trustServices.map(
-      (service) => `- **${service.address}.** ${service.does} ${link('Its code', service.code)}`,
-    ),
-    `### ${platformTrust.name} (${platformTrust.when.toLowerCase()})`,
-    [...platformTrust.lines, platformTrust.status].join('\n\n'),
-    link('Its code', platformTrust.code),
+    sitePages.features.title.replace(/\.$/, ''),
+    `This is Thaw 3, for macOS 27. ${link('Which Thaw runs on which macOS', `${docsRoute}/thaw/versions`)}.`,
+    ...allFeatures.flatMap((group) => [
+      `## ${group.title}`,
+      group.features.map(
+        (feature) => `- **${feature.name}${feature.beta ? ' (3.1 beta)' : ''}.** ${feature.about}`,
+      ),
+    ]),
+    '## Works with',
+    thawWorksWith.map((item) => `- ${link(item.name, item.href)}: ${item.how}`),
   );
+}
+
+function floeFeaturesPage() {
+  return page(
+    sitePages.floeFeatures.title.replace(/\.$/, ''),
+    `${floeFeaturesOf} ${link('What Floe does not do yet', `${docsRoute}/floe/limitations`)}.`,
+    ...floeAllFeatures.flatMap((group) => [
+      `## ${group.title}`,
+      group.features.map((feature) => `- **${feature.name}.** ${feature.about}`),
+    ]),
+    '## Works with',
+    floeWorksWith.map((item) => `- ${link(item.name, item.href)}: ${item.how}`),
+  );
+}
+
+function callsPage() {
+  return page(
+    sitePages.calls.title.replace(/\.$/, ''),
+    sitePages.calls.shared,
+    ...callsFacts.map((fact) => `- **${fact.name}.** ${fact.said}`),
+    `Zen Mode is off until you turn it on. ${link('Install Thaw', '/#install')}.`,
+  );
+}
+
+function forPage({ page: name, moments, how, facts }: ForPage) {
+  return page(
+    sitePages[name].title.replace(/\.$/, ''),
+    sitePages[name].shared,
+    moments.map((moment) => `- **${moment.name}.** ${moment.text}`),
+    `## ${how}`,
+    facts.map(
+      (fact) =>
+        `- **${fact.name}.** ${fact.said}${fact.more ? ` ${link(fact.more.text, fact.more.href)}.` : ''}`,
+    ),
+    `${forVersions.said} ${link(forVersions.more.text, forVersions.more.href)}.`,
+    `${link('Install Thaw', '/#install')}.`,
+  );
+}
+
+function anatomyPage() {
+  return page(
+    sitePages.anatomy.title.replace(/\.$/, ''),
+    sitePages.anatomy.shared,
+    // The last step is something to do on the page, and says nothing the others do not.
+    ...anatomySteps
+      .filter((step) => step.id !== 'hide')
+      .map((step) =>
+        [
+          `## ${step.title}`,
+          '',
+          step.said.join(' '),
+          ...(step.layers
+            ? ['', ...step.layers.map(({ name, does }) => `- ${name}: ${does}`)]
+            : []),
+        ].join('\n'),
+      ),
+    '## In the docs',
+    anatomySources.map((entry) => `- ${link(entry.text, entry.href)}`),
+  );
+}
+
+/** What outside bodies say about how a product is built: each check, its value and who says so. */
+function trustChecked(slug: ProductSlug) {
+  const assurance = slug === 'floe' ? floeCommunity.assurance : community.assurance;
+  const { name } = products[slug];
+  const now = verifiedFrom(assurance, slug);
+  return [
+    '## Verified',
+    `These are the outside checks on how ${name} is built and released: what each one is, where ${name} stands, and who vouches for it. ${standing(assurance, slug)}`,
+    ...meaningsFor(slug).map((entry) => {
+      const value = now.find((item) => item.id === entry.id)?.value;
+      return [
+        `### ${entry.term}${value ? `: ${value}` : ''}`,
+        '',
+        entry.meaning,
+        '',
+        `Who says so: ${entry.checkedBy} ${link(new URL(entry.href).hostname.replace(/^www\./, ''), entry.href)}`,
+      ].join('\n');
+    }),
+    `How to check a release yourself: ${link('Verifying releases', `${docsRoute}/${slug}/verifying-releases`)}.`,
+  ];
+}
+
+// The trust center is a page for each app and one for this website. Every one says where the
+// others are, and the page of an app that goes through thaw.run ends with those services.
+function trustPage(product: TrustProduct) {
+  const header = {
+    thaw: sitePages.trust,
+    punkto: sitePages.punktoTrust,
+    floe: sitePages.floeTrust,
+    website: sitePages.websiteTrust,
+  }[product];
+  const others = trustPages.filter((entry) => entry.product !== product);
+  return page(
+    header.title.replace(/\.$/, ''),
+    `${header.shared} The trust center’s other pages: ${others.map((entry) => link(entry.name, entry.href)).join(', ')}.`,
+    ...trustBody(product),
+  );
+}
+
+function trustBody(product: TrustProduct): (string | string[])[] {
+  if (product === 'website') {
+    return [
+      '## What the site collects',
+      privacyFacts.map((fact) => `- **${fact.name}.** ${fact.said}`),
+      '## Who else is involved',
+      privacyOthers.map((other) => `- **${other.name}.** ${other.said}`),
+      `The site’s code is public: ${link('thaw-app/website', 'https://github.com/thaw-app/website')}.`,
+    ];
+  }
+  const through = servicesOf(product);
+  return [
+    ...(product === 'punkto'
+      ? ['## What it can reach', punktoTrust.join('\n\n')]
+      : [...trustChecked(product), ...trustParts(product)]),
+    ...(through
+      ? [
+          '## Services',
+          'The services behind the apps, which run on Vercel. Each one’s code is in `thaw-app/backend`.',
+          trustServices.map(
+            (service) =>
+              `- **${service.address}.** ${service.does} ${link('Its code', service.code)}`,
+          ),
+        ]
+      : []),
+    ...(through?.platform
+      ? [
+          `### ${platformTrust.name} (${platformTrust.when.toLowerCase()})`,
+          [...platformTrust.lines, platformTrust.status].join('\n\n'),
+          link('Its code', platformTrust.code),
+        ]
+      : []),
+  ];
 }
 
 function builtWith() {
@@ -395,6 +520,7 @@ const pages: Record<string, () => string | Promise<string>> = {
   '/': home,
   '/floe': floe,
   '/faq': faq,
+  '/docs': docsHome,
   '/roadmap': () =>
     roadmap(
       'roadmap.mdx',
@@ -404,12 +530,17 @@ const pages: Record<string, () => string | Promise<string>> = {
   '/roadmap/thawui': () =>
     roadmap('thawui-roadmap.mdx', 'ThawUI roadmap', sitePages.thawuiRoadmap.shared),
   '/floe/roadmap': () => roadmap('floe-roadmap.mdx', 'Floe roadmap', sitePages.floeRoadmap.shared),
-  '/privacy': privacy,
   '/community': communityPage,
   '/floe/community': floeCommunityPage,
-  '/verified': () => verifiedPage('thaw'),
-  '/floe/verified': () => verifiedPage('floe'),
-  '/trust': trustPage,
+  '/features': featuresPage,
+  '/floe/features': floeFeaturesPage,
+  '/for/calls': callsPage,
+  ...Object.fromEntries(Object.values(forPages).map((each) => [each.href, () => forPage(each)])),
+  '/trust': () => trustPage('thaw'),
+  '/trust/punkto': () => trustPage('punkto'),
+  '/trust/website': () => trustPage('website'),
+  '/floe/trust': () => trustPage('floe'),
+  '/anatomy': anatomyPage,
   '/built-with': builtWith,
   [changelogUrl('thaw')]: () => changelog('thaw'),
   [changelogUrl('floe')]: () => changelog('floe'),

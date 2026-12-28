@@ -2,7 +2,7 @@ import { repoUrl } from './shared';
 
 /**
  * What Floe's page leads with, in this order, taken from Floe's README and release notes
- * (through 0.7.0). What is planned and not built is on Floe's roadmap, not here.
+ * (through 0.8.0). What is planned and not built is on Floe's roadmap, not here.
  */
 export const floeFeatures = [
   {
@@ -56,6 +56,16 @@ export const floeAlso = [
         about: 'Mark the apps and commands you use most and they stay at the top.',
       },
       {
+        name: 'Favorites in your order',
+        about:
+          'Move a favorite up or down, and that is the order they keep when the search is empty.',
+      },
+      {
+        name: 'Results you pick come first',
+        about:
+          'A result you open a few times from the same letters leads them next time, such as Safari for s.',
+      },
+      {
         name: 'Typos and other names',
         about:
           'Apps answer to a typo or two, to their names in your Mac’s language, and to a Latin spelling such as weixin for 微信.',
@@ -68,6 +78,16 @@ export const floeAlso = [
         name: 'Keys of your own',
         about:
           'Move the selection with keys such as Control-J and Control-K, beside the arrow keys or in their place.',
+      },
+      {
+        name: 'Quick Pick',
+        about:
+          'Command-1 to Command-9 run the first nine results in the search, Clipboard History, Search Files and the menu bar search. Settings gives them keys of your own.',
+      },
+      {
+        name: 'Input methods',
+        about:
+          'The search answers the letters an input method is still composing, and Floe can switch to an ASCII-capable input source each time it opens.',
       },
       {
         name: 'Scopes',
@@ -111,6 +131,11 @@ export const floeAlso = [
         name: 'File search',
         about:
           'Find files by name, in iCloud Drive too. Turn on Fast file search and the ones you opened lately come first.',
+      },
+      {
+        name: 'Paths complete as you type',
+        about:
+          'Type a path such as ~/Desk and Floe completes it. Tab fills in the selected file or folder.',
       },
     ],
   },
@@ -169,6 +194,11 @@ export const floeAlso = [
         about: 'Type event and a sentence to add an event to Apple Calendar.',
       },
       {
+        name: 'Up Next',
+        about:
+          'Up Next shows the meeting about to start above the empty search, once Floe has calendar access.',
+      },
+      {
         name: 'Timers',
         about:
           'Type timer 10 minutes to start a countdown that ends with a notification and a sound.',
@@ -191,6 +221,11 @@ export const floeAlso = [
           'Read and write the notes in a folder you chose, such as an Obsidian vault, without leaving Floe.',
       },
       {
+        name: 'Notes by the words in them',
+        about:
+          'Browse Notes finds notes by the words in them, listed after the notes named like your search.',
+      },
+      {
         name: 'Places in Maps',
         about:
           'Type maps and what you are looking for to find places with Apple Maps. What you type is sent to Apple.',
@@ -205,9 +240,33 @@ export const floeAlso = [
         about: 'Type a sum or a unit, such as 5 ft 10 in to cm, and get the answer.',
       },
       {
+        name: 'Sums in words',
+        about:
+          'The calculator reads sums in words, such as 2 plus 2, square root of 625 and 20% off 80.',
+      },
+      {
+        name: 'Questions about dates',
+        about: 'Ask about dates, such as days until 25 dec, 35 days ago or monday in 3 weeks.',
+      },
+      {
         name: 'Currency conversion',
         about:
           'Floe converts money with the European Central Bank’s daily rates once you turn that on.',
+      },
+      {
+        name: 'Money on its own',
+        about:
+          'An amount such as 500 yen or $20 converts to your region’s currency on its own, once exchange rates are on.',
+      },
+      {
+        name: 'Actions on an answer',
+        about:
+          'Paste an answer into the app in front, copy its number without the unit, copy the whole calculation, or swap the units of a conversion.',
+      },
+      {
+        name: 'Earlier calculations',
+        about:
+          'Type calc and a space to list the calculations you copied an answer from, kept for a month.',
       },
       {
         name: 'Dictionary',
@@ -233,6 +292,11 @@ export const floeAlso = [
           'Keep pieces of text you type often, and Floe expands them for you. {cursor} says where the cursor goes.',
       },
       {
+        name: 'Save as Snippet',
+        about:
+          'Command-S in Clipboard History keeps a copied text as a snippet named after its first line.',
+      },
+      {
         name: 'Quicklinks',
         about:
           'Links you keep in Floe show up in the search, and can fill in the selected text or the clipboard. Bring yours over from Raycast.',
@@ -248,14 +312,38 @@ export const floeAlso = [
           'Floe keeps what you copy: text with its formatting, links, images and files, and finds an image by the text in it. Return pastes one, and anything a password manager marks private is left out.',
       },
       {
+        name: 'Filter what you copied',
+        about:
+          'Clipboard History has a filter for Text, Links, Images and Files beside its search.',
+      },
+      {
+        name: 'Paste as Plain Text',
+        about: 'Shift-Return in Clipboard History pastes a copied text without its formatting.',
+      },
+      {
+        name: 'Apps Floe leaves out',
+        about:
+          'What you copy while an app you excluded is in front is not saved. Exclude one in Settings, or with Stop Saving Copies on a copy found in the search.',
+      },
+      {
         name: 'Screenshots',
         about:
           'Find a screenshot by its name or the text in it and paste it, or paste your newest one without opening Floe.',
       },
       {
+        name: 'Narrow a screenshot search',
+        about:
+          'Start with name:, text: or date: to look only in names, only in the text read, or only at a day, a week or a month.',
+      },
+      {
         name: 'Translate',
         about:
           'Type translate and a sentence to see it in another language, translated by Apple on your Mac.',
+      },
+      {
+        name: 'Translate Selection',
+        about:
+          'Translate Selection translates the text selected in the app in front, and takes a hotkey.',
       },
       {
         name: 'QR codes',
@@ -270,6 +358,16 @@ export const floeAlso = [
         name: 'Window tiling',
         about:
           'Move the window in front to the left, right, top or bottom half of its screen, maximize it or center it. Floe needs Accessibility access for it.',
+      },
+      {
+        name: 'Windows across displays',
+        about:
+          'Move Window to Next Display and Move Window to Previous Display send the window in front to another display, where a tiled window keeps its tile.',
+      },
+      {
+        name: 'Restore Window',
+        about:
+          'Restore Window puts the window in front back where it was, at the size it had, before Floe tiled or moved it.',
       },
       {
         name: 'Menu bar items',
@@ -324,6 +422,16 @@ export const floeAlso = [
         name: 'The launcher’s look',
         about:
           'Pick a glass style, tint and shadow, or a compact layout that shows only the search field until you type.',
+      },
+      {
+        name: 'Text size',
+        about:
+          'From Small to Extra Large, in the launcher and every window. The launcher grows with larger text.',
+      },
+      {
+        name: 'VoiceOver',
+        about:
+          'VoiceOver reads the row the arrows are on in the launcher, its searches, extensions and Settings, and says toasts, errors and questions as they appear.',
       },
     ],
   },
@@ -385,7 +493,9 @@ export const floeAlso = [
 
 /** What Floe works with: its sibling, and the extensions it runs. */
 export const floeWorksWith = [
-  { name: 'Thaw', how: 'Its actions, in the search', href: '/', mark: 'thaw' },
+  // Thaw 3 is the first that hands its actions to a launcher (Thaw's notes for 3.0.0, and
+  // Floe's for 0.1.0). Floe also runs on macOS 26, where Thaw is still Thaw 2.
+  { name: 'Thaw', how: 'Thaw 3’s actions, in the search', href: '/', mark: 'thaw' },
   {
     name: 'Raycast extensions',
     how: 'Unmodified',

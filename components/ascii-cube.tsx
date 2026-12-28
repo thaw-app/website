@@ -35,7 +35,7 @@ export function AsciiCube({
   /** The class that sets another icon's colours, such as `ascii-floe`. */
   className?: string;
   mask?: readonly string[];
-  /** What the drawing is, for someone who cannot see it. */
+  /** What the drawing is, for someone who cannot see it. Empty if it is said elsewhere. */
   label?: string;
   /** Bob on water and ripple from a click, instead of melting in a band of light. */
   drift?: boolean;
@@ -244,6 +244,8 @@ export function AsciiCube({
     });
     // Nothing is drawn while the icon is scrolled out of view.
     const seen = new IntersectionObserver(([entry]) => {
+      // At the foot of a page, it has been still a while by the time it is reached.
+      if (entry.isIntersecting && !visible) wake();
       visible = entry.isIntersecting;
     });
     seen.observe(canvas);
@@ -284,8 +286,9 @@ export function AsciiCube({
   return (
     <canvas
       ref={canvasRef}
-      role="img"
-      aria-label={label}
+      role={label ? 'img' : undefined}
+      aria-label={label || undefined}
+      aria-hidden={label ? undefined : true}
       // Centred in its column, and one size on every page that has it.
       className={`ascii-cube mx-auto w-full max-w-52 sm:max-w-64 lg:max-w-[20rem] xl:max-w-[21.5rem] ${className}`}
       // Its shape is known before it is drawn, so the headline under it does not move when

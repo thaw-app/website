@@ -1,4 +1,7 @@
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createMDX } from 'fumadocs-mdx/next';
+import { licensedFonts } from './scripts/licensed-fonts.mjs';
 
 const withMDX = createMDX();
 
@@ -56,9 +59,27 @@ const securityHeaders = [
   },
 ];
 
+// The demo's cut-outs keep their names from one capture of the app to the next, while where
+// each is drawn changes with the capture. A browser that kept yesterday's cut-outs drew them
+// in today's places, so their addresses carry a mark of what the folder holds.
+const demoCuts = 'public/desktop/thaw/img';
+function demoCutsMark() {
+  const hash = createHash('sha256');
+  for (const name of readdirSync(demoCuts).sort()) {
+    hash.update(name).update(readFileSync(`${demoCuts}/${name}`));
+  }
+  return hash.digest('hex').slice(0, 8);
+}
+
 /** @type {import('next').NextConfig} */
 const config = {
   reactStrictMode: true,
+  // Whether this build has the licensed font: app/layout.tsx.
+  env: {
+    INNOVATOR: licensedFonts.every((file) => existsSync(`public/fonts/${file}`)) ? 'yes' : '',
+    // Which cut-outs the demo draws: components/desktop/thaw-pane.tsx.
+    DEMO_CUTS: demoCutsMark(),
+  },
   images: {
     // Contributors' pictures, made the size they are drawn at and kept for a week. Only a
     // GitHub avatar (/u/<id>) is let in: each picture the optimizer makes is billed, so it
@@ -75,6 +96,7 @@ const config = {
       // So do the app icons browsers ask for by name (rewritten below), which were asked for
       // again on every visit.
       ...[
+        '/fonts/:path*',
         '/icons/:path*',
         '/papel-picado/:path*',
         '/desktop/:path*',
@@ -94,16 +116,23 @@ const config = {
       ...[
         '/',
         '/floe',
+        '/floe/features',
         '/floe/roadmap',
         '/floe/community',
-        '/floe/verified',
+        '/features',
         '/faq',
         '/roadmap',
         '/roadmap/thawui',
-        '/privacy',
         '/community',
-        '/verified',
+        '/for/calls',
+        '/for/notch',
+        '/for/keyboard',
+        '/for/profiles',
         '/trust',
+        '/trust/punkto',
+        '/trust/website',
+        '/floe/trust',
+        '/anatomy',
         '/built-with',
         '/changelog/:path*',
       ].map((source) => ({ source, headers: [{ key: 'Vary', value: 'Accept' }] })),
@@ -149,9 +178,21 @@ const config = {
   },
   async redirects() {
     return [
-      { source: '/docs', destination: '/docs/thaw', permanent: false },
+      // What Verified means, for each product, and the site's privacy page were pages of their
+      // own. They are parts of the trust center now, and so are their Markdown forms.
+      { source: '/verified', destination: '/trust#verified', permanent: true },
+      { source: '/floe/verified', destination: '/floe/trust#verified', permanent: true },
+      { source: '/privacy', destination: '/trust/website', permanent: true },
+      // Punkto's changelog was a page in Punkto's own frame before it joined the site's.
+      { source: '/punkto/changelog', destination: '/changelog/punkto', permanent: true },
+      { source: '/verified.md', destination: '/trust.md', permanent: true },
+      { source: '/floe/verified.md', destination: '/floe/trust.md', permanent: true },
+      { source: '/privacy.md', destination: '/trust/website.md', permanent: true },
       // The roadmap was a docs page first; links to it there still arrive.
       { source: '/docs/thaw/roadmap', destination: '/roadmap', permanent: true },
+      // Each README had a docs page, though its product's own page was the one to read.
+      { source: '/docs/thaw/readme', destination: '/', permanent: true },
+      { source: '/docs/floe/readme', destination: '/floe', permanent: true },
       // A release was filed under its version first (/changelog/3.0.0/3.0.0-beta.2), in the
       // docs and then here. Its address is now its tag alone.
       {

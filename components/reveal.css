@@ -1,0 +1,19 @@
+/* What reveal.tsx brings in is out of sight until it does, on a screen, where scripts run
+   and the reader has not asked for less motion. Should the script never start, it shows itself
+   after a moment. */
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal]:not([data-revealed]) {
+    opacity: 0;
+    animation: reveal-anyway 0.4s 3s forwards;
+  }
+
+  [data-reveals] [data-reveal]:not([data-revealed]) {
+    animation: none;
+  }
+}
+
+@keyframes reveal-anyway {
+  to {
+    opacity: 1;
+  }
+}

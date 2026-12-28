@@ -19,18 +19,25 @@ import { optionsFor } from './thaw-options';
 import definitions from './thaw-panes.json';
 import { group, Menu, PopUp, push, Switch } from './thaw-ui';
 
-/**
- * One element of a settings pane, as read from the real window by
- * reference/build-panes.cjs. Positions are points from the pane's top left.
- */
+/** A symbol drawn in one ink: a white glyph cut from the capture, and its size in points. */
+interface Glyph {
+  src: string;
+  w: number;
+  h: number;
+}
+
 export interface ChoiceOption {
   text: string;
   x: number;
   w: number;
-  /** The symbol before a page tab's name: a white glyph cut from the capture, and its size. */
-  icon?: { src: string; w: number; h: number };
+  /** The symbol before a tab's name. */
+  icon?: Glyph;
 }
 
+/**
+ * One element of a settings pane, as read from the real window by
+ * reference/thaw31/build-panes.ts. Positions are points from the pane's top left.
+ */
 export interface PaneItem {
   t: string;
   x: number;
@@ -41,36 +48,65 @@ export interface PaneItem {
   label?: string;
   on?: boolean;
   multi?: boolean;
-  value?: number;
+  value?: number | string;
   min?: number;
   max?: number;
   placeholder?: string;
   src?: string;
-  up?: boolean;
   /** 1 is body text, 2 supporting text, 3 fainter still. */
   tone?: number;
   /** A colour of the element's own, per appearance, where it is not the theme's. */
   dark?: string;
   light?: string;
+  /** The same for its edge and for what is written on it. */
+  rimDark?: string;
+  rimLight?: string;
+  inkDark?: string;
+  inkLight?: string;
   seps?: number[];
   off?: boolean;
   align?: string;
   mono?: boolean;
   bold?: boolean;
-  /** Corner radius, for an image that has one. */
+  /** Corner radius, where it is not the kind's own. */
   round?: number;
-  /** A row of choices: the page's tabs, or a short choice drawn as pills. */
+  /** A row of choices: tabs, or a short choice drawn as pills. */
   kind?: 'tab' | 'pill';
   options?: ChoiceOption[];
   /** Which of the options is chosen. */
   chosen?: number;
   /** The row of tabs that switches the page. */
   page?: boolean;
-  /** A button drawn smaller than the rest, such as Tell Us on Discord. */
-  small?: boolean;
+  /** The symbol a control starts with. */
+  icon?: Glyph;
+  /** A button inside a capsule it shares with its neighbours, with no body of its own. */
+  flat?: boolean;
+  /** A button that is only a chevron, opening a menu. */
+  chevron?: boolean;
+  /** What a button, or the line that follows it, says once the button is on. */
+  alt?: string;
+  /** A button that turns on and stays on: pressed again it does its other thing. */
+  once?: boolean;
+  /** The control this text tells the value of, by its place in the same items. */
+  of?: number;
+  /** A name set in bold before the text. */
+  lead?: string;
+  /** A slider that counts from its far end. */
+  reversed?: boolean;
+  /** How many marks a stepped slider has under it. */
+  ticks?: number;
+  /** A slider that counts from its middle, and is not filled up to its knob. */
+  bare?: boolean;
+  /** How far under a picture's top its name starts. */
+  drop?: number;
+  /** A slot's name, for content the window draws live, and the heights of its rows. */
+  name?: string;
+  rows?: number[];
+  /** The page a row leads to. */
+  to?: string;
 }
 
-export interface PaneTab {
+interface PaneTab {
   name: string;
   height: number;
   items: PaneItem[];
@@ -78,6 +114,8 @@ export interface PaneTab {
 
 export interface PaneDefinition {
   id: string;
+  /** Where the page's row sits in the sidebar, in points from the window's top. */
+  row: number;
   name: string;
   summary: string;
   height: number;
@@ -90,27 +128,57 @@ export const paneDefinitions = definitions as PaneDefinition[];
 
 /**
  * What the visitor has changed in a pane: element to its new value. An element is known by
- * its tab and its place in that tab's items, as `tab * tabKey + index`.
+ * its tab and its place in that tab's items, as `tab * tabKey + index`. What stands over a
+ * page's tabs is the same in each of them, and is known by its place alone.
  */
-export type PaneValues = Record<number, boolean | number | string>;
+export type PaneValue = boolean | number | string;
+export type PaneValues = Record<number, PaneValue>;
 
 const tabKey = 1000;
 
-/** The items of the tab a key belongs to, and the element's place among them. */
-export function itemsFor(pane: PaneDefinition | undefined, key: number) {
-  const tab = Math.floor(key / tabKey);
-  return { items: pane?.tabs?.[tab]?.items ?? pane?.items ?? [], index: key % tabKey };
+/** How many of a tab's items stand over the page's tabs, the row of tabs among them. */
+const headOf = (items: PaneItem[]) => items.findIndex((item) => item.page) + 1;
+
+/** A control by the name it is known by: its own, or the label of the row it ends. */
+export function nameOf(items: PaneItem[], index: number) {
+  const item = items[index];
+  return item.label || item.text || labelBefore(items, index);
 }
 
-const images = '/desktop/thaw/img';
+/** Every element of a page that can hold a value, with the key the value is kept under. */
+export function controls(pane: PaneDefinition) {
+  const found: { item: PaneItem; key: number; name: string }[] = [];
+  (pane.tabs ?? [pane]).forEach(({ items }, tab) => {
+    const head = pane.tabs ? headOf(items) : 0;
+    items.forEach((item, index) => {
+      if (index < head && tab > 0) return;
+      found.push({
+        item,
+        key: index < head ? index : tab * tabKey + index,
+        name: nameOf(items, index),
+      });
+    });
+  });
+  return found;
+}
+
+/** A cut-out's address, marked with what the folder holds now (next.config.mjs). */
+const cut = (file: string) => `/desktop/thaw/img/${file}?v=${process.env.DEMO_CUTS}`;
 
 /** The font size a line of the given height is set in, in the app's type scale. */
 function fontSize(height: number, heading = false) {
   const single: Record<number, number> = { 13: 10, 14: 11, 15: 12, 16: 13, 17: 14, 18: 15, 20: 17 };
   if (height <= 21) return single[Math.round(height)] ?? Math.round(height * 0.8);
   if (heading && height > 40 && height < 60) return 46; // the app's name on About
-  if (height % 14 === 0) return 11;
-  if (height % 13 === 0) return 10;
+  // Several lines: the size whose line height divides the frame.
+  for (const [size, line] of [
+    [13, 16],
+    [12, 15],
+    [11, 14],
+    [10, 13],
+  ]) {
+    if (Math.abs(height / line - Math.round(height / line)) < 0.04) return size;
+  }
   return 13;
 }
 
@@ -125,12 +193,35 @@ function place(item: PaneItem, extra?: CSSProperties): CSSProperties {
   return { position: 'absolute', ...frame(item, extra) };
 }
 
-/** A push button at the size the pane's are set in: a capsule, as Thaw 3.0's buttons are. */
+/** A push button at the size the pane's are set in: a capsule, as Thaw's buttons are. */
 const button = `${push} thaw-capsule text-[13px] whitespace-nowrap`;
 
 /** The element's own colours, handed to CSS to pick between by appearance. */
 function tint(item: PaneItem): CSSProperties {
-  return item.dark ? ({ '--own-dark': item.dark, '--own-light': item.light } as CSSProperties) : {};
+  const own: Record<string, string | undefined> = {
+    '--own-dark': item.dark,
+    '--own-light': item.light,
+    '--rim-dark': item.rimDark,
+    '--rim-light': item.rimLight,
+    '--ink-dark': item.inkDark,
+    '--ink-light': item.inkLight,
+  };
+  return own as CSSProperties;
+}
+
+/** A symbol in the text's own ink, set in the flow of the control it belongs to. */
+function Sign({ icon }: { icon: Glyph }) {
+  return (
+    // biome-ignore lint/performance/noImgElement: a symbol cut from the capture at its exact size
+    <img
+      src={cut(`${icon.src}.png`)}
+      alt=""
+      width={icon.w}
+      height={icon.h}
+      loading="lazy"
+      className="thaw-sign"
+    />
+  );
 }
 
 function Captured({ item }: { item: PaneItem }) {
@@ -140,7 +231,7 @@ function Captured({ item }: { item: PaneItem }) {
         // biome-ignore lint/performance/noImgElement: a small cut-out at its exact size
         <img
           key={mode}
-          src={`${images}/${item.src}-${mode}.webp`}
+          src={cut(`${item.src}-${mode}.webp`)}
           // The appearance not showing is hidden, and a browser skips a lazy image it hides.
           loading="lazy"
           alt=""
@@ -210,13 +301,11 @@ function Go({
   );
 }
 
-/** How far an open disclosure pushes what is under it: one row of the form. */
-const disclosureRow = 37;
-
 interface PaneProps {
   pane: PaneDefinition;
   values: PaneValues;
-  onChange: (index: number, value: boolean | number | string, item: PaneItem) => void;
+  /** Called with the key the value is kept under, and the name the control is known by. */
+  onChange: (key: number, value: PaneValue, item: PaneItem, name: string) => void;
   /**
    * Moves everything at or below `after` by `by` points: down to make room, or up to close a
    * gap, taking away the `gone` points of it that held what was closed.
@@ -226,8 +315,10 @@ interface PaneProps {
   onInert: (name: string) => void;
   /** Says a line of its own in the same place. */
   onNotice: (message: string) => void;
-  /** Live content drawn over the pane, such as the Layout pane's bars. */
-  children?: ReactNode;
+  /** What the window draws live in the pane's slots, by the slot's name. */
+  slots?: Record<string, (item: PaneItem) => ReactNode>;
+  /** Opens another page, for a row that leads to one. */
+  onGo: (pane: string) => void;
 }
 
 /** Draws a pane from its definition, with every control working. */
@@ -238,19 +329,23 @@ export function Pane({
   onInert,
   onNotice,
   shift,
-  children,
+  slots,
+  onGo,
 }: PaneProps) {
   const router = useRouter();
   // A page with tabs shows one at a time; each keeps what was changed in it.
   const [tab, setTab] = useState(0);
   const shown = page.tabs?.[tab];
   const pane = shown ? { ...page, height: shown.height, items: shown.items } : page;
+  const head = page.tabs ? headOf(pane.items) : 0;
+  const keyOf = (index: number) => (index < head ? index : tab * tabKey + index);
   const values: PaneValues = {};
-  for (const [key, value] of Object.entries(pageValues)) {
-    if (Math.floor(Number(key) / tabKey) === tab) values[Number(key) % tabKey] = value;
-  }
-  const onChange = (index: number, value: boolean | number | string, item: PaneItem) =>
-    onPageChange(tab * tabKey + index, value, item);
+  pane.items.forEach((_, index) => {
+    const value = pageValues[keyOf(index)];
+    if (value !== undefined) values[index] = value;
+  });
+  const onChange = (index: number, value: PaneValue, item: PaneItem) =>
+    onPageChange(keyOf(index), value, item, nameOf(pane.items, index));
   // About: the copy button's tick, the check for updates, and the "more" menu.
   const about = pane.id === 'about';
   const [copied, setCopied] = useState(false);
@@ -292,10 +387,8 @@ export function Pane({
     }, checkTiming.checking);
   }
 
-  // The disclosures that are open, by their place in the pane.
-  const [opened, setOpened] = useState<number[]>([]);
   // A shift up takes away the band it closes, as Layout's third bar goes with Always Hidden.
-  let items = shift
+  const items = shift
     ? pane.items.map((item) =>
         item.y < shift.after
           ? item
@@ -304,25 +397,18 @@ export function Pane({
             : { ...item, y: item.y + shift.by },
       )
     : pane.items;
-  // An open disclosure has a row under it: everything below moves down by that much, and
-  // the box it sits in grows to hold it, taking its dividers down too.
-  for (const at of opened) {
-    const opener = items[at];
-    if (!opener) continue;
-    items = items.map((item, index) => {
-      if (index === at) return item;
-      if (item.y > opener.y) return { ...item, y: item.y + disclosureRow };
-      if (item.t === 'box' && item.y <= opener.y && item.y + item.h > opener.y) {
-        return {
-          ...item,
-          h: item.h + disclosureRow,
-          seps: item.seps?.map((top) => (item.y + top > opener.y ? top + disclosureRow : top)),
-        };
-      }
-      return item;
-    });
+  const grown = shift?.by ?? 0;
+
+  /** What a line says that tells another control's value: the number, or the state. */
+  function told(item: PaneItem) {
+    const owner = items[item.of ?? -1];
+    if (!owner) return item.text;
+    const value = values[item.of ?? -1] ?? owner.value ?? owner.on;
+    if (typeof value === 'boolean') return value ? item.alt : item.text;
+    if (typeof value !== 'number') return item.text;
+    const shown = owner.reversed ? (owner.max ?? 0) - value : value;
+    return (item.text ?? '').replace(/^-?[\d.,]+/, String(shown));
   }
-  const grown = (shift?.by ?? 0) + opened.length * disclosureRow;
 
   // A radio segment turns its neighbours in the same strip off.
   function choose(index: number, item: PaneItem) {
@@ -331,9 +417,12 @@ export function Pane({
       return;
     }
     items.forEach((other, at) => {
-      // Screens differ in size, so they count as one strip wherever they sit.
+      // Screens differ in size, so they count as one strip wherever they sit, and pictures
+      // are a strip by the name they share.
       const sameStrip =
-        other.t === item.t && (item.t === 'display' || Math.abs(other.y - item.y) < 2);
+        other.t === item.t &&
+        (item.t === 'display' ||
+          (item.t === 'picture' ? other.label === item.label : Math.abs(other.y - item.y) < 2));
       if (sameStrip) onChange(at, at === index, other);
     });
   }
@@ -341,7 +430,6 @@ export function Pane({
   return (
     <div className="thaw-scroll thaw-pane-in" key={page.id}>
       <div className="thaw-scroll-body" style={{ height: pane.height + grown }}>
-        {children}
         {items.map((item, index) => {
           const key = `${item.t}-${index}`;
           const on = (values[index] ?? item.on) === true;
@@ -351,8 +439,8 @@ export function Pane({
               return (
                 <div
                   key={key}
-                  className={`${group} ${item.dark ? 'thaw-own-fill' : ''}`}
-                  style={place(item, tint(item))}
+                  className={`${group} ${item.dark ? 'thaw-own-fill' : ''} ${item.rimDark ? 'thaw-own-rim' : ''}`}
+                  style={place(item, { ...tint(item), borderRadius: item.round })}
                 >
                   {item.seps?.map((top) => (
                     <i key={top} className="thaw-sep" style={{ top }} />
@@ -364,7 +452,7 @@ export function Pane({
               return (
                 <h3
                   key={key}
-                  className="thaw-el thaw-h"
+                  className={`thaw-el thaw-h thaw-tone-${item.tone ?? 1}`}
                   style={frame(item, {
                     fontSize: size,
                     lineHeight: `${item.h}px`,
@@ -393,7 +481,7 @@ export function Pane({
               // The row beside Check Now says how the check is going, then when it was made.
               const checking = about && index === checkedIndex;
               const text = !checking
-                ? item.text
+                ? told(item)
                 : check === 'checking'
                   ? 'Checking…'
                   : check === 'answered'
@@ -421,10 +509,21 @@ export function Pane({
                     fontWeight: item.bold ? 600 : undefined,
                   })}
                 >
+                  {item.lead && <b>{item.lead}</b>}
                   {text}
                 </p>
               );
             }
+            case 'badge':
+              return (
+                <span
+                  key={key}
+                  className={`thaw-el thaw-badge ${item.rimDark ? 'thaw-own-rim' : ''}`}
+                  style={frame(item, { ...tint(item), fontSize: item.h > 16 ? 11 : 10 })}
+                >
+                  {item.text}
+                </span>
+              );
             case 'switch':
               return (
                 <Switch
@@ -438,6 +537,20 @@ export function Pane({
                 />
               );
             case 'check':
+              // A box with its name after it is one control: the name is pressed too.
+              if (item.text) {
+                return (
+                  <label key={key} className="thaw-el thaw-checkrow" style={frame(item)}>
+                    <input
+                      type="checkbox"
+                      checked={on}
+                      onChange={() => onChange(index, !on, item)}
+                      className="thaw-check"
+                    />
+                    {item.text}
+                  </label>
+                );
+              }
               return (
                 <input
                   key={key}
@@ -477,6 +590,78 @@ export function Pane({
                   <span>{item.text}</span>
                 </button>
               );
+            case 'picture':
+              return (
+                // biome-ignore lint/a11y/useSemanticElements: a picture to choose, drawn as the app draws it
+                <button
+                  key={key}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  aria-label={item.text}
+                  onClick={() => choose(index, item)}
+                  className="thaw-el thaw-picture"
+                  style={frame(item)}
+                >
+                  <Captured item={item} />
+                  <span style={{ top: item.drop }}>{item.text}</span>
+                </button>
+              );
+            case 'tile':
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  aria-label={item.label}
+                  onClick={() => onInert(item.label ?? '')}
+                  className="thaw-el thaw-tile"
+                  style={frame(item)}
+                >
+                  {item.icon && <Sign icon={item.icon} />}
+                </button>
+              );
+            case 'joined':
+              return (
+                <div key={key} className="thaw-el thaw-joined" style={frame(item, tint(item))}>
+                  {item.seps?.map((left) => (
+                    <i key={left} style={{ left }} />
+                  ))}
+                </div>
+              );
+            case 'nav':
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => (item.to ? onGo(item.to) : onInert(item.text ?? ''))}
+                  className="thaw-el thaw-nav"
+                  style={frame(item)}
+                >
+                  {item.text}
+                  {typeof item.value === 'string' && <span>{item.value}</span>}
+                </button>
+              );
+            case 'stepper': {
+              const amount = typeof values[index] === 'number' ? (values[index] as number) : 0;
+              const name = item.label || labelBefore(items, index);
+              const step = (by: number) => {
+                const next = (typeof item.value === 'number' ? item.value : 0) + amount + by;
+                if (next >= (item.min ?? 0) && next <= (item.max ?? next))
+                  onChange(index, amount + by, item);
+              };
+              return (
+                <span key={key} className="thaw-el thaw-stepper" style={frame(item)}>
+                  <button type="button" aria-label={`More: ${name}`} onClick={() => step(1)} />
+                  <button type="button" aria-label={`Less: ${name}`} onClick={() => step(-1)} />
+                </span>
+              );
+            }
+            case 'slot':
+              return (
+                <div key={key} className="thaw-el" style={frame(item, { height: undefined })}>
+                  {slots?.[item.name ?? '']?.(item)}
+                </div>
+              );
             case 'choice': {
               const options = item.options ?? [];
               const chosen = item.page
@@ -497,13 +682,7 @@ export function Pane({
               const face = (option: ChoiceOption) =>
                 option.icon ? (
                   <span className="thaw-tab-face">
-                    {/* biome-ignore lint/performance/noImgElement: a symbol cut from the capture at its exact size */}
-                    <img
-                      src={`${images}/${option.icon.src}.png`}
-                      alt=""
-                      width={option.icon.w}
-                      height={option.icon.h}
-                    />
+                    <Sign icon={option.icon} />
                     <span className="thaw-tab-name">{option.text}</span>
                   </span>
                 ) : (
@@ -565,45 +744,110 @@ export function Pane({
             }
             case 'popup':
             case 'menu': {
-              const name = item.label?.split(', ')[0] || labelBefore(items, index);
+              // A menu at the end of a row holds that row's choice, and is named for the row.
+              // One that stands alone is a list of things to do, and keeps its own name.
+              const row = labelBefore(items, index);
+              const acts = item.t === 'menu' && !row;
+              const name = (item.t === 'menu' && row) || item.label || row;
+              const chosen =
+                typeof values[index] === 'string' ? (values[index] as string) : item.text;
               return (
                 <PopUp
                   key={key}
-                  label={item.label || name}
-                  options={optionsFor(pane.id, item.label ?? '')}
-                  chosen={typeof values[index] === 'string' ? (values[index] as string) : item.text}
+                  label={name}
+                  options={optionsFor(name)}
+                  chosen={chosen}
+                  // The symbol is the captured choice's own, and goes when another is made.
+                  icon={item.icon && chosen === item.text && <Sign icon={item.icon} />}
                   pull={item.t === 'menu'}
-                  onChoose={(option) => onChange(index, option, item)}
+                  onChoose={(option) =>
+                    acts || option.endsWith('…')
+                      ? onInert(option.replace('…', ''))
+                      : onChange(index, option, item)
+                  }
                   onPress={() => onInert(name)}
                   style={place(item)}
                 />
               );
             }
             case 'button': {
+              const face = item.flat ? 'thaw-el thaw-flat' : button;
+              const style = item.flat ? frame(item) : place(item);
               const href = about ? aboutLinks[item.text ?? ''] : undefined;
               if (href) {
                 return (
                   <Go
                     key={key}
                     href={href}
-                    className={`${button} flex items-center justify-center`}
-                    style={place(item)}
+                    className={`${face} flex items-center justify-center`}
+                    style={style}
                   >
                     {item.text}
                   </Go>
                 );
               }
+              const inside = (
+                <>
+                  {item.icon && !on && <Sign icon={item.icon} />}
+                  {on ? item.alt : item.text}
+                  {item.chevron && <i className="thaw-chevron" />}
+                </>
+              );
+              if (about && item.label === 'More about Thaw') {
+                return (
+                  <span key={key}>
+                    <button
+                      type="button"
+                      aria-label={item.label}
+                      aria-haspopup="menu"
+                      aria-expanded={moreOpen}
+                      onClick={() => setMoreOpen(!moreOpen)}
+                      className={face}
+                      style={style}
+                    >
+                      {inside}
+                    </button>
+                    {moreOpen && (
+                      <Menu
+                        label={item.label}
+                        align="left"
+                        rows={aboutMore.map(
+                          (row) =>
+                            row && {
+                              label: row.label,
+                              onPick: () =>
+                                row.href.startsWith('/')
+                                  ? router.push(row.href)
+                                  : window.open(row.href, '_blank', 'noopener'),
+                            },
+                        )}
+                        // Just under the button, from its left edge, in the pane's own points.
+                        style={{ left: item.x, top: item.y + item.h + 2, marginTop: 0 }}
+                        onClose={closeMore}
+                      />
+                    )}
+                  </span>
+                );
+              }
               const checks = about && item.text === 'Check Now';
+              // A button with a second name turns on, and off again unless it is one that stays.
+              const press = () => {
+                if (checks) checkNow();
+                else if (item.alt && !(on && item.once)) onChange(index, !on, item);
+                else onInert((on ? item.alt : item.text) || item.label || '');
+              };
               return (
                 <button
                   key={key}
                   type="button"
+                  aria-label={item.text ? undefined : item.label}
+                  aria-pressed={item.alt && !item.once ? on : undefined}
                   disabled={item.off || (checks && check === 'checking')}
-                  onClick={() => (checks ? checkNow() : onInert(item.text ?? ''))}
-                  className={`${button} ${item.small ? 'thaw-capsule-small' : ''}`}
-                  style={place(item)}
+                  onClick={press}
+                  className={face}
+                  style={style}
                 >
-                  {item.text}
+                  {inside}
                 </button>
               );
             }
@@ -640,42 +884,6 @@ export function Pane({
                   </button>
                 );
               }
-              if (about && item.label === 'More about Thaw') {
-                return (
-                  <span key={key}>
-                    <button
-                      type="button"
-                      aria-label={item.label}
-                      aria-haspopup="menu"
-                      aria-expanded={moreOpen}
-                      onClick={() => setMoreOpen(!moreOpen)}
-                      className="thaw-el thaw-iconbutton"
-                      style={frame(item)}
-                    >
-                      <Captured item={item} />
-                    </button>
-                    {moreOpen && (
-                      <Menu
-                        label={item.label}
-                        align="left"
-                        rows={aboutMore.map(
-                          (row) =>
-                            row && {
-                              label: row.label,
-                              onPick: () =>
-                                row.href.startsWith('/')
-                                  ? router.push(row.href)
-                                  : window.open(row.href, '_blank', 'noopener'),
-                            },
-                        )}
-                        // Just under the button, from its left edge, in the pane's own points.
-                        style={{ left: item.x, top: item.y + item.h + 2, marginTop: 0 }}
-                        onClose={closeMore}
-                      />
-                    )}
-                  </span>
-                );
-              }
               return (
                 <button
                   key={key}
@@ -701,45 +909,46 @@ export function Pane({
                   <Captured item={item} />
                 </div>
               );
-            case 'step':
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  aria-label={item.label}
-                  onClick={() => onInert(item.label ?? '')}
-                  className={`thaw-el thaw-step ${item.up ? 'thaw-step-up' : ''}`}
-                  style={frame(item)}
-                />
-              );
             case 'slider':
               return (
                 <Slider
                   key={key}
                   item={item}
+                  label={item.label || labelBefore(items, index)}
                   value={
                     typeof values[index] === 'number'
                       ? (values[index] as number)
-                      : (item.value ?? 0)
+                      : typeof item.value === 'number'
+                        ? item.value
+                        : 0
                   }
                   onChange={(value) => onChange(index, value, item)}
                 />
               );
             case 'field':
               return (
-                <input
-                  key={key}
-                  aria-label={item.placeholder || labelBefore(items, index)}
-                  placeholder={item.placeholder}
-                  value={
-                    typeof values[index] === 'string'
-                      ? (values[index] as string)
-                      : (item.text ?? '')
-                  }
-                  onChange={(event) => onChange(index, event.target.value, item)}
-                  className="thaw-el thaw-field"
-                  style={frame(item)}
-                />
+                <span key={key}>
+                  <input
+                    aria-label={item.label || item.placeholder || labelBefore(items, index)}
+                    placeholder={item.placeholder}
+                    value={
+                      typeof values[index] === 'string'
+                        ? (values[index] as string)
+                        : (item.text ?? '')
+                    }
+                    onChange={(event) => onChange(index, event.target.value, item)}
+                    className="thaw-el thaw-field"
+                    style={frame(item, { paddingLeft: item.icon ? item.icon.w + 14 : undefined })}
+                  />
+                  {item.icon && (
+                    <span
+                      className="thaw-el thaw-field-sign"
+                      style={{ left: item.x + 8, top: item.y, height: item.h }}
+                    >
+                      <Sign icon={item.icon} />
+                    </span>
+                  )}
+                </span>
               );
             case 'plain':
               return (
@@ -749,11 +958,12 @@ export function Pane({
                   onClick={() => onInert(item.text ?? '')}
                   className="thaw-el thaw-plain"
                   style={frame(item, {
-                    fontSize: fontSize(item.h),
+                    fontSize: fontSize(Math.min(item.h, 16)),
                     lineHeight: `${item.h}px`,
                     width: 'max-content',
                   })}
                 >
+                  {item.icon && <Sign icon={item.icon} />}
                   {item.text}
                 </button>
               );
@@ -793,45 +1003,18 @@ export function Pane({
                 </button>
               );
             }
-            case 'disclosure': {
-              const open = opened.includes(index);
+            case 'disclosure':
               return (
-                <span key={key}>
-                  <button
-                    type="button"
-                    aria-expanded={open}
-                    onClick={() =>
-                      setOpened(open ? opened.filter((at) => at !== index) : [...opened, index])
-                    }
-                    className="thaw-el thaw-disclosure"
-                    // Not where the capture has it. The window reports the triangle in the
-                    // margin, left of the box the row belongs to; the row is one of the box's
-                    // own, so it starts at the box's padding, where the capture puts the name,
-                    // with the triangle first and the name after it.
-                    style={frame(item, { left: item.x + 22.5, width: 'max-content' })}
-                  >
-                    {item.text}
-                  </button>
-                  {/* What Thaw keeps under Spacers: its one button, until a spacer is added. */}
-                  {open && (
-                    <button
-                      type="button"
-                      onClick={() => onInert('Add Spacer')}
-                      className={`${button} thaw-pane-in`}
-                      style={{
-                        position: 'absolute',
-                        left: 30,
-                        top: item.y + 29,
-                        width: 92,
-                        height: 24,
-                      }}
-                    >
-                      Add Spacer
-                    </button>
-                  )}
-                </span>
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => onInert(item.text ?? '')}
+                  className="thaw-el thaw-disclosure"
+                  style={frame(item, { width: 'max-content' })}
+                >
+                  {item.text}
+                </button>
               );
-            }
             case 'appicon':
               return (
                 <Image
@@ -861,13 +1044,18 @@ export function labelBefore(items: PaneItem[], index: number) {
   return label?.text ?? '';
 }
 
-/** Thaw's slider: a bar that fills from the left, with its value written on it. */
+/** The knob's width, which the track keeps clear at each end. */
+const knob = 20;
+
+/** Thaw's slider: a thin track filled up to a white knob. Its value is written beside it. */
 function Slider({
   item,
+  label,
   value,
   onChange,
 }: {
   item: PaneItem;
+  label: string;
   value: number;
   onChange: (value: number) => void;
 }) {
@@ -879,23 +1067,16 @@ function Slider({
   function set(event: PointerEvent<HTMLDivElement>) {
     const box = trackRef.current?.getBoundingClientRect();
     if (!box) return;
-    const part = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));
+    // The window is drawn scaled, so the knob's share of the track is taken from its width.
+    const half = (knob / 2 / item.w) * box.width;
+    const part = Math.min(
+      1,
+      Math.max(0, (event.clientX - box.left - half) / (box.width - 2 * half)),
+    );
     const next = min + part * (max - min);
     onChange(whole ? Math.round(next) : Math.round(next * 100) / 100);
   }
 
-  // The label is the value with its unit, such as "13 seconds". A slider named
-  // for a side, such as Left, shows that name at one end and its points at the other.
-  const named = !/\d/.test(item.text ?? '');
-  // Corners runs from square to round, and names the two ends instead of a value.
-  const ends = item.text === 'Corners' ? ['Square', 'Round'] : null;
-  const label = ends
-    ? `Corners: ${Math.round(((value - min) / (max - min || 1)) * 100)}% round`
-    : named
-      ? `${item.text} ${value} pt`
-      : (item.text ?? '').replace(/^-?[\d.,]+/, String(value));
-  // The real control is drawn 24 points tall, whatever height it reports.
-  const box = { ...item, y: item.y + item.h / 2 - 12, h: 24 };
   return (
     <div
       ref={trackRef}
@@ -917,25 +1098,17 @@ function Slider({
         if (event.key === 'ArrowRight') onChange(Math.min(max, value + step));
         if (event.key === 'ArrowLeft') onChange(Math.max(min, value - step));
       }}
-      className={`thaw-el thaw-slider ${named ? 'thaw-slider-named' : ''} ${
-        item.text === 'Right' ? 'thaw-slider-reversed' : ''
+      className={`thaw-el thaw-slider ${item.reversed ? 'thaw-slider-reversed' : ''} ${
+        item.bare ? 'thaw-slider-bare' : ''
       }`}
-      style={frame(box)}
+      style={frame(item, {
+        '--part': (value - min) / (max - min || 1),
+        '--ticks': item.ticks,
+      } as CSSProperties)}
     >
-      <i style={{ width: `${((value - min) / (max - min || 1)) * 100}%` }} />
-      {ends ? (
-        <>
-          <span>{ends[0]}</span>
-          <span>{ends[1]}</span>
-        </>
-      ) : named ? (
-        <>
-          <span>{item.text}</span>
-          <span>{value} pt</span>
-        </>
-      ) : (
-        <span>{label}</span>
-      )}
+      <i />
+      {item.ticks && <u />}
+      <b />
     </div>
   );
 }

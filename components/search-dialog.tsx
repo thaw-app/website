@@ -1,7 +1,6 @@
 'use client';
 
-import { useDocsSearch } from 'fumadocs-core/search/client';
-import { fetchClient } from 'fumadocs-core/search/client/fetch';
+import { useFetchSearch } from 'fumadocs-core/search/client';
 import {
   SearchDialog,
   SearchDialogClose,
@@ -22,7 +21,7 @@ import { docsRoute } from '@/lib/shared';
 // not on an empty field.
 const suggestions: SearchItemType[] = [
   ['Install Thaw', '/'],
-  ['Try Thaw in your browser', '/#try'],
+  // ['Try Thaw in your browser', '/#try'],
   ['Thaw documentation', `${docsRoute}/thaw`],
   ['Frequent issues', `${docsRoute}/thaw/frequent-issues`],
   ['Changelog', '/changelog'],
@@ -31,8 +30,6 @@ const suggestions: SearchItemType[] = [
   ['Built with', '/built-with'],
   ['Floe documentation', `${docsRoute}/floe`],
 ].map(([name, url]) => ({ type: 'page', id: url, content: name, url }));
-
-const client = fetchClient({ api: '/api/search' });
 
 const keyCap =
   'rounded-[5px] bg-black/[0.08] px-1.5 py-0.5 font-sans text-[11px] leading-none font-medium text-black/60 dark:bg-white/[0.12] dark:text-white/60';
@@ -44,13 +41,13 @@ const keyCap =
  * is Floe's.
  */
 export function FloeSearchDialog(props: SharedProps) {
-  const { search, setSearch, query } = useDocsSearch({ client });
-  const typed = search.length > 0;
+  const search = useFetchSearch();
+  const typed = search.search.length > 0;
 
   return (
-    <SearchDialog search={search} onSearchChange={setSearch} isLoading={query.isLoading} {...props}>
+    <SearchDialog {...search} {...props}>
       <SearchDialogOverlay />
-      <SearchDialogContent className="top-[10dvh] max-w-[750px] rounded-[24px] border-black/10 bg-[rgb(244_244_246/0.95)] text-black/85 backdrop-blur-2xl *:border-b-0 md:top-[14dvh] dark:border-white/15 dark:bg-[rgb(30_30_33/0.95)] dark:text-white/90">
+      <SearchDialogContent className="top-[10dvh] max-w-[750px] rounded-[24px] border-black/10 bg-[rgb(244_244_246/0.95)] text-black/85 backdrop-blur-2xl *:not-first:border-t-0 md:top-[14dvh] dark:border-white/15 dark:bg-[rgb(30_30_33/0.95)] dark:text-white/90">
         <SearchDialogHeader className="mx-3 mt-3 mb-1 gap-2.5 rounded-[12px] bg-black/[0.05] px-3.5 py-[11px] ring-1 ring-black/10 focus-within:ring-2 focus-within:ring-[#1560e8] dark:bg-white/[0.07] dark:ring-white/15 dark:focus-within:ring-[#6aa5ff]">
           <SearchDialogIcon className="size-[17px]" />
           <SearchDialogInput
@@ -64,11 +61,12 @@ export function FloeSearchDialog(props: SharedProps) {
           </p>
         )}
         <SearchDialogList
-          items={query.data !== 'empty' ? query.data : suggestions}
+          defaultItems={suggestions}
           className="px-2"
-          Item={({ item, onClick }) => (
+          Item={({ item, table, onClick }) => (
             <SearchDialogListItem
               item={item}
+              table={table}
               onClick={onClick}
               className="rounded-[12px] aria-selected:bg-black/[0.09] aria-selected:text-inherit dark:aria-selected:bg-white/[0.13]"
             />

@@ -29,6 +29,10 @@
   --button: #ffffff;
   --button-rim: rgb(0 0 0 / 0.14);
   --bar: #3a3f52;
+  /* The capsule a row of choices sits in, and the one raised on it for what is chosen (3.1). */
+  --track: #ececec;
+  --raised: #ffffff;
+  --raised-rim: 0 0 0 0.5px rgb(0 0 0 / 0.1), 0 1px 2px rgb(0 0 0 / 0.1);
 
   /*
    * What ThawUI's controls (thaw-ui.tsx) read here that the capture gave no name of its
@@ -70,8 +74,17 @@
   user-select: none;
 }
 
-/* Dark Mode follows the site's own theme switch. */
-.dark .thaw-window {
+/*
+ * Dark Mode. The window is dark where the nearest thing to name a scheme names the dark one:
+ * the page, the desktop, or the window itself when General's Theme holds it to one. The
+ * rule is the dark variant's, and is told in app/global.css; every dark rule below ends
+ * in the same words.
+ */
+.thaw-window:is(.dark, .dark *):where(
+  :not(:where([data-scheme="light"], [data-scheme="light"] *)),
+  [data-scheme="light"] .dark,
+  [data-scheme="light"] .dark *
+) {
   --chosen: #857248;
   --chosen-rim: #ae8834;
   --sidebar: #2b2f2f;
@@ -89,9 +102,19 @@
   --beta-fill: #2f4a35;
   --beta-text: #e6ece8;
   --glyph-filter: none;
-  --button: #5b5b5d;
+  /* 3.1's buttons are a shade over the group they sit in, where 3.0's were far lighter. */
+  --button: #373838;
   --button-rim: rgb(255 255 255 / 0.1);
   --bar: #2a2a2c;
+  --track: #363737;
+  --raised: #434444;
+  --raised-rim: inset 0 0 0 0.5px rgb(255 255 255 / 0.16), 0 1px 2px rgb(0 0 0 / 0.3);
+}
+
+/* Black is the dark look on pure black, for OLED displays: the sidebar, the toolbar and
+   the rows keep theirs (SettingsWindowBackground.swift). */
+.thaw-window[data-theme="black"] {
+  --content: #000;
 }
 
 .thaw-window * {
@@ -115,11 +138,19 @@
 }
 
 .thaw-pane-dark,
-.dark .thaw-pane-light {
+.thaw-pane-light:is(.dark, .dark *):where(
+  :not(:where([data-scheme="light"], [data-scheme="light"] *)),
+  [data-scheme="light"] .dark,
+  [data-scheme="light"] .dark *
+) {
   display: none;
 }
 
-.dark .thaw-pane-dark {
+.thaw-pane-dark:is(.dark, .dark *):where(
+  :not(:where([data-scheme="light"], [data-scheme="light"] *)),
+  [data-scheme="light"] .dark,
+  [data-scheme="light"] .dark *
+) {
   display: block;
 }
 
@@ -242,8 +273,8 @@
   position: absolute;
   left: 220px;
   top: 52px;
+  bottom: 0;
   width: 698px;
-  height: 600px;
   overflow: hidden auto;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in oklab, var(--text) 35%, transparent) transparent;
@@ -262,8 +293,17 @@
 }
 
 .thaw-plain {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   color: var(--text);
   white-space: nowrap;
+}
+
+/* A symbol in the flow of the control it belongs to, in that control's ink. */
+.thaw-window img.thaw-sign {
+  position: static;
+  flex: none;
 }
 
 .thaw-plain:hover {
@@ -291,7 +331,11 @@
   color: var(--own-light);
 }
 
-.dark .thaw-own-ink {
+.thaw-own-ink:is(.dark, .dark *):where(
+  :not(:where([data-scheme="light"], [data-scheme="light"] *)),
+  [data-scheme="light"] .dark,
+  [data-scheme="light"] .dark *
+) {
   color: var(--own-dark);
 }
 
@@ -299,8 +343,51 @@
   background: var(--own-light);
 }
 
-.dark .thaw-own-fill {
+.thaw-own-fill:is(.dark, .dark *):where(
+  :not(:where([data-scheme="light"], [data-scheme="light"] *)),
+  [data-scheme="light"] .dark,
+  [data-scheme="light"] .dark *
+) {
   background: var(--own-dark);
+}
+
+.thaw-own-rim {
+  box-shadow: inset 0 0 0 1px var(--rim-light);
+}
+
+.thaw-own-rim:is(.dark, .dark *):where(
+  :not(:where([data-scheme="light"], [data-scheme="light"] *)),
+  [data-scheme="light"] .dark,
+  [data-scheme="light"] .dark *
+) {
+  box-shadow: inset 0 0 0 1px var(--rim-dark);
+}
+
+/* A word in a capsule of its own colour, such as Optional. */
+.thaw-badge {
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--own-light);
+  color: var(--ink-light, var(--dim));
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.thaw-badge:is(.dark, .dark *):where(
+  :not(:where([data-scheme="light"], [data-scheme="light"] *)),
+  [data-scheme="light"] .dark,
+  [data-scheme="light"] .dark *
+) {
+  background: var(--own-dark);
+  color: var(--ink-dark, var(--dim));
+}
+
+/* The name set before a line about it, as a profile's is. */
+.thaw-el > b {
+  margin-right: 13px;
+  color: var(--text);
+  font-weight: 600;
 }
 
 .thaw-sep {
@@ -337,75 +424,137 @@
 }
 
 /*
- * A native segmented control, such as Click, Hover and Scroll: a grey capsule with a
- * hairline between segments, and each chosen segment raised in white, as macOS draws it.
+ * Pills that are each on or off, such as Click, Hover and Scroll: one capsule, the pills
+ * 3 points in from its edge. One that is on is raised, as a chosen pill is; the rest are faint.
  */
 .thaw-segments {
   border-radius: 999px;
-  background: #e9e9e9;
+  background: var(--track);
 }
 
-.dark .thaw-segments {
-  background: #404141;
+/* Buttons that share one capsule: a button's face, with a hairline between them. */
+.thaw-joined {
+  border-radius: 999px;
+  background: var(--own-light, var(--push));
+  box-shadow: var(--push-shadow);
+}
+
+.thaw-joined:is(.dark, .dark *):where(
+  :not(:where([data-scheme="light"], [data-scheme="light"] *)),
+  [data-scheme="light"] .dark,
+  [data-scheme="light"] .dark *
+) {
+  background: var(--own-dark, var(--push));
+}
+
+/* The tile an icon is tried on: a shade over its row, with the icon in its middle. */
+.thaw-tile {
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--text) 7%, var(--group));
+}
+
+.thaw-tile:active {
+  filter: brightness(0.88);
 }
 
 .thaw-segment {
   border-radius: 999px;
+  color: color-mix(in oklab, var(--text) 45%, transparent);
   font-size: 13px;
-  color: var(--text);
-}
-
-.thaw-segment + .thaw-segment::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 6px;
-  bottom: 6px;
-  width: 1px;
-  background: rgb(0 0 0 / 0.12);
-}
-
-.dark .thaw-segment + .thaw-segment::before {
-  background: rgb(255 255 255 / 0.14);
+  white-space: nowrap;
 }
 
 .thaw-segment[aria-pressed="true"] {
-  background: #fff;
-  box-shadow:
-    0 0 0 0.5px rgb(0 0 0 / 0.06),
-    0 1px 2px rgb(0 0 0 / 0.16);
+  background: var(--raised);
+  box-shadow: var(--raised-rim);
+  color: var(--text);
 }
 
-.dark .thaw-segment[aria-pressed="true"] {
-  background: #6b6c6c;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
-}
-
-.thaw-segment[aria-pressed="true"]::before,
-.thaw-segment[aria-pressed="true"] + .thaw-segment::before {
-  display: none;
-}
-
-.thaw-step::before {
-  content: "";
+.thaw-joined i {
   position: absolute;
-  left: 2px;
-  top: -2px;
-  width: 7px;
-  height: 7px;
+  top: 5px;
+  bottom: 5px;
+  width: 1px;
+  background: color-mix(in oklab, var(--text) 12%, transparent);
+}
+
+.thaw-flat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.thaw-flat:hover:enabled {
+  background: color-mix(in oklab, var(--text) 8%, transparent);
+}
+
+/* biome-ignore lint/style/noDescendingSpecificity: the more specific selectors above are for other elements */
+.thaw-flat:disabled {
+  opacity: var(--dimmed);
+}
+
+/* The chevron of a button that opens a menu. */
+.thaw-chevron {
+  width: 5px;
+  height: 5px;
+  margin-top: -2px;
   border: solid var(--text);
   border-width: 0 1.5px 1.5px 0;
   transform: rotate(45deg);
 }
 
-.thaw-step-up::before {
-  top: 2px;
-  transform: rotate(-135deg);
+/* A stepper: two halves, one chevron up and one down. */
+.thaw-stepper {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--track);
+}
+
+.thaw-stepper button {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.thaw-stepper button::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 2.5px);
+  top: 5px;
+  width: 5px;
+  height: 5px;
+  border: solid var(--text);
+  border-width: 1.5px 0 0 1.5px;
+  transform: rotate(45deg);
+}
+
+.thaw-stepper button + button::before {
+  top: 1px;
+  transform: rotate(225deg);
+}
+
+.thaw-stepper button:active {
+  background: color-mix(in oklab, var(--text) 12%, transparent);
 }
 
 .thaw-check {
   appearance: none;
-  border-radius: 4px;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border-radius: 4.5px;
   background: var(--popup);
   box-shadow: 0 0 0 0.5px var(--button-rim) inset;
 }
@@ -426,49 +575,76 @@
   transform: rotate(45deg);
 }
 
+/* A box with its name after it. */
+.thaw-checkrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.thaw-checkrow .thaw-check {
+  position: relative;
+}
+
+/* A slider: a thin track, gold up to a white knob. */
 .thaw-slider {
-  overflow: hidden;
-  border-radius: 8px;
-  background: var(--popup);
   cursor: ew-resize;
   touch-action: none;
 }
 
 .thaw-slider i {
   position: absolute;
-  inset: 0 auto 0 0;
-  background: var(--accent);
+  inset: calc(50% - 2px) 0 auto;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--accent) calc(10px + var(--part) * (100% - 20px)),
+    var(--popup) 0
+  );
 }
 
-.thaw-slider span {
+.thaw-slider-bare i {
+  background: var(--popup);
+}
+
+/* One that counts from its far end fills from there. */
+.thaw-slider-reversed i {
+  background: linear-gradient(
+    to right,
+    var(--popup) calc(10px + var(--part) * (100% - 20px)),
+    var(--accent) 0
+  );
+}
+
+.thaw-slider b {
   position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--dim);
-  font-size: 13px;
-  pointer-events: none;
+  left: calc(var(--part) * (100% - 20px));
+  top: calc(50% - 7px);
+  width: 20px;
+  height: 14px;
+  border-radius: 7px;
+  background: #fff;
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.1),
+    0 0.5px 2px rgb(0 0 0 / 0.25);
 }
 
-/* Left 9 pt: the name at one end, the points at the other. */
-.thaw-slider-named span {
-  padding: 0 8px;
-  place-items: center start;
-}
-
-.thaw-slider-named span + span,
-.thaw-slider-reversed span:first-of-type {
-  place-items: center end;
-}
-
-.thaw-slider-reversed span + span {
-  place-items: center start;
+/* The marks under a slider that moves in steps: a dot at the start of each. */
+.thaw-slider u {
+  position: absolute;
+  inset: auto 9px -3px 9px;
+  height: 2px;
+  background:
+    radial-gradient(circle at 1px 1px, var(--dim) 0.7px, transparent 1px) 0 0 /
+    calc((100% - 2px) / (var(--ticks) - 1)) 2px repeat-x;
 }
 
 .thaw-field {
-  padding: 0 6px;
-  border-radius: 5px;
-  background: color-mix(in oklab, var(--text) 8%, transparent);
+  padding: 0 8px;
+  border-radius: 7px;
+  background: var(--content);
   box-shadow: 0 0 0 0.5px var(--button-rim) inset;
   color: var(--text);
   font: inherit;
@@ -480,14 +656,20 @@
   box-shadow: 0 0 0 2.5px color-mix(in oklab, var(--accent) 60%, transparent);
 }
 
+.thaw-field-sign {
+  display: flex;
+  align-items: center;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
 .thaw-link {
   color: var(--dim);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
-/* A row of the box it sits in: the triangle starts where the other rows' labels do, and
-   the name follows it. */
+/* A row that would open: the triangle, then its name. */
 .thaw-disclosure {
   padding-left: 16px;
   font-size: 13px;
@@ -506,17 +688,63 @@
   transform: rotate(45deg);
 }
 
-.thaw-disclosure[aria-expanded="true"]::before {
-  top: 3.5px;
-  transform: rotate(135deg);
+/* A row that leads somewhere: its name, what it is set to, and a chevron at its end. */
+.thaw-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 16px;
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .thaw-disclosure::before {
-    transition:
-      transform 0.15s ease-out,
-      top 0.15s ease-out;
-  }
+/* biome-ignore lint/style/noDescendingSpecificity: the more specific selectors above are for other elements */
+.thaw-nav span {
+  color: var(--dim);
+}
+
+.thaw-nav::after {
+  content: "";
+  position: absolute;
+  right: 2px;
+  top: calc(50% - 3px);
+  width: 5.5px;
+  height: 5.5px;
+  border: solid color-mix(in oklab, var(--text) 40%, transparent);
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+
+/* A picture to choose, with its name under it. The chosen one is ringed in the accent. */
+.thaw-picture {
+  border-radius: 6px;
+}
+
+.thaw-picture[aria-checked="true"] {
+  box-shadow:
+    0 0 0 0.5px var(--group),
+    0 0 0 3px var(--accent);
+}
+
+.thaw-window .thaw-picture img {
+  border-radius: 5px;
+}
+
+/* biome-ignore lint/style/noDescendingSpecificity: the more specific selectors above are for other elements */
+.thaw-picture span {
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.thaw-picture[aria-checked="true"] span {
+  color: var(--text);
 }
 
 .thaw-el:focus-visible {
@@ -565,6 +793,65 @@
   opacity: 0.6;
 }
 
+/*
+ * The Layout page's sections on one surface: each with its name and count before its
+ * bar, at the height the page gives it. Locked, before Edit is pressed, it is dimmed.
+ */
+.thaw-sections .thaw-fold-row h3 {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 100px;
+  line-height: 11px;
+}
+
+.thaw-sections small {
+  font-size: 10px;
+  font-weight: 400;
+  opacity: 0.6;
+}
+
+.thaw-sections .thaw-fold-row .thaw-layout-bar {
+  height: 100%;
+}
+
+.thaw-sections-locked {
+  opacity: 0.5;
+}
+
+/* The Thaw Bar page's preview: the bar on a strip of desktop. */
+.thaw-preview {
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #444b5a;
+  color: #fff;
+}
+
+.thaw-preview-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.14);
+  box-shadow:
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.4),
+    0 2px 8px rgb(0 0 0 / 0.2);
+}
+
+/* biome-ignore lint/style/noDescendingSpecificity: the more specific selectors above are for other elements */
+.thaw-preview-bar span {
+  display: grid;
+  place-items: center;
+}
+
+.thaw-window .thaw-preview img {
+  position: static;
+  filter: none;
+}
+
 /* A menu's row under the keyboard is filled, not outlined as the site outlines a button. */
 .thaw-window [role="menu"] button {
   outline: none;
@@ -575,22 +862,17 @@
 .thaw-display {
   display: grid;
   place-items: center;
-  border-radius: 7px;
-  background: color-mix(in oklab, var(--text) 12%, var(--group));
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--text) 30%, transparent) inset;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--text) 8%, var(--group));
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--text) 22%, transparent) inset;
   color: var(--text);
-}
-
-/* biome-ignore lint/style/noDescendingSpecificity: the shape buttons' spans above are other elements */
-.thaw-display span {
-  padding: 0 6px;
-  text-align: center;
-  line-height: 1.2;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .thaw-display[aria-pressed="true"] {
-  background: color-mix(in oklab, var(--accent) 28%, var(--group));
-  box-shadow: 0 0 0 1.5px var(--accent) inset;
+  background: color-mix(in oklab, var(--accent) 22%, var(--group));
+  box-shadow: 0 0 0 2px var(--accent) inset;
 }
 
 .thaw-symbol {
@@ -726,24 +1008,9 @@ a.thaw-iconbutton {
   transform: rotate(45deg);
 }
 
-/* ---- Simple Mode: the window as one page, with no sidebar (thaw-simple.tsx) ---- */
+/* ---- Simple Mode's toolbar, and the Modules page's ---- */
 
-/* The app's own size for it: a 704 point column with 50 points each side. */
-.thaw-window[data-mode="simple"] {
-  width: 804px;
-  height: 640px;
-}
-
-/* The title bar names the app and the mode, where a window's title goes. */
-.thaw-simple-title {
-  position: absolute;
-  left: 96px;
-  top: 19.5px;
-  font-weight: 700;
-  pointer-events: none;
-}
-
-/* Simple Mode's toolbar button back to every page: a capsule with its name on it. */
+/* The way back to every page: a capsule with its name on it. */
 .thaw-all-settings {
   display: grid;
   place-items: center;
@@ -751,27 +1018,40 @@ a.thaw-iconbutton {
   border: 0;
   color: var(--text);
   font-size: 13px;
+  font-weight: 600;
 }
 
-/* The hint over the settings: its symbol, then the line about ⌘-dragging. */
-.thaw-simple-hint {
+/* List and Icons, the two ways the Modules page lists its modules. */
+.thaw-views {
+  display: flex;
+  gap: 11px;
+  width: 83px;
+  padding: 4px 4.5px;
+}
+
+/* biome-ignore lint/style/noDescendingSpecificity: the more specific selectors above are for other elements */
+.thaw-views button {
   position: relative;
-  margin: 0;
-  padding: 8px 18px 10px 32px;
-  line-height: 16px;
+  width: 32px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
 }
 
-.thaw-window .thaw-simple-hint img {
-  left: 8px;
-  top: 9px;
+.thaw-views button[aria-pressed="true"] {
+  background: var(--accent);
 }
 
-.thaw-simple {
-  position: absolute;
-  inset: 52px 0 0;
-  overflow: hidden auto;
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in oklab, var(--text) 35%, transparent) transparent;
+/* On the accent the symbol is dark in both appearances. */
+.thaw-window .thaw-views button[aria-pressed="true"] img {
+  filter: invert(1);
+}
+
+.thaw-views button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 /* The section bars folded onto one surface, in the tone the Layout pane's bars have. */
@@ -795,6 +1075,7 @@ a.thaw-iconbutton {
 }
 
 /* Wide enough for "Always Hidden", so the three bars start in line. */
+/* biome-ignore lint/style/noDescendingSpecificity: the more specific selectors above are for other elements */
 .thaw-fold-row h3 {
   flex: none;
   min-width: 92px;
@@ -803,6 +1084,7 @@ a.thaw-iconbutton {
   font-weight: 600;
 }
 
+/* biome-ignore lint/style/noDescendingSpecificity: the more specific selectors above are for other elements */
 .thaw-fold-row .thaw-layout-bar {
   flex: 1;
   min-width: 0;
@@ -825,63 +1107,38 @@ a.thaw-iconbutton {
   background: rgb(255 255 255 / 0.14);
 }
 
-/* ---- Thaw 3.0's controls: pills, page tabs and capsule buttons (thaw-pane.tsx) ---- */
+/* ---- Thaw's controls: pills, page tabs and capsule buttons (thaw-pane.tsx) ---- */
 
 /*
- * Thaw's pills (ThawCapsuleSegments): a glass capsule holding a few segments 3 points in
- * from its edge and 2 apart. Each segment is as wide as its label, 24 points tall; the
- * chosen one is semibold on a flat see-through gold with a 1 point gold edge, the rest are
- * regular in the secondary colour (ThawGlass.swift, .selection).
+ * A row of choices, as pills or as tabs: one capsule, each choice taking its share of it.
+ * The chosen one is raised on a lighter capsule a point and a half in from the edge; every
+ * name keeps the text's own colour.
  */
 .thaw-choice {
   border-radius: 999px;
-  background: #f1f1f1;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.9),
-    inset 0 0 0 0.5px rgb(0 0 0 / 0.08),
-    0 1px 2px rgb(0 0 0 / 0.06);
-}
-
-.dark .thaw-choice {
-  background: #5f6060;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.12),
-    inset 0 0 0 0.5px rgb(255 255 255 / 0.1),
-    0 1px 2px rgb(0 0 0 / 0.25);
+  background: var(--track);
 }
 
 .thaw-choice-option {
   position: absolute;
-  top: 3px;
-  bottom: 3px;
+  top: 1.5px;
+  bottom: 1.5px;
+  margin: 0 1.5px;
   padding: 0;
   border: 0;
   border-radius: 999px;
   background: none;
-  /* The secondary colour as it reads on the glass: lighter than on the pane. */
-  color: rgb(0 0 0 / 0.34);
+  color: var(--text);
   font-size: 13px;
   white-space: nowrap;
 }
 
-.dark .thaw-choice-option {
-  color: rgb(255 255 255 / 0.37);
-}
-
-/* Tabs share the strip evenly, 4 points in from its edge (ThawTabStrip.swift). */
-.thaw-choice-tab .thaw-choice-option {
-  top: 4px;
-  bottom: 4px;
-}
-
 .thaw-choice .thaw-chosen {
-  background: var(--chosen);
-  box-shadow: inset 0 0 0 1px var(--chosen-rim);
-  color: var(--text);
-  font-weight: 600;
+  background: var(--raised);
+  box-shadow: var(--raised-rim);
 }
 
-/* A page tab's symbol and name, side by side, 4 points apart (ThawCapsuleSegments.swift). */
+/* A tab's symbol and name, side by side. */
 .thaw-tab-face {
   display: inline-flex;
   align-items: center;
@@ -889,19 +1146,10 @@ a.thaw-iconbutton {
   max-width: calc(100% - 16px);
 }
 
-/* A name too long for its tab ends in an ellipsis, as Shortcuts' do. */
+/* A name too long for its tab ends in an ellipsis. */
 .thaw-tab-name {
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.thaw-window .thaw-tab-face img {
-  position: static;
-  opacity: 0.4;
-}
-
-.thaw-chosen .thaw-tab-face img {
-  opacity: 0.85;
 }
 
 .thaw-choice-option:focus-visible {
@@ -911,12 +1159,13 @@ a.thaw-iconbutton {
 
 /* Buttons are capsules, as the glass buttons in macOS's own apps are. */
 .thaw-window .thaw-capsule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   border-radius: 999px;
-  padding-inline: 12px;
-}
-
-.thaw-window .thaw-capsule-small {
-  font-size: 11px;
+  padding-inline: 0;
+  font-weight: 500;
 }
 
 /* The sidebar: small uppercase headings over Modules and Manage, and a gold chosen row. */

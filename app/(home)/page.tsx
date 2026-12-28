@@ -1,26 +1,42 @@
+import { Download } from 'lucide-react';
 import type { Metadata } from 'next';
-import { Newsreader } from 'next/font/google';
-import Image from 'next/image';
-import vercelOssDark from '@/assets/vercel-oss-dark.png';
-import vercelOssLight from '@/assets/vercel-oss-light.png';
-import { AsciiCube } from '@/components/ascii-cube';
-import { ClaudeMark } from '@/components/claude-mark';
-import { FaqPrompt, faqData } from '@/components/faq';
+import localFont from 'next/font/local';
+import Link from 'next/link';
+import iceberg from '@/assets/iceberg.jpg';
+import { Assurance } from '@/components/assurance';
+// import { FaqPrompt, faqData } from '@/components/faq';
+import { MarkRow } from '@/components/feature-list';
+// import { HomeAnatomy } from '@/components/home/anatomy';
+import { HomeBackers } from '@/components/home/backers';
+// import { HomeContents } from '@/components/home/contents';
+import { DesktopCover } from '@/components/home/desktop-cover';
+import { HomeFacts } from '@/components/home/facts';
+import { FeatureScenes, type SceneFeatures } from '@/components/home/feature-scenes';
+import { HomeHero } from '@/components/home/hero';
+import { HomeManifesto } from '@/components/home/manifesto';
+import { HomeInstall } from '@/components/home/parts';
+import { HomePeople } from '@/components/home/people';
+import '@/components/home/home.css';
+import '@/components/home/cover.css';
+import { InstallTabs } from '@/components/install-tabs';
 import { JsonLd } from '@/components/json-ld';
-import { getMDXComponents } from '@/components/mdx';
-import { PapelPicado } from '@/components/papel-picado';
 import { ProductHuntMark } from '@/components/product-hunt-mark';
-import { ProductLanding, TryIt } from '@/components/product-landing';
-import { Snowfall } from '@/components/snowfall';
+import { TryIt } from '@/components/try-it';
+import { installWays } from '@/lib/install';
 import { latestStable, pageAlternates } from '@/lib/releases';
-import { links, products, repoUrl, siteName, siteUrl } from '@/lib/shared';
+import { docsRoute, links, products, repoUrl, siteName, siteUrl } from '@/lib/shared';
 import { sitePages } from '@/lib/site-pages';
-import { source } from '@/lib/source';
-import { homeFaq, thawFaq } from '@/lib/thaw-faq';
+import { thawFeatures, thawWorksWith } from '@/lib/thaw-features';
 
-// A free serif in the manner of the one Claude's own wordmark is set in.
-// Three words low on the page: not worth a place in line ahead of the stylesheet.
-const badgeFont = Newsreader({ subsets: ['latin'], weight: ['500'], preload: false });
+// import { homeFaq, thawFaq } from '@/lib/thaw-faq';
+
+// Climate Crisis, by Helsingin Sanomat: its letters melt along one axis, YEAR. Cut down to the
+// four letters of the name (pyftsubset --text=Thaw), so it is 2 KB and can set nothing else.
+const letters = localFont({
+  src: '../../assets/fonts/ClimateCrisis-Thaw.woff2',
+  display: 'block',
+  adjustFontFallback: false,
+});
 
 export const metadata: Metadata = {
   // What Thaw is, beside its name, in the tab and in a search result.
@@ -56,13 +72,27 @@ function structuredData() {
   };
 }
 
-export default async function HomePage() {
-  const readme = source.getPage(['thaw', 'readme']);
-  if (!readme) throw new Error('The Thaw README was not synced; run scripts/sync-docs.mjs.');
-  const { body: Readme } = await readme.data.load();
+/** A feature as the home page tells it. */
+const told = (title: string) => {
+  const feature = thawFeatures.find((candidate) => candidate.title === title);
+  if (!feature) throw new Error(`No feature called "${title}" in lib/thaw-features.ts.`);
+  return feature;
+};
 
+const features: SceneFeatures = {
+  hide: told('Hide what you don’t need'),
+  search: told('Search from the keyboard'),
+  zen: told('Zen Mode'),
+  notch: told('Made for the notch'),
+  groups: told('Groups and folders'),
+  profiles: told('Profiles'),
+  layout: told('Layout editor'),
+  style: told('Style the bar'),
+};
+
+export default function HomePage() {
   return (
-    <main id="content" className="flex flex-1 flex-col">
+    <main id="content" className="home home-with-desk dark flex flex-1 flex-col">
       <JsonLd data={structuredData()} />
       <JsonLd
         data={{
@@ -72,78 +102,57 @@ export default async function HomePage() {
           url: siteUrl,
         }}
       />
-      {/* The questions at the foot of the page, as the FAQ page gives them all. */}
-      <JsonLd data={faqData(homeFaq)} />
-      <ProductLanding
-        // The same size on a short window as on a tall one: the column scrolls with the
-        // page when it is taller than the window.
-        mark={
-          <>
-            <div className="in-season">
-              <PapelPicado product="thaw" />
-            </div>
-            <div className="off-season">
-              <Snowfall>
-                <AsciiCube />
-              </Snowfall>
-            </div>
-          </>
-        }
-        title={sitePages.home.title}
-        lead="Take back your menu bar. Hide what you don’t need, and find anything in a keystroke."
-        terms={[
-          'Free under GPL-3.0, with no tracking and no account.',
-          'When a new macOS comes out, you get an update, not an upgrade to buy.',
-        ]}
-        after={
-          <>
-            {/* The programmes that support Thaw's development, and where it was featured: one
-                under another, as three side by side do not fit the column. */}
-            <div className="flex flex-col items-start gap-3 pointer-coarse:gap-0.5">
-              <a
-                href="https://vercel.com/open-source-program"
-                aria-label="Vercel OSS Program"
-                className="tap transition-opacity hover:opacity-70"
-              >
-                <Image src={vercelOssLight} alt="" width={240} className="h-5 w-auto dark:hidden" />
-                <Image
-                  src={vercelOssDark}
-                  alt=""
-                  width={240}
-                  className="hidden h-5 w-auto dark:block"
-                />
-              </a>
-              {/* Anthropic has no badge for this programme, so this one is laid out like
-                Vercel's. The wording is the one the maintainers' READMEs use. */}
-              <a
-                href="https://claude.com/contact-sales/claude-for-oss"
-                aria-label="Claude Open Source Program"
-                className="tap flex items-center gap-2.5 text-fd-foreground transition-opacity hover:opacity-70"
-              >
-                <ClaudeMark className="size-5" />
-                <span className={`${badgeFont.className} text-base leading-none font-medium`}>
-                  Claude Open Source Program
-                </span>
-              </a>
-              <a
-                href="https://www.producthunt.com/products/thaw-2"
-                aria-label="Featured on Product Hunt"
-                className="tap flex items-center gap-2.5 text-fd-foreground transition-opacity hover:opacity-70"
-              >
-                <ProductHuntMark className="size-5" />
-                <span className="text-[15px] leading-none font-medium">
-                  Featured on Product Hunt
-                </span>
-              </a>
-            </div>
-          </>
-        }
-      >
-        {/* Install, what it does and why to trust it: built from Thaw's README, synced from
-            its repository like the docs are. */}
-        <Readme components={getMDXComponents()} />
-      </ProductLanding>
+      {/* The questions are no longer on this page, so they are not given to search engines
+          from it: /faq gives them all.
+      <JsonLd data={faqData(homeFaq)} /> */}
+      <div className="home-features">
+        {/* The cover is a Mac's desktop from the start: its menu bar is where the header of
+            the site would be, crowded, and scrolling tidies it. */}
+        <DesktopCover features={[features.hide, features.search, features.zen]} bar>
+          <HomeHero
+            product="thaw"
+            picture={iceberg}
+            letters={letters.className}
+            title={sitePages.home.title}
+            lead="Take back your menu bar. Hide what you don’t need, and find anything in a keystroke."
+            terms="Free under GPL-3.0, with no tracking and no account. When a new macOS comes out, you get an update, not an upgrade to buy."
+            download={`${repoUrl('thaw')}/releases/latest`}
+            commands={installWays[0].commands}
+          />
+        </DesktopCover>
 
+        <section className="home-section home-rest" aria-labelledby="features">
+          <h2 id="features" className="sr-only">
+            Features
+          </h2>
+          {/* Where the cover is not turned into a desktop, the three it would have shown. */}
+          <div className="home-plain">
+            <FeatureScenes features={features} part="shown" />
+          </div>
+          {/* The rest of the app, each in a small piece that works: what is said of them at
+              length is on /features. */}
+          <FeatureScenes features={features} part="rest" />
+          <div className="home-more">
+            <Link href="/features" className="home-title font-display tap link">
+              {sitePages.features.title.replace(/\.$/, '')}
+            </Link>
+            <div className="flex flex-col gap-3">
+              <h3 className="text-sm text-fd-muted-foreground">Works with</h3>
+              <MarkRow items={thawWorksWith} />
+            </div>
+          </div>
+          <p className="text-sm text-fd-muted-foreground text-pretty">
+            Some of these features are only in Thaw 3.{' '}
+            <Link href={`${docsRoute}/thaw/versions`} className="tap text-fd-foreground link">
+              See which Thaw your Mac gets
+            </Link>
+            .
+          </p>
+        </section>
+      </div>
+
+      {/* The whole desktop, to be used and not scrolled through. Its wallpaper is the cover's
+          photograph, and its window opens on the pane one of the three things to try is on. */}
       <TryIt
         product="thaw"
         things={[
@@ -152,11 +161,82 @@ export default async function HomePage() {
           'Switch on the Thaw Bar',
         ]}
         phone="This is Thaw, rebuilt in the browser. It is too small to use on a phone: open this page on a Mac to click around in it."
-      />
+        wallpaper={iceberg}
+        pane="layout"
+      >
+        Too complex? Here’s{' '}
+        <Link href="/punkto" className="text-fd-foreground link">
+          Punkto
+        </Link>
+        : the same engine, at its smallest.
+      </TryIt>
 
-      {/* What people ask before installing has a page of its own; these are the first of
-            them, and the way to it. */}
-      <FaqPrompt questions={homeFaq} total={thawFaq.length} />
+      {/* <HomeAnatomy /> */}
+
+      <HomeManifesto />
+
+      <section className="home-section home-said">
+        <div className="flex flex-col gap-6">
+          <h2 id="trust" className="home-heading home-statement font-display" data-reveal="lines">
+            We won’t tell you we’re the best.
+          </h2>
+          <p className="home-text text-xl">
+            <a href={repoUrl('thaw')} className="text-fd-foreground link">
+              Read the code
+            </a>
+            ,{' '}
+            <Link href="/trust" className="text-fd-foreground link">
+              see everything Thaw can reach
+            </Link>
+            , meet the{' '}
+            <Link href="/community" className="text-fd-foreground link">
+              people who built it
+            </Link>
+            .
+          </p>
+        </div>
+        {/* Being featured is a notice and not backing: it is at the end of the programmes'
+            row beside Built with, apart from their logos. */}
+        <HomePeople />
+        <HomeFacts />
+        <HomeBackers>
+          <a
+            href="https://www.producthunt.com/products/thaw-2"
+            aria-label="Featured on Product Hunt"
+            className="home-noticed tap text-fd-foreground transition-opacity hover:opacity-70"
+          >
+            <ProductHuntMark className="size-5" />
+            <span className="text-[15px] leading-none font-medium">Featured on Product Hunt</span>
+          </a>
+        </HomeBackers>
+        <div className="home-verified">
+          <Assurance />
+        </div>
+      </section>
+
+      {/* The page's contents were here until the features under the desktop came back: they
+          repeat the header's navigation.
+      <HomeContents />
+      */}
+
+      <HomeInstall>
+        <InstallTabs />
+      </HomeInstall>
+
+      {/* What people ask before installing has a page of its own.
+      <FaqPrompt questions={homeFaq} total={thawFaq.length} /> */}
+
+      <section className="home-close" aria-labelledby="close">
+        <h2 id="close" className="home-heading home-statement font-display" data-reveal="lines">
+          Nothing to hide.
+          <br />
+          Except your icons.
+        </h2>
+        <a href={`${repoUrl('thaw')}/releases/latest`} className="home-button press">
+          <Download aria-hidden className="size-4" />
+          Download Thaw
+        </a>
+      </section>
     </main>
   );
 }

@@ -21,7 +21,7 @@ function Opening(props: ComponentProps<'p'>) {
   return (
     <p
       {...props}
-      className="max-w-2xl text-lg text-fd-muted-foreground text-pretty [&_a]:text-fd-foreground [&_a]:underline [&_a]:decoration-fd-foreground/45 [&_a]:underline-offset-4 [&_a]:transition-colors [&_a:hover]:decoration-fd-foreground"
+      className="max-w-5xl text-lg text-fd-muted-foreground text-pretty [&_a]:text-fd-foreground [&_a]:underline [&_a]:decoration-fd-foreground/45 [&_a]:underline-offset-4 [&_a]:transition-colors [&_a:hover]:decoration-fd-foreground"
     />
   );
 }
@@ -67,8 +67,8 @@ export function RoadmapView({
   );
   return (
     <PageShell tone={product}>
-      <div>
-        <PageHeader label={label} title={title} className="mb-4" />
+      <PageHeader label={label} title={title} />
+      <div className="part">
         <Lists
           components={getMDXComponents({ p: Opening, h2: Section, li: HoverItem, Roadmap: Chosen })}
         />

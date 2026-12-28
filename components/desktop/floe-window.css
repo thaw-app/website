@@ -25,6 +25,13 @@
   --dimmed: 0.4;
   --capsule: rgb(0 0 0 / 0.04);
   --rim: rgb(0 0 0 / 0.1);
+  /* The capsule pills and tabs sit in, and the lighter one under the chosen. */
+  --track: #ececec;
+  --raised: #fff;
+  --raised-rim: 0 0 0 0.5px rgb(0 0 0 / 0.1), 0 1px 2px rgb(0 0 0 / 0.1);
+  /* The sidebar's chosen row is a flat grey with an edge, not the accent (ThawTheme+Floe). */
+  --selected: rgb(0 0 0 / 0.1);
+  --selected-rim: inset 0 0 0 1px rgb(0 0 0 / 0.08);
   --menu-fill: rgb(247 247 247 / 0.85);
   --menu-shadow: 0 0 0 0.5px var(--rim), 0 10px 30px rgb(0 0 0 / 0.3);
   --menu-backdrop: blur(30px) saturate(1.5);
@@ -34,9 +41,14 @@
 
 /*
  * The whites are mixed from Tailwind's own white, at run time, as its utilities mix theirs.
- * Written as rgb() they come out one level off on some pixels.
+ * Written as rgb() they come out one level off on some pixels. The window is dark where
+ * the dark variant is (app/global.css).
  */
-.dark .floe-window {
+.floe-window:is(.dark, .dark *):where(
+  :not(:where([data-scheme="light"], [data-scheme="light"] *)),
+  [data-scheme="light"] .dark,
+  [data-scheme="light"] .dark *
+) {
   --focus: #6aa5ff;
   --focus-under: #212122;
   --text: color-mix(in oklab, var(--color-white) 87%, transparent);
@@ -49,5 +61,67 @@
   --push-hover: color-mix(in oklab, var(--color-white) 16%, transparent);
   --capsule: color-mix(in oklab, var(--color-white) 10%, transparent);
   --rim: color-mix(in oklab, var(--color-white) 15%, transparent);
+  --track: #363737;
+  --raised: #434444;
+  --raised-rim: inset 0 0 0 0.5px rgb(255 255 255 / 0.16), 0 1px 2px rgb(0 0 0 / 0.3);
+  --selected: color-mix(in oklab, var(--color-white) 10%, transparent);
+  --selected-rim: inset 0 0 0 1px color-mix(in oklab, var(--color-white) 8%, transparent);
   --menu-fill: rgb(40 40 41 / 0.85);
+}
+
+/* Black is the dark look on pure black: the sidebar and the rows keep theirs. */
+.floe-window[data-theme="black"] {
+  --focus-under: #000;
+  background: #000;
+}
+
+/*
+ * The beam in the launcher's search field (launcher.tsx, after SearchFieldBeamView): the
+ * colours stand still around the field's edge and a window of light goes round them, once
+ * every 3.2 seconds. One layer is the hairline on the border, the other its glow into the
+ * field. With Reduce Motion the window stands still, as in the app.
+ */
+@property --floe-beam-turn {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.floe-beam {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  padding: 1.5px;
+  /* Only the edge is kept: the whole box with what is inside its padding taken out. */
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+/* The colours, and over them the window that goes round. */
+.floe-beam span {
+  position: absolute;
+  inset: 0;
+  background: var(--floe-beam);
+  mask: conic-gradient(from var(--floe-beam-turn), transparent 0 35%, #000 62%, transparent 90%);
+  animation: floe-beam-turn 3.2s steps(var(--floe-beam-frames, 192)) infinite;
+}
+
+.floe-beam-glow {
+  padding: 5px;
+  filter: blur(3px);
+  opacity: 0.55;
+}
+
+@keyframes floe-beam-turn {
+  to {
+    --floe-beam-turn: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floe-beam span {
+    animation: none;
+  }
 }

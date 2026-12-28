@@ -1,0 +1,697 @@
+/*
+ * Thaw's home page from its cover down: the cover is held while the page is scrolled and
+ * turns into a desktop, which shows three features in turn (desktop-cover.tsx). Under it are
+ * the people behind the project (people.tsx) and the three apps side by side (family.tsx).
+ * Everything else is home.css. On Thaw's page the menu bar is on the cover from the start.
+ */
+
+/* How far the cover has turned into a desktop, from 0 to 1. desktop-cover.tsx sets it on each piece
+   that moves, and it is not inherited, so a new value restyles those pieces and nothing in them. */
+@property --home-p {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/* With the bar on the cover, how much of the header of the site is there, from 0 to 1:
+   desktop-cover.tsx gives it
+   to the header and to the bar it pushes down. */
+@property --home-h {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.home-features {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The track the cover is held in: a screen for the turn, and then the steps. */
+.home-cover {
+  --home-turn: 0.9;
+  --home-foot: 3rem;
+  height: calc(100svh * (1 + var(--home-turn) + var(--home-steps, 2.4)));
+  margin-top: -3.5rem;
+}
+
+.home-stage {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+}
+
+/* The screen: the cover, cut round and drawn smaller under the header. */
+.home-screen {
+  --home-s: 0.86;
+  position: relative;
+  /* What is cut out is all that glass inside it can see: without the page's blue under the
+     photograph, the command's glass on the cover would be greyer than on the home page. */
+  background: var(--color-fd-background);
+  /* It is clear of the header a little past half way, for the bar to be seen coming down. */
+  transform: translateY(calc(min(1, var(--home-p) * 1.6) * 4.5rem))
+    scale(calc(1 - var(--home-p) * (1 - var(--home-s))));
+  transform-origin: 50% 0;
+}
+
+/* Cut only once it has begun to turn: glass in a cut piece sees a little less, and at rest
+   the cover is to be the home page's to the pixel. Two pixels short at the foot, where the
+   photograph's last row shows as a line once it is drawn smaller. Nothing is there but the
+   page's blue. */
+.home-cover[data-turning] .home-screen {
+  clip-path: inset(0 0 2px round calc(var(--home-p) * 1.75rem));
+}
+
+.home-with-desk .home-screen > .home-hero {
+  margin-top: 0;
+}
+
+/* The name goes first, so that the photograph is a wallpaper by the time the bar is there,
+   and once it has gone it is not drawn at all. */
+.home-with-desk .home-sky {
+  opacity: clamp(0, calc(1 - (var(--home-p) - 0.04) / 0.36), 1);
+}
+
+.home-cover[data-live="true"] .home-sky {
+  visibility: hidden;
+}
+
+.home-with-desk .home-intro > :first-child {
+  transition: opacity 0.25s;
+}
+
+.home-cover:not([data-step="0"]) .home-intro > :first-child {
+  opacity: 0;
+}
+
+/* The ways to get it go with the title once the cover is a desktop, and the steps have the
+   foot of the screen to themselves. The command is glass, so it is faded by itself and not by
+   what holds it, as the bar is not (below). */
+.home-with-desk .home-get {
+  transition: visibility 0s;
+}
+
+.home-with-desk .home-get .home-button {
+  transition:
+    background 0.12s ease-out,
+    opacity 0.25s;
+}
+
+.home-with-desk .home-get .home-command > div {
+  transition: opacity 0.25s;
+}
+
+.home-cover:not([data-step="0"]) .home-get {
+  visibility: hidden;
+  transition-delay: 0.25s;
+}
+
+.home-cover:not([data-step="0"]) .home-get :is(.home-button, .home-command > div) {
+  opacity: 0;
+}
+
+/* What is said over the picture is lighter than on the page's own blue, as on the cover. */
+.home-with-desk .home-desk {
+  --color-fd-muted-foreground: #dbe7f7;
+  --color-fd-border: rgb(255 255 255 / 0.3);
+  position: absolute;
+  inset: 0;
+  display: block;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.home-cover[data-live="true"] .home-desk {
+  visibility: visible;
+}
+
+/* The bar comes down from over the screen's upper edge, as a hidden menu bar does. It is
+   moved and not faded: glass that is faded by what holds it loses what is behind it. */
+.home-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  transform: translateY(calc((clamp(0, calc((var(--home-p) - 0.4) / 0.5), 1) - 1) * 115%));
+  pointer-events: auto;
+}
+
+/* The bar is the size a Mac draws it, in a window of any width: beside the real one over the
+   browser it was up to twice as tall, and read as a banner. */
+.home-with-desk .home-desk .home-bar .home-scene-bar {
+  margin-inline: 0;
+}
+
+/* The titles of the menus step aside while the hidden items are out, as they do in the app
+   when the items have no room (Hide app menus when showing menu bar items). Here they seldom
+   have it: without this the bar cuts the first of the three that are words. */
+.home-with-desk .home-bar [class~="md:inline"] {
+  display: block;
+  max-width: 5rem;
+  overflow: hidden;
+  white-space: nowrap;
+  transition:
+    max-width 0.5s ease-out,
+    padding 0.5s ease-out,
+    opacity 0.5s ease-out;
+}
+
+.home-with-desk .home-bar .home-scene-bar[data-shown="true"] [class~="md:inline"] {
+  max-width: 0;
+  padding-inline: 0;
+  opacity: 0;
+}
+
+/* With data-bar the bar is on the cover from the start. Under the header of the site, it waits
+   there until the upper edge of the screen has come down to it. */
+.home-cover[data-bar="true"] .home-desk {
+  visibility: visible;
+}
+
+.home-cover[data-bar="true"] .home-bar {
+  transform: translateY(max(0rem, 3.5rem - min(1, var(--home-p) * 1.6) * 4.5rem));
+}
+
+/* Where the cover is held and turned, which is not a phone, a window under 1024px or a tablet
+   on its side (the opposite of the query further down): the button that stops the picture is
+   where that bar is, and goes under it. */
+@media (min-width: 1024px) and (orientation: landscape),
+  (min-width: 1024px) and (min-width: 64.01rem) {
+  .home-cover[data-bar="true"] .home-pause {
+    top: 6.75rem;
+  }
+}
+
+/* There too, and with scripts, since a script is what brings it back: the bar of the Mac has
+   the place of the header of the site, which is out of sight over the window until the page
+   is scrolled. It is still in the page, to be read and to be tabbed into, and it shows
+   itself while the keyboard is in it: the keyboard and not a click, or a link clicked in it
+   would hold it there on the way back. The header belongs to every page: these rules reach it
+   only while this cover is on the page. Someone who asked for less motion has the desktop
+   drawn small from the start, with the header's room over it, and so the header in it. */
+@media (min-width: 1024px) and (orientation: landscape) and (scripting: enabled) and (
+    prefers-reduced-motion: no-preference
+  ),
+  (min-width: 1024px) and (min-width: 64.01rem) and (scripting: enabled) and (
+    prefers-reduced-motion: no-preference
+  ) {
+  html:root:has(.home-cover[data-bar="true"]) #nd-nav {
+    transform: translateY(calc((var(--home-h) - 1) * 100%));
+  }
+
+  html:root:has(.home-cover[data-bar="true"]) #nd-nav:has(:focus-visible) {
+    transform: none;
+  }
+
+  /* The bar is at the top of the window, and the header pushes it down as it comes. */
+  .home-cover[data-bar="true"] .home-bar {
+    transform: translateY(max(0rem, var(--home-h) * 3.5rem - min(1, var(--home-p) * 1.6) * 4.5rem));
+  }
+
+  /* And is under it while the keyboard has brought it out. */
+  html:root:has(#nd-nav :focus-visible) .home-cover[data-bar="true"] .home-bar {
+    transform: translateY(max(0rem, 3.5rem - min(1, var(--home-p) * 1.6) * 4.5rem));
+  }
+
+  /* A pointer held at the top edge of the window brings the header out as well (desktop-cover.tsx),
+     with the bar under it. They slide for a pointer and not for the page, which moves them
+     itself. */
+  html:root:has(.home-cover[data-bar="true"][data-head]) #nd-nav,
+  html:root:has(#nd-nav) .home-cover[data-bar="true"][data-head] .home-bar {
+    transition: transform 0.2s ease-out;
+  }
+
+  html:root:has(.home-cover[data-bar="true"][data-head="in"]) #nd-nav {
+    transform: none;
+  }
+
+  html:root:has(#nd-nav) .home-cover[data-bar="true"][data-head="in"] .home-bar {
+    transform: translateY(max(0rem, 3.5rem - min(1, var(--home-p) * 1.6) * 4.5rem));
+  }
+}
+
+/* The photograph is behind this glass, so it needs no light of its own. */
+.home-with-desk .home-desk .home-bar .home-scene-bar::before {
+  content: none;
+}
+
+/* A scene's glass is a little white over the page's blue. Over a sky that is nearly white
+   it takes the page's blue instead, or nothing on it could be read. */
+.home-with-desk .home-desk.dark :is(.menu-glass, .home-hint, .home-call) {
+  background: linear-gradient(rgb(0 30 62 / 0.52), rgb(0 30 62 / 0.42));
+  backdrop-filter: blur(16px) saturate(1.5);
+}
+
+.home-with-desk .home-desk .home-call-scene:not([data-on="true"]) .home-call-slide {
+  border-color: rgb(255 255 255 / 0.22);
+  background: rgb(0 30 62 / 0.46);
+  color: rgb(255 255 255 / 0.82);
+  backdrop-filter: blur(16px) saturate(1.5);
+}
+
+.home-with-desk .home-desk .home-call-scene > .link {
+  text-shadow:
+    0 0 0.375rem color-mix(in srgb, var(--color-fd-background) 70%, transparent),
+    0 0 1rem var(--color-fd-background);
+}
+
+.home-rim {
+  position: absolute;
+  inset: 0 0 2px;
+  border-radius: 1.75rem;
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.2);
+  opacity: clamp(0, calc((var(--home-p) - 0.7) / 0.3), 1);
+  pointer-events: none;
+}
+
+/* What a step shows under the bar, one over another. */
+.home-desk-pieces {
+  position: absolute;
+  inset: 0 var(--page-inset) auto;
+  display: grid;
+  justify-items: center;
+  padding-top: clamp(5.5rem, 13svh, 9rem);
+  zoom: clamp(0.8, min(calc(100vw / 76rem), calc(100svh / 50rem)), 1.6);
+}
+
+.home-desk-piece {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: start;
+  justify-content: center;
+  width: 100%;
+  visibility: hidden;
+  transition: visibility 0s 0.3s;
+}
+
+.home-desk-piece[data-current="true"] {
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+/* Each piece of glass is faded by itself, for the same reason the bar is not faded. */
+.home-desk-piece :is(.home-hint, .home-search > *, .home-call-scene > *) {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.home-desk-piece[data-current="true"] :is(.home-hint, .home-search > *, .home-call-scene > *) {
+  opacity: 1;
+}
+
+/* After a jump, from the foot of the page to its head or the other way, nothing is left to
+   fade: what is shown is where the page has landed. */
+.home-cover[data-jump]
+  :is(
+    .home-intro > :first-child,
+    .home-get,
+    .home-get .home-button,
+    .home-get .home-command > div,
+    .home-desk-piece,
+    .home-desk-piece :is(.home-hint, .home-search > *, .home-call-scene > *),
+    .home-words > .home-scene-words
+  ) {
+  transition: none;
+}
+
+/* A step's name and what is said of it, where the cover has its title. */
+.home-words {
+  position: absolute;
+  bottom: var(--home-foot);
+  left: var(--page-inset);
+  display: grid;
+  width: min(34rem, 100% - 2 * var(--page-inset));
+}
+
+.home-words > .home-scene-words {
+  grid-area: 1 / 1;
+  align-self: end;
+  opacity: 0;
+  text-shadow:
+    0 0 0.375rem color-mix(in srgb, var(--color-fd-background) 70%, transparent),
+    0 0 1rem var(--color-fd-background),
+    0 0 2rem var(--color-fd-background);
+  transition: opacity 0.25s;
+}
+
+.home-words > .home-scene-words[data-current="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.home-words .home-scene-words > p {
+  color: var(--color-fd-foreground);
+}
+
+/* ---- The rest of the app under the desktop, small: the four features it leaves out, each
+   in a piece that works, and the way to all of them ---- */
+
+.home-rest {
+  gap: clamp(3rem, 5vw, 4.5rem);
+  margin-top: clamp(5rem, 8vw, 7.5rem);
+}
+
+.home-plain {
+  display: none;
+}
+
+/* A step of the desktop has the size of a section's title, and these the one under it. */
+.home-with-desk .home-rest > .home-scenes .home-scene-title {
+  font-size: var(--home-title-minor);
+  letter-spacing: -0.03em;
+}
+
+.home-rest > .home-scenes .home-scene-words > p {
+  max-width: 26rem;
+  font-size: 1rem;
+}
+
+.home-rest > .home-scenes > .home-scene {
+  gap: 2rem;
+  padding-bottom: clamp(3rem, 5vw, 4.5rem);
+}
+
+.home-rest > .home-scenes > .home-scenes-rest {
+  padding-top: clamp(3rem, 5vw, 4.5rem);
+}
+
+@media (min-width: 64rem) {
+  .home-rest > .home-scenes > .home-scene > .home-scene-words {
+    align-items: baseline;
+  }
+}
+
+@media (max-height: 52rem) {
+  .home-cover {
+    --home-foot: 2.25rem;
+  }
+}
+
+/* A phone's cover ends where its words do, and a desktop that narrow has a bar nobody can
+   read. Under 1024px the download is under the cover's title, which leaves a step's words no
+   room. There the cover is left as it is, and the features are scenes under it. Without
+   scripts nothing would turn, so they get the same. */
+@media (max-width: 1023.98px), (max-width: 64rem) and (orientation: portrait), (scripting: none) {
+  .home-cover {
+    height: auto;
+  }
+
+  .home-stage {
+    position: static;
+    min-height: 0;
+  }
+
+  .home-cover .home-screen {
+    transform: none;
+    clip-path: none;
+  }
+
+  .home-with-desk .home-desk,
+  .home-rim {
+    display: none;
+  }
+
+  .home-plain {
+    display: block;
+  }
+
+  /* The four follow the three as one list, each ruled off from the last. */
+  .home-rest {
+    gap: 0;
+    margin-top: clamp(6rem, 11vw, 10rem);
+  }
+
+  .home-rest > .home-scenes > .home-scene:first-child {
+    padding-top: clamp(3.5rem, 8vw, 7rem);
+    border-top: 1px solid var(--color-fd-border);
+  }
+
+  .home-rest > :is(.home-more, p) {
+    margin-top: clamp(3rem, 5vw, 4.5rem);
+  }
+}
+
+/* For someone who asked for less motion the desktop is there from the start, and a step
+   takes the place of the last with nothing moving. */
+@media (prefers-reduced-motion: reduce) {
+  .home-cover {
+    --home-turn: 0.3;
+  }
+
+  .home-screen,
+  .home-with-desk .home-sky,
+  .home-bar,
+  .home-rim {
+    --home-p: 1;
+  }
+
+  .home-with-desk .home-desk {
+    visibility: visible;
+  }
+
+  .home-with-desk .home-intro > :first-child,
+  .home-with-desk .home-get,
+  .home-with-desk .home-get :is(.home-button, .home-command > div),
+  .home-with-desk .home-bar [class~="md:inline"],
+  .home-desk-piece,
+  .home-desk-piece :is(.home-hint, .home-search > *, .home-call-scene > *),
+  .home-words > .home-scene-words {
+    transition: none;
+  }
+}
+
+/* The name has melted by the time it has gone. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .home-with-desk .home-name {
+      animation-range: 0 45svh;
+    }
+  }
+}
+
+/* ---- The people, under what the project says of itself ---- */
+
+/* What the project says of itself is the large thing here, and what follows it is told in
+   less: the block is to be read in one screen. */
+.home-with-desk .home-said {
+  gap: clamp(3rem, 5vw, 4rem);
+}
+
+/* Beside the statement and not under it, where there is the room. The statement is set in
+   8.2vw and its longer line is a little over seven of its ems, which is the 64vw kept for
+   it: with less it would run to a third line. */
+@media (min-width: 64rem) {
+  .home-with-desk .home-said > :first-child {
+    flex-direction: row;
+    align-items: end;
+    justify-content: space-between;
+  }
+
+  .home-with-desk .home-said > :first-child > h2 {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .home-with-desk .home-said > :first-child > p {
+    flex: none;
+    width: min(19rem, 100% - 64vw);
+    padding-bottom: 0.5rem;
+  }
+}
+
+/* The section reads as the project's credits: its people, what the app promises, who backs
+   it and who has verified it. A group's own parts are 24 points apart, and the groups 64. */
+.home-people {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+/* Five counts on the five columns Verified has under them, with its room between. A phone
+   has them as two over three, as it has Verified's. */
+.home-figures {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2rem clamp(1.5rem, 4vw, 4rem);
+}
+
+.home-figures li {
+  display: flex;
+  flex-direction: column;
+  grid-column: span 2;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.home-figures li:nth-child(-n + 2) {
+  grid-column: span 3;
+}
+
+@media (min-width: 40rem) {
+  .home-figures {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .home-figures li:nth-child(n) {
+    grid-column: span 1;
+  }
+}
+
+.home-figures strong {
+  font-family: var(--font-title, var(--font-sans));
+  font-size: min(var(--home-title), 6.4vw);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.home-figures span {
+  font-size: 0.875rem;
+  color: color-mix(in oklab, var(--color-fd-foreground) 75%, transparent);
+}
+
+.home-noticed {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.home-faces-row {
+  position: relative;
+}
+
+/* One row, cut where it ends until the script has counted how many it has room for. The room
+   round it is for a face that grows under the pointer. */
+.home-faces {
+  --home-face: 1.875rem;
+  display: flex;
+  gap: 0.5rem;
+  margin: -0.25rem;
+  padding: 0.25rem;
+  overflow: hidden;
+}
+
+/* Everyone, on the rows they take: each row runs from one edge to the other, and the last
+   keeps the places of those over it. */
+.home-faces[data-all] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--home-face));
+  justify-content: space-between;
+  overflow: visible;
+}
+
+.home-faces > * {
+  flex: none;
+  width: var(--home-face);
+  height: var(--home-face);
+  border-radius: 999px;
+}
+
+.home-faces > span {
+  display: grid;
+  place-items: center;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  background: color-mix(in oklab, var(--color-fd-foreground) 14%, transparent);
+}
+
+@media (min-width: 40.01rem) {
+  .home-faces {
+    --home-face: 2.25rem;
+  }
+
+  .home-faces > span {
+    font-size: 0.75rem;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .home-faces > :not(.home-face-rest) {
+    transition: transform 0.15s ease-out;
+  }
+
+  .home-faces > :not(.home-face-rest):hover {
+    transform: scale(1.08);
+  }
+}
+
+/* A person's name over their face, while the pointer is on it. */
+.home-face-name {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  /* Centred on the face, and kept near the row at either end of it. */
+  left: clamp(3rem, var(--at), 100% - 3rem);
+  z-index: 2;
+  max-width: min(22rem, 100%);
+  padding: 0.25rem 0.625rem;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: var(--color-fd-foreground);
+  color: var(--color-fd-background);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+/* Over its own row, where the faces have more than one. */
+.home-faces[data-all] + .home-face-name {
+  top: calc(var(--top) - 0.5rem);
+  bottom: auto;
+  transform: translate(-50%, -100%);
+}
+
+.home-face-name > span {
+  font-weight: 400;
+  opacity: 0.72;
+}
+
+/* What Thaw is, in three named columns of plain type and nothing drawn round them. */
+.home-facts {
+  display: grid;
+  gap: 1.5rem clamp(1.5rem, 4vw, 4rem);
+}
+
+@media (min-width: 64rem) {
+  .home-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* A column's name is said as "Backed by" is under it, and its lines are what is large. */
+.home-facts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.home-facts h3 {
+  font-size: 0.875rem;
+  color: var(--color-fd-muted-foreground);
+}
+
+.home-facts ul {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  font-size: clamp(1.25rem, 1.7vw, 1.5rem);
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* Three weights on the home: semibold for headlines and numbers, medium for what names or
+   is a value, regular for what reads as a sentence. Size alone no longer tells them apart. */
+.home-facts li[data-value] {
+  font-weight: 500;
+}
+
+/* Verified is at its own size here: the three counts are what is large. */
+.home-with-desk .home-said .home-verified .crossed .font-display {
+  font-size: clamp(1.5rem, 2.4vw, 2.25rem);
+}

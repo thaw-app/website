@@ -1,7 +1,7 @@
 // Reading everyone's location again is about a hundred and fifty requests, so when it is
 // worth doing is pinned here: what is skipped, and what still asks for the whole crawl.
 import { expect, test } from 'bun:test';
-import { shouldCountCountries } from './numbers.mjs';
+import { newestDisk, shouldCountCountries } from './numbers.mjs';
 
 const today = '2026-05-01';
 const before = { checked: '2026-04-20' };
@@ -36,4 +36,23 @@ test('a Vercel build with no count behind it counts anyway', () => {
 test('elsewhere a count from an earlier day is read again', () => {
   expect(shouldCountCountries({ token: 'gh', before, today, env: {} })).toBe(true);
   expect(shouldCountCountries({ token: 'gh', before: null, today, env: {} })).toBe(true);
+});
+
+test('the download is the newest full release that has a disk image', () => {
+  const release = (tag, day, assets, flags = {}) => ({
+    tag_name: tag,
+    published_at: `2026-12-${day}T00:00:00Z`,
+    assets,
+    ...flags,
+  });
+  const image = (size) => ({ name: 'Thaw.dmg', size });
+  const releases = [
+    release('3.0.1', '15', [image(1)]),
+    release('3.1.0-beta.2', '26', [image(4)], { prerelease: true }),
+    release('3.0.3', '27', [{ name: 'Thaw.dmg.sha256', size: 75 }]),
+    release('3.0.2', '23', [{ name: 'Thaw135-134.delta', size: 9 }, image(2)]),
+    release('3.0.4', '28', [image(5)], { draft: true }),
+  ];
+  expect(newestDisk(releases)).toEqual({ tag: '3.0.2', size: 2 });
+  expect(newestDisk([])).toBeNull();
 });

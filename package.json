@@ -5,7 +5,8 @@
   "scripts": {
     "sync": "node --env-file-if-exists=.env.local scripts/sync-docs.mjs",
     "sync:content": "node --env-file-if-exists=.env.local scripts/sync-docs.mjs --content",
-    "build": "bun run sync && next build",
+    "fonts": "node --env-file-if-exists=.env.local scripts/fetch-fonts.mjs",
+    "build": "bun run sync && bun run fonts && next build",
     "dev": "bun run sync:content && next dev",
     "start": "next start",
     "types:check": "next typegen && tsc --noEmit",
@@ -15,11 +16,13 @@
     "format": "biome format --write"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
     "@paper-design/shaders-react": "^0.0.84",
     "cobe": "2.2.1",
-    "fumadocs-core": "16.20.4",
+    "fumadocs-core": "17.0.7",
     "fumadocs-mdx": "16.1.4",
-    "fumadocs-ui": "npm:@fumadocs/base-ui@16.18.4",
+    "fumadocs-ui": "17.0.7",
+    "kugiri": "0.5.3",
     "lucide-react": "^1.94.0",
     "next": "16.5.3",
     "pele": "1.13.0",

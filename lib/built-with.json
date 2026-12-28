@@ -13,7 +13,7 @@
       "url": "https://github.com/thaw-app/prk-bin",
       "license": "PlatformRuntimeKit License 1.0",
       "users": {
-        "Thaw": "1.2.26"
+        "Thaw": "1.2.28"
       }
     },
     {
@@ -116,8 +116,8 @@
       "url": "https://github.com/thaw-app/ThawUI",
       "license": "GPL-3.0",
       "users": {
-        "Thaw": "2.3.2",
-        "Floe": "2.3.2"
+        "Thaw": "2.3.3",
+        "Floe": "2.3.3"
       }
     }
   ],
@@ -131,11 +131,11 @@
       }
     },
     {
-      "name": "@fumadocs/base-ui",
-      "url": "https://www.npmjs.com/package/@fumadocs/base-ui",
-      "license": "MIT",
+      "name": "@modelcontextprotocol/server",
+      "url": "https://www.npmjs.com/package/@modelcontextprotocol/server",
+      "license": "Apache-2.0",
       "users": {
-        "Site": "16.18.4"
+        "Site": "2.6.0"
       }
     },
     {
@@ -207,7 +207,7 @@
       "url": "https://www.npmjs.com/package/fumadocs-core",
       "license": "MIT",
       "users": {
-        "Site": "16.20.4"
+        "Site": "17.0.7"
       }
     },
     {
@@ -216,6 +216,14 @@
       "license": "MIT",
       "users": {
         "Site": "16.1.4"
+      }
+    },
+    {
+      "name": "fumadocs-ui",
+      "url": "https://www.npmjs.com/package/fumadocs-ui",
+      "license": "MIT",
+      "users": {
+        "Site": "17.0.7"
       }
     },
     {

@@ -2,9 +2,11 @@ import { Download } from 'lucide-react';
 import Link from 'next/link';
 import { countsFrom, VerifiedBlock } from '@/components/assurance';
 import { CopyCommand } from '@/components/copy-command';
-import { FeatureCells, MarkRow, NameGroups, WorksWith } from '@/components/feature-list';
+import { MarkRow, NameGroups, WorksWith } from '@/components/feature-list';
+import { HomeAbsent } from '@/components/home/absent';
+import { Faces } from '@/components/home/faces';
+import { HomeRow } from '@/components/home/parts';
 import { InstallFacts } from '@/components/install-facts';
-import { SectionLabel } from '@/components/section-label';
 import community from '@/lib/floe-community.json';
 import {
   floeAlso,
@@ -58,27 +60,67 @@ export function FloeInstall() {
   );
 }
 
-/**
- * What Floe does, in the parts Thaw's features are in (feature-list.tsx): ruled cells,
- * everything else by name, then what it works with.
- */
-export function FloeFeatures() {
+// What Floe does without, in the words its page has for it: the first sentence of what it
+// says of its privacy (lib/floe-features.ts), one fact to a place.
+const [without = ''] =
+  floeFeatures.find(({ title }) => title === 'Private')?.detail.split('.') ?? [];
+const absent = without
+  .split(', ')
+  .filter(Boolean)
+  .map((fact) => fact.charAt(0).toUpperCase() + fact.slice(1));
+
+/** What Floe does without, on one line, and one to a line on a phone (absent.tsx). */
+export function FloeAbsent() {
+  return absent.length > 0 ? <HomeAbsent facts={absent} href="/floe/trust" /> : null;
+}
+
+// The team first, and then everyone else who has committed to Floe, each with the commits
+// the sync counted for them.
+const commitsOf = new Map(community.people.map(({ login, commits }) => [login, commits]));
+const people = [...community.team, ...community.people]
+  .map(({ login, avatar }) => {
+    const commits = commitsOf.get(login);
+    const note = commits ? `${commits} ${commits === 1 ? 'commit' : 'commits'}` : undefined;
+    return { id: login, name: login, avatar, note };
+  })
+  .filter((person, index, all) => all.findIndex(({ id }) => id === person.id) === index);
+
+/** The faces of the people who make Floe, in one row that leads to their names and names
+ * each under the pointer. Floe is new, so it has no counts over them as Thaw's has
+ * (people.tsx). */
+export function FloePeople() {
+  if (people.length === 0) return null;
   return (
-    <div className="not-prose my-6">
-      <FeatureCells features={floeFeatures} />
-      <SectionLabel as="h3">Also in Floe</SectionLabel>
-      <NameGroups groups={floeAlso} />
-      <SectionLabel as="h3">Works with</SectionLabel>
-      <WorksWith items={floeWorksWith} className="grid-cols-2 sm:grid-cols-3" />
-      {/* Who can answer Ask AI: the choice is the visitor's, so each is shown by its mark. */}
-      <SectionLabel as="h3">Ask AI with</SectionLabel>
-      <MarkRow items={floeAskAi} />
-      {/* The first sentence is said in the README's licence section, which the page leaves out. */}
-      <p className="mt-4 text-sm text-fd-muted-foreground text-pretty">
-        Raycast is a trademark of Raycast Technologies Inc. Floe is not affiliated with Raycast, or
-        with any of the companies above, whose names and marks are their own.
-      </p>
+    <div className="home-people">
+      <Faces people={people} label={`${people.length} contributors`} href="/floe/community" />
     </div>
+  );
+}
+
+/** Everything else in Floe by name, what it works with, and who can answer Ask AI. Floe's
+ * page had this under its demo until December 2026: it is now under its features, shorter
+ * (components/home/floe-features.tsx). */
+export function FloeMore() {
+  return (
+    <>
+      {/* On a ground of its own until December 2026: Thaw's page has no boxes, so Floe's has none.
+      <HomeRow title="Also in Floe" panel> */}
+      <HomeRow title="Also in Floe">
+        <NameGroups groups={floeAlso} />
+      </HomeRow>
+      <HomeRow title="Works with">
+        <WorksWith items={floeWorksWith} className="grid-cols-2 sm:grid-cols-3" />
+      </HomeRow>
+      <HomeRow title="Ask AI with">
+        <div>
+          <MarkRow items={floeAskAi} />
+          <p className="mt-8 text-sm text-fd-muted-foreground text-pretty">
+            Raycast is a trademark of Raycast Technologies Inc. Floe is not affiliated with Raycast,
+            or with any of the companies above, whose names and marks are their own.
+          </p>
+        </div>
+      </HomeRow>
+    </>
   );
 }
 
@@ -89,7 +131,7 @@ export function FloeAssurance() {
       values={verifiedFrom(community.assurance, 'floe')}
       numbers={countsFrom(community)}
       communityHref="/floe/community"
-      meaningsHref="/floe/verified"
+      meaningsHref="/floe/trust#verified"
     />
   );
 }

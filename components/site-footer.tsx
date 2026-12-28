@@ -1,23 +1,49 @@
-import Image from 'next/image';
+import localFont from 'next/font/local';
+import { droplet, release } from '@/app/(punkto)/build';
 import community from '@/lib/community.json';
+import floeCommunity from '@/lib/floe-community.json';
+import { forLinks } from '@/lib/for-pages';
 import { feedUrl } from '@/lib/releases';
-import {
-  changelogUrl,
-  compact,
-  docsRoute,
-  links,
-  type ProductSlug,
-  products,
-  repoUrl,
-} from '@/lib/shared';
-import { FooterArt } from './footer-art';
+import { changelogUrl, docsRoute, links, type ProductSlug, products, repoUrl } from '@/lib/shared';
+import { AsciiField } from './ascii-field';
+import { AsciiLetters, AsciiName } from './ascii-name';
+import { HalftoneField } from './halftone-field';
 import { IntentLink } from './intent-link';
 import { PapelBanner } from './papel-banner';
+import { PapelPicado } from './papel-picado';
+import { Snowfall } from './snowfall';
+import './site-footer.css';
+
+// Climate Crisis, the letters of each product's name on its cover (its page says how each was
+// cut down). They are at the foot of a page, so they are not fetched ahead of it.
+const thawLetters = localFont({
+  src: '../assets/fonts/ClimateCrisis-Thaw.woff2',
+  display: 'block',
+  preload: false,
+  adjustFontFallback: false,
+});
+const floeLetters = localFont({
+  src: '../assets/fonts/ClimateCrisis-Floe.woff2',
+  display: 'block',
+  preload: false,
+  adjustFontFallback: false,
+});
+const letters: Record<ProductSlug, string> = {
+  thaw: thawLetters.className,
+  floe: floeLetters.className,
+};
+
+// Punkto has a foot too, though it is not among the products with docs: it is built from
+// Thaw's repo, so it has no repo to star and no numbers of its own.
+type FootProduct = ProductSlug | 'punkto';
 
 interface Foot {
+  name: string;
   about: string;
-  /** How many stars the repository has, where the sync reads it. */
-  stars?: number;
+  /** Its own repo, for the line that asks for a star. */
+  repo?: string;
+  licenseUrl: string;
+  numbers: { value?: number; label: string; unit: string }[];
   license: string;
   columns: { title: string; links: { text: string; href: string }[] }[];
   policies: { text: string; href: string }[];
@@ -52,31 +78,84 @@ function FootLink({
   );
 }
 
+// Read by the sync when the site is built; one that could not be read is left out.
+const numbers = (read: {
+  stars?: number;
+  downloads?: number;
+  homebrewYear?: number;
+  issuesFixed?: number;
+}) =>
+  [
+    { value: read.stars, label: 'Stars', unit: 'on GitHub' },
+    { value: read.downloads, label: 'Downloads', unit: 'updates included' },
+    { value: read.homebrewYear, label: 'Homebrew', unit: 'installs in a year' },
+    { value: read.issuesFixed, label: 'Issues fixed', unit: 'on GitHub' },
+  ].filter(({ value }) => typeof value === 'number');
+
+const grouped = new Intl.NumberFormat('en');
+
+/** A number whose digits roll up to it as it comes into view. */
+function Rolling({ value }: { value: number }) {
+  const text = grouped.format(value);
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden className="foot-roll">
+        {[...text].map((mark, at) => {
+          const place = text.length - at;
+          return mark === ',' ? (
+            <span key={place}>,</span>
+          ) : (
+            <span
+              key={place}
+              className="foot-digit"
+              style={{ '--digit': mark } as React.CSSProperties}
+            />
+          );
+        })}
+      </span>
+    </>
+  );
+}
+
 const thawDocs = `${docsRoute}/thaw`;
 const floeDocs = `${docsRoute}/floe`;
 
-// The whole site at a glance, in columns, as a map of it: the product, its docs, the people
-// and the project's rules. Thaw's are seven or eight to a column;
-// Floe's are shorter, as Floe has fewer pages.
-const feet: Record<ProductSlug, Foot> = {
+// The whole site at a glance, in columns, as a map of it: the product, its docs and the people.
+// Thaw has a column more than Floe, as it has more pages.
+const licenseUrl = (product: ProductSlug) =>
+  `${repoUrl(product)}/blob/${products[product].branch}/LICENSE`;
+
+const feet: Record<FootProduct, Foot> = {
   thaw: {
+    name: products.thaw.name,
+    repo: repoUrl('thaw'),
+    licenseUrl: licenseUrl('thaw'),
     about:
       'The open source menu bar manager for macOS. It is free, it doesn’t track you, and you don’t need an account.',
-    stars: typeof community.stars === 'number' ? community.stars : undefined,
+    numbers: numbers(community),
     license: 'GPL-3.0',
     columns: [
       {
         title: 'Thaw',
         links: [
           { text: 'Install', href: '/#install' },
-          { text: 'Try it in your browser', href: '/#try' },
+          // { text: 'Try it in your browser', href: '/#try' },
+          { text: 'Features', href: '/features' },
+          { text: 'The anatomy of the menu bar', href: '/anatomy' },
+          ...forLinks,
           { text: 'Questions', href: '/faq' },
+          { text: 'Floe, the launcher', href: '/floe' },
+        ],
+      },
+      {
+        title: 'Project',
+        links: [
           { text: 'Changelog', href: '/changelog' },
           { text: 'Release feed', href: feedUrl('thaw') },
           { text: 'Roadmap', href: '/roadmap' },
           { text: 'Built with', href: '/built-with' },
           { text: 'Icon generator', href: '/generate' },
-          { text: 'Floe, the launcher', href: '/floe' },
         ],
       },
       {
@@ -87,9 +166,10 @@ const feet: Record<ProductSlug, Foot> = {
           { text: 'Frequent issues', href: `${thawDocs}/frequent-issues` },
           { text: 'URL schemes', href: `${thawDocs}/uri-schemes` },
           { text: 'Verifying releases', href: `${thawDocs}/verifying-releases` },
-          { text: 'What Verified means', href: '/verified' },
+          { text: 'What Verified means', href: '/trust#verified' },
           { text: 'What Thaw can reach', href: '/trust' },
           { text: 'Architecture', href: `${thawDocs}/architecture` },
+          { text: 'All docs', href: docsRoute },
         ],
       },
       {
@@ -106,7 +186,7 @@ const feet: Record<ProductSlug, Foot> = {
       },
     ],
     policies: [
-      { text: 'Privacy', href: '/privacy' },
+      { text: 'Privacy', href: '/trust/website' },
       { text: 'Security', href: `${thawDocs}/security` },
       { text: 'Code of Conduct', href: `${thawDocs}/contribute/code-of-conduct` },
       { text: 'Governance', href: `${thawDocs}/governance` },
@@ -115,8 +195,12 @@ const feet: Record<ProductSlug, Foot> = {
     ],
   },
   floe: {
+    name: products.floe.name,
+    repo: repoUrl('floe'),
+    licenseUrl: licenseUrl('floe'),
     about:
       'The open source launcher for macOS. It is free, it has no analytics, and you don’t need an account.',
+    numbers: numbers(floeCommunity),
     license: 'AGPL-3.0',
     columns: [
       {
@@ -124,6 +208,7 @@ const feet: Record<ProductSlug, Foot> = {
         links: [
           { text: 'Install', href: '/floe#install' },
           { text: 'Try it in your browser', href: '/floe#try' },
+          { text: 'Features', href: '/floe/features' },
           { text: 'Changelog', href: changelogUrl('floe') },
           { text: 'Release feed', href: feedUrl('floe') },
           { text: 'Roadmap', href: '/floe/roadmap' },
@@ -138,8 +223,9 @@ const feet: Record<ProductSlug, Foot> = {
           { text: 'Developing Floe', href: `${floeDocs}/development` },
           { text: 'Security policy', href: `${floeDocs}/security` },
           { text: 'Verifying releases', href: `${floeDocs}/verifying-releases` },
-          { text: 'What Verified means', href: '/floe/verified' },
-          { text: 'What Floe can reach', href: '/trust#floe' },
+          { text: 'What Verified means', href: '/floe/trust#verified' },
+          { text: 'What Floe can reach', href: '/floe/trust' },
+          { text: 'All docs', href: docsRoute },
         ],
       },
       {
@@ -154,7 +240,7 @@ const feet: Record<ProductSlug, Foot> = {
       },
     ],
     policies: [
-      { text: 'Privacy', href: '/privacy' },
+      { text: 'Privacy', href: '/trust/website' },
       { text: 'Security', href: `${floeDocs}/security` },
       { text: 'Code of Conduct', href: `${floeDocs}/contribute/code-of-conduct` },
       {
@@ -164,51 +250,129 @@ const feet: Record<ProductSlug, Foot> = {
       { text: 'For AI tools', href: '/llms.txt' },
     ],
   },
+  // Every page Punkto has, and where it leads outside the site. What a release brings (its
+  // download, its source, where its bugs go) is left out until there is one.
+  punkto: {
+    name: 'Punkto',
+    licenseUrl: licenseUrl('thaw'),
+    about: 'Punkto is Thaw at its smallest.',
+    numbers: [],
+    license: products.thaw.license,
+    columns: [
+      {
+        title: 'Punkto',
+        links: [
+          ...(release ? [{ text: 'Download', href: release.download }] : []),
+          { text: 'Changelog', href: changelogUrl('punkto') },
+          { text: 'Trust', href: '/trust/punkto' },
+        ],
+      },
+      {
+        title: 'Community',
+        links: [
+          ...(release
+            ? [
+                { text: 'Source code', href: release.source },
+                { text: 'Report a problem', href: release.bugs },
+              ]
+            : []),
+          { text: 'Discord', href: links.discord },
+        ],
+      },
+      {
+        title: 'Works with',
+        links: [
+          { text: 'Droppy', href: 'https://getdroppy.app' },
+          { text: 'Punkto’s droplet', href: droplet },
+        ],
+      },
+      {
+        title: 'More apps',
+        links: [
+          { text: 'Thaw', href: '/' },
+          { text: 'Floe', href: '/floe' },
+        ],
+      },
+    ],
+    policies: [{ text: 'Privacy', href: '/trust/website' }],
+  },
 };
 
-/** The foot of every page outside the docs: what the product is, a map of the site, and its licence. */
+/**
+ * The foot of every page outside the docs: the product and its numbers, the map of the site, and
+ * at the very bottom its name as wide as the page, in the letters of its cover, drawn in
+ * characters. It stands on the colour it has on the cover, which the page's own runs into.
+ * Over the name there is papel picado in its season, and snow falls on it at Christmas.
+ * Punkto's is the same foot with neither: its name is at the bottom in its own letters, solid
+ * and in lower case, from one side of the text to the other.
+ */
 export function SiteFooter({
   product = 'thaw',
-  conure = true,
+  drawn,
 }: {
-  product?: ProductSlug;
-  /** Whether the conure comes by. Not on a page where it is already somewhere else. */
-  conure?: boolean;
+  product?: FootProduct;
+  /** The name and the icon in characters, as the foot was before: for the not-found page. */
+  drawn?: boolean;
 }) {
-  const { about, stars, license, columns, policies } = feet[product];
-  const { name, icon, branch } = products[product];
-  const repo = repoUrl(product);
+  const {
+    name,
+    about,
+    repo,
+    licenseUrl,
+    license,
+    columns,
+    policies,
+    numbers: counted,
+  } = feet[product];
   return (
-    <footer className="border-t">
-      <PapelBanner />
-      <div className="grid w-full gap-x-16 gap-y-12 px-6 py-14 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:px-10">
+    <footer className="site-footer" data-product={product}>
+      {drawn && product !== 'punkto' && <AsciiField />}
+      {product !== 'punkto' && <PapelBanner />}
+      <div className="flex flex-col justify-between gap-x-16 gap-y-14 px-(--page-inset,1.5rem) pt-20 lg:pt-28 xl:flex-row">
         <div className="flex flex-col items-start gap-5">
-          <Image src={icon} alt="" width={32} className="size-8" />
-          <p className="max-w-sm text-fd-muted-foreground text-pretty">{about}</p>
-          <a
-            href={repo}
-            className="tap press flex items-center gap-3 border px-3.5 py-2 text-sm font-medium transition-colors hover:bg-fd-accent"
-          >
-            Star {name} on GitHub
-            {stars !== undefined && (
-              <span className="text-fd-muted-foreground">{compact.format(stars)}</span>
+          <p className="font-display text-3xl font-semibold tracking-tight">{name}</p>
+          <p className="max-w-[26rem] text-sm leading-relaxed text-fd-muted-foreground text-pretty">
+            {about}
+            {repo && (
+              <>
+                {' '}
+                <a href={repo} className="tap whitespace-nowrap text-fd-foreground link">
+                  Star {name} on GitHub
+                </a>
+              </>
             )}
-          </a>
+          </p>
+          {counted.length > 0 && (
+            <ul aria-label={`${name} in numbers`} className="foot-numbers">
+              {counted.map(
+                ({ value, label, unit }) =>
+                  value !== undefined && (
+                    <li key={label}>
+                      <span className="text-lg leading-snug font-medium tracking-tight">
+                        <Rolling value={value} />
+                      </span>
+                      <span className="text-sm">{label}</span>
+                      <span className="text-xs text-fd-muted-foreground">{unit}</span>
+                    </li>
+                  ),
+              )}
+            </ul>
+          )}
         </div>
 
         <nav
           aria-label="Site map"
-          className="grid grid-cols-2 gap-x-10 gap-y-10 sm:grid-cols-3 lg:gap-x-16"
+          className="grid grid-cols-2 gap-x-6 gap-y-10 md:auto-cols-auto md:grid-flow-col md:grid-cols-none md:gap-x-10 2xl:gap-x-14"
         >
           {columns.map((column) => (
             <div key={column.title} className="flex flex-col gap-3">
-              <h2 className="text-sm font-medium">{column.title}</h2>
-              <ul className="flex flex-col gap-2 text-sm text-fd-muted-foreground">
+              <h2 className="text-sm text-fd-muted-foreground">{column.title}</h2>
+              <ul className="flex flex-col gap-2 text-[0.9375rem] leading-snug">
                 {column.links.map((link) => (
                   <li key={link.text}>
                     <FootLink
                       href={link.href}
-                      className="tap transition-colors hover:text-fd-foreground"
+                      className="tap transition-colors hover:text-fd-muted-foreground"
                     >
                       {link.text}
                     </FootLink>
@@ -220,33 +384,49 @@ export function SiteFooter({
         </nav>
       </div>
 
-      <div className="border-t">
-        <div className="flex w-full flex-wrap items-baseline justify-between gap-x-8 gap-y-3 px-6 py-5 text-sm text-fd-muted-foreground lg:px-10">
-          <p>
-            © {new Date().getFullYear()} {name}. Open source under the{' '}
-            <a href={`${repo}/blob/${branch}/LICENSE`} className="tap text-fd-foreground link">
-              {license} licence
-            </a>
-            .
-          </p>
-          <ul className="flex flex-wrap gap-x-6 gap-y-2">
-            {policies.map((policy) => (
-              <li key={policy.text}>
-                <FootLink
-                  href={policy.href}
-                  className="tap transition-colors hover:text-fd-foreground"
-                >
-                  {policy.text}
-                </FootLink>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <div className="foot-rules mt-16 flex text-center flex-wrap items-baseline justify-center gap-x-6 gap-y-2 border-t px-6 pt-6 text-sm text-fd-muted-foreground">
+        <p>
+          © {new Date().getFullYear()} {name}. Open source under the{' '}
+          <a href={licenseUrl} className="tap whitespace-nowrap text-fd-foreground link">
+            {license} licence
+          </a>
+          .
+        </p>
+        <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2">
+          {policies.map((policy) => (
+            <li key={policy.text}>
+              <FootLink
+                href={policy.href}
+                className="tap transition-colors hover:text-fd-foreground"
+              >
+                {policy.text}
+              </FootLink>
+            </li>
+          ))}
+        </ul>
       </div>
 
-      {/* Both products' names in moving type, running off the bottom of the page, with a
-          conure that comes by to sit on them. */}
-      <FooterArt conure={conure} />
+      <div className="foot-name" data-product={product}>
+        {product === 'punkto' ? (
+          <>
+            <HalftoneField className="foot-halftone" />
+            <p aria-hidden className="foot-solid" data-reveal="chars">
+              punkto
+            </p>
+          </>
+        ) : drawn ? (
+          <AsciiName product={product} name={name} />
+        ) : (
+          <>
+            <div className="in-season">
+              <PapelPicado product={product} />
+            </div>
+            <Snowfall>
+              <AsciiLetters name={name} className={`foot-melted ${letters[product]}`} />
+            </Snowfall>
+          </>
+        )}
+      </div>
     </footer>
   );
 }

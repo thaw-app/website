@@ -34,25 +34,25 @@
       "h": 27,
       "kind": "clock"
     },
-    "flux": {
-      "name": "Flux",
-      "w": 15,
-      "h": 15
+    "github": {
+      "name": "GitHub",
+      "w": 16,
+      "h": 16
     },
-    "thaw-time-machine": {
-      "name": "Thaw Time Machine",
-      "w": 14.5,
-      "h": 13
+    "claude": {
+      "name": "Claude",
+      "w": 16,
+      "h": 16
     },
     "dockdoor": {
       "name": "DockDoor",
       "w": 20,
       "h": 16
     },
-    "thaw-text-input": {
-      "name": "Thaw Text Input",
-      "w": 16.5,
-      "h": 10.5
+    "ollama": {
+      "name": "Ollama",
+      "w": 16,
+      "h": 16
     },
     "new-items": {
       "name": "New Items",
@@ -60,8 +60,8 @@
       "h": 24,
       "kind": "marker"
     },
-    "shottr": {
-      "name": "Shottr",
+    "omniwm": {
+      "name": "OmniWM",
       "w": 16,
       "h": 16
     }
@@ -76,12 +76,12 @@
       "clock"
     ],
     "hidden": [
-      "flux",
-      "thaw-time-machine",
+      "github",
+      "claude",
       "dockdoor",
-      "thaw-text-input",
+      "ollama",
       "new-items",
-      "shottr"
+      "omniwm"
     ],
     "alwaysHidden": []
   }

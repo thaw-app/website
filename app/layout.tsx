@@ -2,11 +2,12 @@ import './global.css';
 import type { Metadata, Viewport } from 'next';
 import { Fragment_Mono, Schibsted_Grotesk } from 'next/font/google';
 import { Providers } from '@/components/providers';
+import { pointerScript } from '@/lib/pointer-before';
 import { pageAlternates } from '@/lib/releases';
 import { seasonScript } from '@/lib/season';
 import { siteDescription, siteName, siteUrl } from '@/lib/shared';
 
-// Both are open fonts, fetched at build time and served from the site itself.
+// All three are open fonts, fetched at build time and served from the site itself.
 const text = Schibsted_Grotesk({ subsets: ['latin'], variable: '--font-text' });
 // Fragment Mono is drawn in one weight only. It is not fetched ahead of the page: on a slow
 // line a preloaded font shares the connection with the stylesheet the first paint waits for,
@@ -42,12 +43,12 @@ export default function Layout({ children }: LayoutProps<'/'>) {
       lang="en"
       // In-page links glide (global.css); a move to another page still opens at its top.
       data-scroll-behavior="smooth"
-      className={`${text.variable} ${code.variable}`}
+      className={`${text.variable} ${code.variable} ${process.env.INNOVATOR ? 'innovator' : ''}`}
       suppressHydrationWarning
     >
       <head>
-        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed line of ours, which has to run before the first paint */}
-        <script dangerouslySetInnerHTML={{ __html: seasonScript }} />
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: fixed lines of ours, which have to run before the first paint and before the page's own script */}
+        <script dangerouslySetInnerHTML={{ __html: seasonScript + pointerScript }} />
       </head>
       <body className="flex flex-col min-h-dvh">
         {/* The first stop for the keyboard: past the banner and the header to the page. */}

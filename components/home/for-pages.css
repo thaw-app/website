@@ -1,0 +1,97 @@
+/* The pages on Thaw in one situation (app/(home)/for): a scene's piece across the page, over
+   its three moments. */
+
+/* The bar is drawn at the size the page on calls draws its own. A bar with letters under it
+   is sized with them, so that they are measured against it at one size. */
+@media (min-width: 80rem) {
+  .for-piece :is(.home-scene-bar, .home-thawbar-stage, .for-letters) {
+    zoom: 1.25;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .for-piece .for-letters {
+    zoom: min(1, calc(100vw / 26rem));
+  }
+
+  /* Room for the Thaw Bar, which opens under the bar. */
+  .for-stage {
+    margin-top: 1.25rem;
+  }
+}
+
+.for-piece .for-letters .home-scene-bar {
+  zoom: 1;
+}
+
+@media (min-width: 64rem) and (max-width: 79.98rem) {
+  .for-piece .home-thawbar-stage {
+    zoom: 1;
+  }
+}
+
+/* With no names under its icons, the Thaw Bar's tallest layout is a column of five. Where
+   there is room beside it, its layouts are chosen at the other end of the menu bar. */
+.for-piece .home-thawbar-room {
+  min-height: 0;
+}
+
+.for-piece .home-thawbar-stage {
+  min-height: 10.5rem;
+}
+
+@media (min-width: 40rem) {
+  .for-piece .home-thawbar-choices {
+    top: 1rem;
+    flex-direction: row;
+  }
+}
+
+/* What a moment shows under the bar, in the room the tallest of the three takes, so that
+   the moments under it stay where they are. */
+.for-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  min-height: 15.5rem;
+}
+
+.for-status {
+  min-height: 1.5em;
+  font-size: 0.9375rem;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.for-letters {
+  position: relative;
+  align-self: stretch;
+}
+
+/* A letter for each item, just under the bar: black on yellow in a rounded square, as
+   ItemHints.swift draws it. */
+.for-letter {
+  position: absolute;
+  top: calc(100% + 2px);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: #ffd60a;
+  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.35);
+  color: #000;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  translate: -50% 0;
+}
+
+/* A phone gives what follows a bar room for the Thaw Bar, which a letter does not need. */
+.for-letters .for-letter {
+  margin: 0;
+}

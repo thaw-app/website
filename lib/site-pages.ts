@@ -29,6 +29,12 @@ export const sitePages = {
     shared: 'Floe in numbers, where its people are, and who has contributed.',
     product: 'floe' as const,
   },
+  floeFeatures: {
+    label: 'Features',
+    title: 'Everything Floe can do.',
+    shared: 'Every feature, by what it is for, with a search to find the one you want.',
+    product: 'floe' as const,
+  },
   community: {
     label: 'Community',
     title: 'Thaw is built by the people who use it.',
@@ -49,27 +55,72 @@ export const sitePages = {
     title: 'What’s next for the year ahead.',
     shared: 'What is being worked on now, what comes next, and what has shipped.',
   },
+  features: {
+    label: 'Features',
+    title: 'Everything Thaw can do.',
+    shared: 'Every feature, by what it is for, with a search to find the one you want.',
+  },
+  docs: {
+    label: 'Docs',
+    title: 'The docs for Thaw and Floe.',
+    shared: 'Every page of both, by what it is for, with one search across them.',
+  },
   faq: {
     label: 'FAQ',
     title: 'Frequently asked questions.',
     shared: 'Whether Thaw is free, which macOS it needs, and what its permissions are for.',
   },
-  verified: {
-    label: 'Verified',
-    title: 'Privacy only works if the security around it does.',
-    shared: 'What SLSA, the OpenSSF badges and the Scorecard are, and where Thaw stands.',
+  calls: {
+    label: 'Thaw on a call',
+    title: 'Share your screen, not your menu bar.',
+    shared: 'Zen Mode puts your hidden items away for the call, and brings them back after it.',
   },
-  floeVerified: {
-    label: 'Verified',
-    title: 'Privacy only works if the security around it does.',
-    shared: 'What SLSA, the OpenSSF badges and the Scorecard are, and where Floe stands.',
-    product: 'floe' as const,
+  notch: {
+    label: 'Thaw and the notch',
+    title: 'The notch is hiding your icons.',
+    shared: 'The Thaw Bar shows the items a notch would cover in a bar of their own, just below.',
+  },
+  keyboard: {
+    label: 'Thaw from the keyboard',
+    title: 'Never reach for the menu bar.',
+    shared:
+      'Search finds any menu bar item, hidden ones included, and a shortcut opens one by its letter.',
+  },
+  profiles: {
+    label: 'Thaw at work and at home',
+    title: 'One Mac, more than one menu bar.',
+    shared:
+      'A profile saves a whole setup. Switch in one step, or bind it to a display, a Space or a Focus.',
+  },
+  anatomy: {
+    label: 'Anatomy',
+    title: 'The anatomy of the menu bar.',
+    shared:
+      'What is behind the menu bar on macOS 27, from the screen in to the parts of macOS that draw it, and where Thaw fits.',
   },
   trust: {
-    label: 'Trust',
-    title: 'What Thaw, Punkto and Floe can reach.',
+    label: 'Trust center',
+    title: 'What Thaw can reach, and who checks it.',
     shared:
-      'What each app asks macOS for, what it sends over the network, and the risks that remain.',
+      'What Thaw asks macOS for and sends, the risks that remain, and the outside checks on how it is built.',
+  },
+  punktoTrust: {
+    label: 'Trust center',
+    title: 'What Punkto can reach.',
+    shared: 'What Punkto asks macOS for, what it reads, and where it goes online.',
+  },
+  websiteTrust: {
+    label: 'Trust center',
+    title: 'This site does not track you.',
+    shared:
+      'What this website collects about its visitors: no analytics, no cookies and no tracking.',
+  },
+  floeTrust: {
+    label: 'Trust center',
+    title: 'What Floe can reach, and who checks it.',
+    shared:
+      'What Floe asks macOS for and sends, the risks that remain, and the outside checks on how it is built.',
+    product: 'floe' as const,
   },
 };
 
