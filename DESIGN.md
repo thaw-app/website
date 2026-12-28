@@ -267,10 +267,12 @@ sidebar lists the open tab's pages.
   names puts one product's docs in the place of another's without moving the page. The header's Docs leads
   here on both products, and so does the footer's "All docs".
 
-- On both products' pages, "Verified" shows what outside bodies say about how Thaw is
+- On both products' pages, the Verified values show what outside bodies say about how Thaw is
   built (SLSA, OpenSSF, test coverage) in one open row, the value large and a bar
   for how far up its scale it sits. Every value is read from its source when
-  the site is built, and the page says when.
+  the site is built, and the page says when. Their title on the homes is the owner's line,
+  "Privacy only works if the security around it does.", where the word Verified stood; the
+  trust pages keep Verified as the name of that part.
 - Through November 4, 2026, papel picado stands in for the cube and the floe, with a string
   over each product's page and another at the head of the footer. `lib/season.ts` decides in
   the browser, so it comes down without a build, and the pages then look as they did.

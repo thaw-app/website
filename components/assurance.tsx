@@ -41,7 +41,7 @@ export function VerifiedBlock({
       {/* The ways further in are on the heading's own line, and not a row under the values. */}
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <Heading as="h2" id="verified">
-          Verified
+          Privacy only works if the security around it does.
         </Heading>
         <p className="not-prose flex flex-wrap gap-x-6 gap-y-2 text-sm">
           <Link href={meaningsHref} className="tap link">

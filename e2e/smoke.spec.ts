@@ -265,6 +265,9 @@ test('the home credits its people: five counts over every contributor’s face',
   await expect(backed.getByRole('link', { name: 'Featured on Product Hunt' })).toBeVisible();
   // Verified values are read at once, with the ways further in beside the heading.
   const verified = page.locator('.home-said .home-verified');
+  await expect(verified.getByRole('heading', { level: 2 })).toContainText(
+    'Privacy only works if the security around it does.',
+  );
   // Their bars fill the first time the values are well inside the window.
   await verified
     .locator('.verified-values')
