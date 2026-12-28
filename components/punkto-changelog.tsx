@@ -36,7 +36,7 @@ export function PunktoChangelog() {
 
   return (
     <PageShell tone="punkto">
-      <PageHeader label={sitePages.changelog.label} title="Every release of Punkto.">
+      <PageHeader {...sitePages.punktoChangelog}>
         <Lead>
           Punkto is feature complete, so after its first release, updates only fix things.
         </Lead>

@@ -4,19 +4,20 @@ import { Lead, PageHeader } from '@/components/page-header';
 import { PageShell } from '@/components/page-shell';
 import { pageAlternates } from '@/lib/releases';
 import { tabTitle } from '@/lib/shared';
+import { sitePages } from '@/lib/site-pages';
 
 export const metadata: Metadata = {
-  title: tabTitle('Make your own Thaw icon'),
-  description:
-    'A Thaw app icon of your own: the cube in an aura, a sketch, a blueprint, ink or papel picado. Made in your browser.',
+  title: tabTitle(sitePages.generate.title.replace(/\.$/, '')),
+  description: sitePages.generate.shared,
   alternates: pageAlternates('/generate'),
+  openGraph: { images: '/og/site/generate/image.png' },
 };
 
 /** A small thing to play with: an app icon of your own for Thaw. */
 export default function GeneratePage() {
   return (
     <PageShell>
-      <PageHeader label="Icon generator" title="Make your own Thaw icon.">
+      <PageHeader label={sitePages.generate.label} title={sitePages.generate.title}>
         <Lead>
           Give Thaw an app icon of your own. Start from the one it ships with, or draw the cube as
           an aura, a sketch, a blueprint, in ink or cut from paper. When you like it, press Copy,

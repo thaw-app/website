@@ -6,15 +6,15 @@ import { PageShell } from '@/components/page-shell';
 import { Section } from '@/components/section-label';
 import { made, ours, packages, runsOn, type Tool, thanks, type User } from '@/lib/built-with';
 import { pageAlternates } from '@/lib/releases';
+import { sitePages } from '@/lib/site-pages';
 import { stackMarks } from '@/lib/stack-marks';
 
 export const metadata: Metadata = {
   // One address for the page, whichever domain it was reached on.
   alternates: pageAlternates('/built-with', '/built-with.md'),
-  openGraph: { images: '/og/site/home/image.png' },
-  title: 'Built with',
-  description:
-    'What Thaw, Floe and this site are built with, the services the project runs on, the licences everything is under, and who it owes.',
+  openGraph: { images: '/og/site/builtWith/image.png' },
+  title: sitePages.builtWith.label,
+  description: sitePages.builtWith.shared,
 };
 
 /** Who uses something, as small quiet tags. */
@@ -81,7 +81,7 @@ function Tools({ tools, open = false }: { tools: Tool[]; open?: boolean }) {
 export default function BuiltWithPage() {
   return (
     <PageShell tone="website">
-      <PageHeader label="Built with" title="What Thaw and Floe are built with.">
+      <PageHeader label={sitePages.builtWith.label} title={sitePages.builtWith.title}>
         <Lead>
           The languages and tools behind the two apps and this site, the services the project runs
           on, the licences everything is under, and the people and projects it owes.

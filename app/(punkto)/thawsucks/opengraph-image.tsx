@@ -1,11 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { ImageResponse } from 'next/og';
+import { sharePicture, shareSize } from '@/lib/og';
 
 // The whole joke in one picture, punchline included, so a shared link never says only the first line.
 export const alt =
   'Thaw sucks. So we made Thaw, but smaller. Meet Punkto. Unfortunately, made by Thaw.';
-export const size = { width: 1200, height: 630 };
+export const size = shareSize;
 export const contentType = 'image/png';
 
 const asset = (path: string) => readFile(join(process.cwd(), 'assets', path));
@@ -13,11 +13,8 @@ const asset = (path: string) => readFile(join(process.cwd(), 'assets', path));
 const ink = { ground: '#f7f7f4', strong: '#0a0f0e', muted: '#6b6a66' };
 
 export default async function Image() {
-  const [icon, regular] = await Promise.all([
-    asset('punkto-icon-light.png'),
-    asset('fonts/SchibstedGrotesk-400.ttf'),
-  ]);
-  return new ImageResponse(
+  const icon = await asset('punkto-icon-light.png');
+  const joke = (
     <div
       style={{
         width: '100%',
@@ -26,8 +23,6 @@ export default async function Image() {
         flexDirection: 'column',
         justifyContent: 'center',
         padding: '0 120px',
-        background: ink.ground,
-        fontFamily: 'Schibsted Grotesk',
       }}
     >
       <div
@@ -69,7 +64,7 @@ export default async function Image() {
           Unfortunately, made by Thaw.
         </div>
       </div>
-    </div>,
-    { ...size, fonts: [{ name: 'Schibsted Grotesk', data: regular, weight: 400 }] },
+    </div>
   );
+  return sharePicture({ ground: ink.ground, children: joke });
 }

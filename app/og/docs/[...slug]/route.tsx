@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation';
 import { shareImage } from '@/lib/og';
+import { pageTitle } from '@/lib/releases';
 import { getPageImageUrl } from '@/lib/shared';
+import { sitePages } from '@/lib/site-pages';
 import { source } from '@/lib/source';
 
 export const revalidate = false;
@@ -13,10 +15,11 @@ export async function GET(_req: Request, { params }: RouteContext<'/og/docs/[...
   if (!page) notFound();
 
   return shareImage({
-    title: page.data.title,
+    title: pageTitle(page),
     description: page.data.description,
-    product: page.slugs[0] === 'floe' ? 'floe' : 'thaw',
-    label: 'Docs',
+    tone: page.slugs[0] === 'floe' ? 'floe' : 'thaw',
+    // A release is a page of the changelog, which is not part of the docs.
+    label: (page.slugs[1] === 'changelog' ? sitePages.changelog : sitePages.docs).label,
   });
 }
 

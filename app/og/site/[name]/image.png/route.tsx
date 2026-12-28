@@ -17,7 +17,8 @@ export async function GET(_req: Request, { params }: RouteContext<'/og/site/[nam
   return shareImage({
     title: page.title.replace(/\.$/, ''),
     description: page.shared,
-    ...('product' in page ? { product: page.product } : { withCube: true }),
+    label: 'sharedLabel' in page ? page.sharedLabel : page.label,
+    tone: 'product' in page ? page.product : 'thaw',
   });
 }
 

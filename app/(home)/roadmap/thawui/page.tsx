@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   // One address for the page, whichever domain it was reached on.
   alternates: pageAlternates('/roadmap/thawui', '/roadmap/thawui.md'),
   openGraph: { images: '/og/site/thawuiRoadmap/image.png' },
-  title: 'ThawUI roadmap',
+  title: sitePages.thawuiRoadmap.sharedLabel,
   description: 'The design Thaw and Floe share: what is being built and what has shipped.',
 };
 
