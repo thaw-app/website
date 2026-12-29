@@ -127,13 +127,13 @@ html:root .site-footer[data-product="floe"] .foot-field {
 /* The foot ends on the name: solid letters from one edge of the window to the other, short of
    each by a little, so it leaves the column of the text above. It stands a shade under the
    page's own colour, which runs into that through two shades between them. Thaw's and Floe's
-   is in the letters and the colour it has on the cover, the orange and the cream. */
+   is quiet: halfway between the page's text and that ground. */
 .foot-name:has(.foot-solid) {
   --fade: clamp(7rem, 19vw, 16rem);
   --ground: color-mix(in oklab, var(--color-fd-background) 60%, black);
   --far: color-mix(in oklab, var(--ground) 38%, var(--color-fd-background));
   --near: color-mix(in oklab, var(--ground) 78%, var(--color-fd-background));
-  --letters: #ff681c;
+  --letters: color-mix(in oklab, var(--color-fd-foreground) 50%, var(--ground));
   position: relative;
   isolation: isolate;
   /* The letters come up from under the end of the page (reveal.tsx). */
@@ -148,10 +148,6 @@ html:root .site-footer[data-product="floe"] .foot-field {
     color-mix(in srgb, var(--near) 90%, transparent) calc(var(--fade) * 0.66),
     var(--ground) var(--fade)
   );
-}
-
-.foot-name[data-product="floe"]:has(.foot-solid) {
-  --letters: #f3e3b3;
 }
 
 /* Punkto's foot is the same one in its one colour. It ends on its ink by day and on its paper
@@ -195,33 +191,46 @@ html:root.dark .foot-name[data-product="punkto"]:has(.foot-solid) {
 .foot-name[data-product="punkto"] .foot-halftone {
   color: #fff;
 }
-/* The name's ink goes from one side of what holds it to the other. Set in the letters of the
-   cover, the ink of Thaw is 3.663 of its em wide and starts 0.043 in, and that of Floe is 2.972
-   wide and starts 0.047 in: measured on the page, since a canvas says otherwise. */
+/* What stands at the end goes from one side of what holds it to the other, as tight as Punkto's
+   name is set. */
 .foot-solid {
-  margin-left: -0.043em;
-  padding-bottom: 0.04em;
-  font-size: calc(100cqw / 3.663);
-  font-variation-settings: "YEAR" 1990;
-  line-height: 0.8;
+  font-size: calc(100cqw / var(--wide));
+  letter-spacing: -0.04em;
   white-space: nowrap;
   color: var(--letters);
 }
-.foot-name[data-product="floe"] .foot-solid {
-  margin-left: -0.047em;
-  font-size: calc(100cqw / 2.972);
+/* Thaw's and Floe's is the product's mark and its name beside it, after a foot the owner
+   pointed at: in Figtree Regular, with the mark as tall as a capital and standing on the line.
+   The ink of both is 3.16 of the em wide for Thaw and 2.659 for Floe, measured on the
+   page, and starts 0.045 and 0.018 in. Nothing hangs under the line, so it is only as tall
+   as its letters. */
+.foot-signed {
+  --wide: 3.16;
+  display: flex;
+  align-items: baseline;
+  gap: 0.24em;
+  margin-left: -0.045em;
+  font-weight: 400;
+  line-height: 0.8;
 }
-/* Punkto's is in its own face, in lower case. Set this tight the word's ink is 2.908 of its em
-   wide and starts 0.067 in, and its p hangs 0.05 under a line as tall as the em. */
+.foot-name[data-product="floe"] .foot-signed {
+  --wide: 2.659;
+  margin-left: -0.018em;
+}
+.foot-mark {
+  flex: none;
+  width: 0.7em;
+  height: 0.7em;
+}
+/* Punkto's is its name alone, in its own SemiBold: its ink is 2.908 of its em wide and starts
+   0.067 in, and its p hangs 0.05 under a line as tall as the em. */
 .foot-name[data-product="punkto"] .foot-solid {
+  --wide: 2.908;
   margin-left: -0.067em;
   padding-bottom: 0.05em;
   font-family: var(--font-punkto), var(--font-sans);
-  font-size: calc(100cqw / 2.908);
-  font-variation-settings: normal;
   font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.04em;
 }
 
 /* The icon lit for the page's blue, which swallows the tile's darker reds and oranges. */

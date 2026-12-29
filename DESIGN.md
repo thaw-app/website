@@ -324,13 +324,15 @@ sidebar lists the open tab's pages.
   request. Every link in it is real. The moving type, the conure and the shooting gallery it opens
   were there until December 2026, when the owner moved them to the 404 page.
 - What the cover sets out goes on through the site (December 2026, proposed by the assistant and
-  taken up by the owner). At the very foot of every page is the product's name in the letters of
-  its cover. It is whole (the owner, 25 December 2026: melted, the letters were ugly to end on)
-  and drawn in characters from those letters, as the name was before in thinner ones, which
-  the 404 page still has. The foot ends on the colour the name has on the cover, Thaw's orange
-  and Floe's cream, which the page's colour fades into through two colours of that cover (the
-  violet and pink of Thaw's sky, the greens of Floe's ice), and the characters are in the
-  page's colour. In its season papel picado hangs over it, and at Christmas the snow falls on it. Under the title of every open page is the
+  taken up by the owner). At the very foot of every page is the product's name. Until 28 December 2026 it was
+  in the letters of its cover, drawn in characters, on the orange or the cream the name has
+  there; the 404 page still has the name in characters. That day the owner said he did not
+  like that foot and liked Punkto's a lot, then asked for Punkto's face in it, then for
+  retool.com's foot: so Thaw's and Floe's now ends as Punkto's does, a shade under the page's
+  own colour with the dots drifting behind, and on it the product's mark in one colour
+  (thaw-mark.tsx, floe-mark.tsx) and its name beside it in Figtree Regular, from one edge of
+  the window to the other, in a quiet tone halfway between the page's text and that ground.
+  In its season papel picado hangs over it, and at Christmas the snow falls on it. Under the title of every open page is the
   water of its product's cover, from the waterline down: the same photograph, cut, and Floe's
   let through only as far as its cover lets it. The 404 page has neither: frost is its ground.
 

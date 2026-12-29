@@ -1911,7 +1911,7 @@ test('Punkto’s front page is a design of its own in one colour, under its own 
   ]);
 });
 
-test('the foot of Thaw’s and Floe’s pages ends on the name in solid letters, over the dots', async ({
+test('the foot of Thaw’s and Floe’s pages ends on the product’s mark and its name, over the dots', async ({
   page,
 }) => {
   for (const [path, product, name] of [
@@ -1922,8 +1922,11 @@ test('the foot of Thaw’s and Floe’s pages ends on the name in solid letters,
     const foot = page.locator(`footer.site-footer[data-product="${product}"]`);
     const letters = foot.locator('.foot-name .foot-solid');
     await expect(letters).toHaveText(name);
-    // It is not drawn in characters, as it is on the page that is not there.
+    // It is not drawn in characters, as it is on the page that is not there: the mark is a
+    // drawing in one colour, and the name is in the face of Punkto's.
     await expect(letters.locator('canvas')).toHaveCount(0);
+    await expect(letters.locator('svg.foot-mark')).toHaveCount(1);
+    await expect(letters).toHaveCSS('font-family', /^Figtree/);
     await expect(foot.locator('.foot-name canvas.foot-halftone')).toHaveAttribute(
       'aria-hidden',
       'true',
