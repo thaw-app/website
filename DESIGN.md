@@ -87,7 +87,10 @@ website's trust page) are graphite with an ice-white accent, the owner's ask (De
 the hue chosen here. A section's name is small at the left, what it
 holds is beside it, and space parts it from the next. The docs keep
 their own layout, on the same two grounds: their headings are tabs in the header, and the
-sidebar lists the open tab's pages.
+sidebar lists the open tab's pages. They have no rules either (the owner's ask, 28 December 2026,
+to be as clean as /features): none under the header, none down the "On this page" list, none over
+Next and Previous. A table keeps its rows and a block of code its frame, and orange still marks
+the open page and the heading being read.
 
 ## Structure
 

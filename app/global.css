@@ -279,6 +279,19 @@ kbd,
   background-color: var(--product-tone);
 }
 
+/* The docs have no rules to divide them, as the open pages have none: none under the header,
+   none down the list of a page's headings, where the mark of the one being read stands alone,
+   none under that list's bar on a phone while it is shut, and none over the pages before and
+   after. A table keeps its own. */
+#nd-subnav [data-header-body],
+[data-toc-popover][data-closed] > header {
+  border-bottom: 0;
+}
+
+:is(#nd-toc, .page-toc) [class*="stroke-fd-foreground"] {
+  display: none;
+}
+
 /* The name over a group of pages: the size of the pages under it, and told from them by
    its weight and its colour, never by being smaller than what it names. */
 #nd-sidebar p.inline-flex {
@@ -2475,7 +2488,6 @@ h1.font-display {
 
 #nd-page .\@container.grid {
   margin-top: 1rem;
-  border-top: 1px solid var(--color-fd-border);
   padding-top: 1.5rem;
 }
 
