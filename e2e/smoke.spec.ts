@@ -1434,7 +1434,7 @@ test('the papel picado comes down after November 4, and the drawings come back',
   await expect(page.locator('.papel-picado')).toBeHidden();
   for (const path of ['/', '/floe']) {
     await page.goto(path);
-    await expect(page.locator('.foot-melted')).toBeVisible();
+    await expect(page.locator('.foot-name .foot-solid')).toBeVisible();
     await expect(page.locator('.foot-icon')).toHaveCount(0);
     await expect(page.locator('.papel-picado')).toBeHidden();
     await expect(page.locator('.papel-strip')).toBeHidden();
@@ -1655,7 +1655,7 @@ test('Christmas runs from December 12 to January 6, with snow round each icon th
   ] as const) {
     await page.clock.setFixedTime(at);
     await page.goto('/');
-    await expect(page.locator('.foot-melted')).toBeVisible();
+    await expect(page.locator('.foot-name .foot-solid')).toBeVisible();
     if (on) {
       await expect(root).toHaveAttribute('data-christmas', '');
       await expect(snow).toBeVisible();
@@ -1909,6 +1909,39 @@ test('Punkto’s front page is a design of its own in one colour, under its own 
     'Thaw',
     'Floe',
   ]);
+});
+
+test('the foot of Thaw’s and Floe’s pages ends on the name in solid letters, over the dots', async ({
+  page,
+}) => {
+  for (const [path, product, name] of [
+    ['/faq', 'thaw', 'Thaw'],
+    ['/floe/roadmap', 'floe', 'Floe'],
+  ] as const) {
+    await page.goto(path);
+    const foot = page.locator(`footer.site-footer[data-product="${product}"]`);
+    const letters = foot.locator('.foot-name .foot-solid');
+    await expect(letters).toHaveText(name);
+    // It is not drawn in characters, as it is on the page that is not there.
+    await expect(letters.locator('canvas')).toHaveCount(0);
+    await expect(foot.locator('.foot-name canvas.foot-halftone')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
+    await letters.scrollIntoViewIfNeeded();
+    // Nearly the window wide, and the page is no wider for it.
+    const share = await letters.evaluate((element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      return range.getBoundingClientRect().width / document.documentElement.clientWidth;
+    });
+    expect(share).toBeGreaterThan(0.9);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
+  }
 });
 
 test('Punkto’s text comes in as it is reached and is left as it was written, and stays put for a reader who asked for less motion', async ({

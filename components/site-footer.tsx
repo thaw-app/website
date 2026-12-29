@@ -6,7 +6,7 @@ import { forLinks } from '@/lib/for-pages';
 import { feedUrl } from '@/lib/releases';
 import { changelogUrl, docsRoute, links, type ProductSlug, products, repoUrl } from '@/lib/shared';
 import { AsciiField } from './ascii-field';
-import { AsciiLetters, AsciiName } from './ascii-name';
+import { AsciiName } from './ascii-name';
 import { HalftoneField } from './halftone-field';
 import { IntentLink } from './intent-link';
 import { PapelBanner } from './papel-banner';
@@ -300,11 +300,10 @@ const feet: Record<FootProduct, Foot> = {
 
 /**
  * The foot of every page outside the docs: the product and its numbers, the map of the site, and
- * at the very bottom its name as wide as the page, in the letters of its cover, drawn in
- * characters. It stands on the colour it has on the cover, which the page's own runs into.
- * Over the name there is papel picado in its season, and snow falls on it at Christmas.
- * Punkto's is the same foot with neither: its name is at the bottom in its own letters, solid
- * and in lower case, from one side of the text to the other.
+ * at the very bottom its name, solid, from one edge of the window to the other, over dots that
+ * drift like smoke. Thaw's and Floe's is in the letters and the colour it has on the cover.
+ * Over it there is papel picado in its season, and snow falls on it at Christmas. Punkto's is
+ * the same foot with neither, and its name is in its own letters, in lower case.
  */
 export function SiteFooter({
   product = 'thaw',
@@ -418,11 +417,14 @@ export function SiteFooter({
           <AsciiName product={product} name={name} />
         ) : (
           <>
+            <HalftoneField className="foot-halftone" />
             <div className="in-season">
               <PapelPicado product={product} />
             </div>
             <Snowfall>
-              <AsciiLetters name={name} className={`foot-melted ${letters[product]}`} />
+              <p aria-hidden className={`foot-solid ${letters[product]}`} data-reveal="chars">
+                {name}
+              </p>
             </Snowfall>
           </>
         )}

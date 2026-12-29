@@ -13,6 +13,7 @@ uniform float time;
 uniform float scale;
 uniform float cell;
 uniform float reach;
+uniform vec3 tint;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float soft(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
@@ -28,7 +29,7 @@ void main(){
   float lit=smoothstep(.36,.74,smoke(where*vec2(.002,.0046)*reach));
   float edge=1.1/cell;
   float ink=1.-smoothstep(lit*.54-edge,lit*.54+edge,length(grid-mid));
-  gl_FragColor=vec4(ink*step(.02,lit));
+  gl_FragColor=vec4(tint,1.)*ink*step(.02,lit);
 }`;
 
 // The side of a cell in CSS pixels, how many device pixels are drawn for one at most, and how
@@ -39,10 +40,21 @@ const pace = 0.1;
 // The width the field is drawn for; narrower than this it is seen from further off.
 const wide = 1100;
 
+/** The colour of text at an element as red, green and blue from 0 to 1, however it was written. */
+function textColour(element: Element): [number, number, number] {
+  const context = document.createElement('canvas').getContext('2d');
+  if (!context) return [1, 1, 1];
+  context.fillStyle = getComputedStyle(element).color;
+  context.fillRect(0, 0, 1, 1);
+  const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
+  return [red / 255, green / 255, blue / 255];
+}
+
 /**
- * A field of dots that drifts like smoke, in white, for whatever stands over it to be read
- * against: its colour and how faint it is are its container's to say. It is drawn only while it
- * is on screen, and stays still for a reader who asked for less motion.
+ * A field of dots that drifts like smoke, for whatever stands over it to be read against. The
+ * dots are in the colour text has where the field stands, and how faint it is is its
+ * container's to say. It is drawn only while it is on screen, and stays still for a reader who
+ * asked for less motion.
  */
 export function HalftoneField({ className }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -75,6 +87,7 @@ export function HalftoneField({ className }: { className?: string }) {
     const time = gl.getUniformLocation(program, 'time');
     const scale = gl.getUniformLocation(program, 'scale');
     const reach = gl.getUniformLocation(program, 'reach');
+    gl.uniform3fv(gl.getUniformLocation(program, 'tint'), textColour(canvas));
     gl.uniform1f(gl.getUniformLocation(program, 'cell'), cell);
 
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

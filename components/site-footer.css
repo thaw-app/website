@@ -124,48 +124,22 @@ html:root .site-footer[data-product="floe"] .foot-field {
   margin-inline: 0;
 }
 
-/* The name as on the cover, whole, and drawn in characters from those letters (ascii-name.tsx).
-   Until it is drawn it is the letters themselves, in the page's colour. Its letters reach past
-   its line, over the papel picado that hangs above it in season, so only the drawing takes
-   touches. */
-.foot-melted {
-  position: relative;
-  font-size: 26.5cqw;
-  line-height: 0.8;
-  text-align: center;
-  white-space: nowrap;
-  color: var(--color-fd-background);
-  /* font-variation-settings: "YEAR" 2050; */
-  font-variation-settings: "YEAR" 1990;
-  pointer-events: none;
-}
-
-.foot-melted[data-drawn="true"] {
-  color: transparent;
-}
-
-.foot-melted > canvas {
-  position: absolute;
-  inset: 0;
-  max-width: none;
-  pointer-events: auto;
-}
-
-.foot-name[data-product="floe"] .foot-melted {
-  font-size: 34cqw;
-}
-
-/* The foot ends on the colour of the name on the cover, Thaw's orange and Floe's cream. The
-   page's colour runs into it above the name through two colours of that cover: the violet and
-   the pink of Thaw's sky, and the greens of Floe's ice. */
-.foot-name:has(.foot-melted, .foot-solid) {
+/* The foot ends on the name: solid letters from one edge of the window to the other, short of
+   each by a little, so it leaves the column of the text above. It stands a shade under the
+   page's own colour, which runs into that through two shades between them. Thaw's and Floe's
+   is in the letters and the colour it has on the cover, the orange and the cream. */
+.foot-name:has(.foot-solid) {
   --fade: clamp(7rem, 19vw, 16rem);
-  --ground: #ff681c;
-  --far: rgb(120 70 150);
-  --near: rgb(226 110 150);
+  --ground: color-mix(in oklab, var(--color-fd-background) 60%, black);
+  --far: color-mix(in oklab, var(--ground) 38%, var(--color-fd-background));
+  --near: color-mix(in oklab, var(--ground) 78%, var(--color-fd-background));
+  --letters: #ff681c;
+  position: relative;
+  isolation: isolate;
+  /* The letters come up from under the end of the page (reveal.tsx). */
+  overflow: clip;
   margin: 0;
-  padding: clamp(8rem, 21vw, 18rem) var(--page-inset, 1.5rem) clamp(1.5rem, 4vw, 3.5rem);
-  /* background: linear-gradient(transparent, #ff681c clamp(5rem, 13vw, 11rem)); */
+  padding: clamp(8rem, 21vw, 18rem) clamp(0.75rem, 1.4vw, 1.5rem) clamp(1.5rem, 4vw, 3.5rem);
   background: linear-gradient(
     in oklab,
     transparent,
@@ -176,16 +150,13 @@ html:root .site-footer[data-product="floe"] .foot-field {
   );
 }
 
-.foot-name[data-product="floe"]:has(.foot-melted) {
-  --ground: #f3e3b3;
-  --far: rgb(58 128 110);
-  --near: rgb(169 209 191);
+.foot-name[data-product="floe"]:has(.foot-solid) {
+  --letters: #f3e3b3;
 }
 
 /* Punkto's foot is the same one in its one colour. It ends on its ink by day and on its paper
-   by night, and the page's colour runs into that through two greys between them. By day the
-   foot above goes down a shade and no more, and its grey is deeper, so its small print is
-   never grey on grey. */
+   by night. By day the foot above goes down a shade and no more, and its grey is deeper, so
+   its small print is never grey on grey. */
 .site-footer[data-product="punkto"] {
   --font-display: var(--font-punkto), var(--font-sans);
 }
@@ -199,72 +170,59 @@ html:root:not(.dark) .site-footer[data-product="punkto"] {
 }
 .foot-name[data-product="punkto"]:has(.foot-solid) {
   --ground: var(--color-fd-primary);
-  --far: color-mix(in oklab, var(--ground) 38%, var(--color-fd-background));
-  --near: color-mix(in oklab, var(--ground) 78%, var(--color-fd-background));
+  --letters: var(--color-fd-background);
 }
 /* By night the name stays on the dark, a shade under the page's own, in the page's paper: the
    owner asked that the foot not end on white. */
 html:root.dark .foot-name[data-product="punkto"]:has(.foot-solid) {
   --ground: color-mix(in oklab, var(--color-fd-background) 60%, black);
-}
-html:root.dark .foot-name[data-product="punkto"] .foot-solid {
-  color: var(--color-fd-primary);
+  --letters: var(--color-fd-primary);
 }
 /* Behind the name, dots that drift like smoke (halftone-field.tsx), after a foot the owner
    pointed at: in the letters' own colour but faint, so the name is read over them, and coming
-   in from nothing under the rule above. */
-.foot-name[data-product="punkto"] {
-  position: relative;
-  isolation: isolate;
-  /* The letters come up from under the end of the page (reveal.tsx). */
-  overflow: clip;
-  /* The owner asked for larger letters: the name leaves the column of the text above and runs
-     from one edge of the window to the other, short of each by a little. */
-  padding-inline: clamp(0.75rem, 1.4vw, 1.5rem);
-}
+   in from nothing under the rule above. Punkto's are white. */
 .foot-halftone {
   position: absolute;
   inset: 0;
   z-index: -1;
   width: 100%;
   height: 100%;
+  color: var(--letters);
   opacity: 0.3;
   pointer-events: none;
   mask-image: linear-gradient(transparent, #000 var(--fade));
 }
-/* Its name is not drawn in characters: solid letters of its own face, in lower case, whose ink
-   goes from one side of what holds it to the other. Set this tight the word's ink is 2.908 of
-   its em wide and starts 0.067 in, and its p hangs 0.05 under a line as tall as the em. */
+.foot-name[data-product="punkto"] .foot-halftone {
+  color: #fff;
+}
+/* The name's ink goes from one side of what holds it to the other. Set in the letters of the
+   cover, the ink of Thaw is 3.663 of its em wide and starts 0.043 in, and that of Floe is 2.972
+   wide and starts 0.047 in: measured on the page, since a canvas says otherwise. */
 .foot-solid {
+  margin-left: -0.043em;
+  padding-bottom: 0.04em;
+  font-size: calc(100cqw / 3.663);
+  font-variation-settings: "YEAR" 1990;
+  line-height: 0.8;
+  white-space: nowrap;
+  color: var(--letters);
+}
+.foot-name[data-product="floe"] .foot-solid {
+  margin-left: -0.047em;
+  font-size: calc(100cqw / 2.972);
+}
+/* Punkto's is in its own face, in lower case. Set this tight the word's ink is 2.908 of its em
+   wide and starts 0.067 in, and its p hangs 0.05 under a line as tall as the em. */
+.foot-name[data-product="punkto"] .foot-solid {
   margin-left: -0.067em;
   padding-bottom: 0.05em;
   font-family: var(--font-punkto), var(--font-sans);
   font-size: calc(100cqw / 2.908);
+  font-variation-settings: normal;
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.04em;
-  white-space: nowrap;
-  color: var(--color-fd-background);
 }
-
-/* Until December 2026 the name was melted: it melted as it came into view, where the browser
-   could, and the page ended on the far end of the letters' axis.
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .foot-melted {
-      animation: foot-melt linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 100%;
-    }
-
-    @keyframes foot-melt {
-      from {
-        font-variation-settings: "YEAR" 1990;
-      }
-    }
-  }
-}
-*/
 
 /* The icon lit for the page's blue, which swallows the tile's darker reds and oranges. */
 html:root .site-footer .foot-name .ascii-cube:not(.ascii-floe) {
@@ -308,22 +266,4 @@ html:root .site-footer .foot-name .ascii-cube.ascii-floe {
       }
     }
   }
-}
-
-/* The name in characters, in the page's colour on the foot's: four depths of it. */
-html:root .site-footer .foot-name .foot-melted .ascii-cube.ascii-cube {
-  --cube-floor: 0.85;
-  --cube-fill-top: initial;
-  --cube-fill-bottom: initial;
-  --cube-1: rgb(0 26 54 / 0.62);
-  --cube-2: rgb(0 26 54 / 0.78);
-  --cube-3: rgb(0 26 54 / 0.9);
-  --cube-4: #001a36;
-}
-
-html:root .site-footer .foot-name[data-product="floe"] .foot-melted .ascii-cube.ascii-cube {
-  --cube-1: rgb(0 40 34 / 0.62);
-  --cube-2: rgb(0 40 34 / 0.78);
-  --cube-3: rgb(0 40 34 / 0.9);
-  --cube-4: #002822;
 }
