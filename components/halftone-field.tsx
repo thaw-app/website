@@ -36,7 +36,7 @@ void main(){
 // much of a second of the field passes in a second.
 const cell = 7;
 const sharpest = 1.5;
-const pace = 0.1;
+const pace = 0.4;
 // The width the field is drawn for; narrower than this it is seen from further off.
 const wide = 1100;
 

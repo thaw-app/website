@@ -17,7 +17,6 @@
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.6.0",
-    "@paper-design/shaders-react": "^0.0.84",
     "cobe": "2.2.1",
     "fumadocs-core": "17.0.7",
     "fumadocs-mdx": "16.1.4",

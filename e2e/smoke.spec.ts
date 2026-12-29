@@ -1410,32 +1410,23 @@ test('Floe’s pages are under Floe’s own header', async ({ page, isMobile }) 
 // The papel picado is up through November 4, 2026, so these say when they are looking.
 const inSeason = new Date(2026, 10, 2, 12);
 
-test('the papel picado comes down after November 4, and the drawings come back', async ({
-  page,
-}) => {
+test('the papel picado comes down after November 4, and the name comes back', async ({ page }) => {
   const fetched: string[] = [];
   page.on('request', (request) => {
     if (request.url().includes('/papel-picado/')) fetched.push(request.url());
   });
   // The last minute of the 4th, and the first of the 5th.
   await page.clock.setFixedTime(new Date(2026, 10, 4, 23, 59));
-  // The icon in characters is at the foot of the page that is not there, and nowhere else.
-  await page.goto('/no-such-page');
-  await expect(page.locator('.papel-picado')).toBeVisible();
-  await expect(page.locator('.foot-icon canvas.ascii-cube')).toBeHidden();
   await page.goto('/');
   await expect(page.locator('.papel-picado')).toBeVisible();
   await page.waitForLoadState('networkidle');
   await page.clock.setFixedTime(new Date(2026, 10, 5, 0, 1));
   await page.goto('about:blank');
   fetched.length = 0;
-  await page.goto('/no-such-page');
-  await expect(page.locator('.foot-icon canvas.ascii-cube')).toBeVisible();
-  await expect(page.locator('.papel-picado')).toBeHidden();
-  for (const path of ['/', '/floe']) {
+  // The page that is not there ends on the same foot as the rest.
+  for (const path of ['/', '/floe', '/no-such-page']) {
     await page.goto(path);
     await expect(page.locator('.foot-name .foot-solid')).toBeVisible();
-    await expect(page.locator('.foot-icon')).toHaveCount(0);
     await expect(page.locator('.papel-picado')).toBeHidden();
     await expect(page.locator('.papel-strip')).toBeHidden();
     await expect(page.locator('.papel-banner')).toBeHidden();
@@ -1641,7 +1632,7 @@ test('each product’s page has its own name in the tab, no news over it, and sa
   }
 });
 
-test('Christmas runs from December 12 to January 6, with snow round each icon that takes no clicks', async ({
+test('Christmas runs from December 12 to January 6, with snow round each name that takes no clicks', async ({
   page,
 }) => {
   const root = page.locator('html');
@@ -1673,13 +1664,13 @@ test('Christmas runs from December 12 to January 6, with snow round each icon th
     .locator('meta[name="theme-color"]')
     .evaluateAll((metas) => metas.map((meta) => meta.getAttribute('content')));
   expect(bars.slice(0, 2).sort()).toEqual(['#0a120e', '#fcfaf5']);
-  // The snow lies over the icon, and a point on the icon is still the icon's.
-  await page.goto('/no-such-page?season=christmas');
-  await page.locator('.foot-icon canvas.ascii-cube').scrollIntoViewIfNeeded();
-  const box = await page.locator('.foot-icon canvas.ascii-cube').boundingBox();
-  if (!box) throw new Error('no icon');
+  // The snow lies over the name, and a point on the name is still the name's.
+  const signed = page.locator('.foot-name .foot-signed');
+  await signed.scrollIntoViewIfNeeded();
+  const box = await signed.boundingBox();
+  if (!box) throw new Error('no name');
   const hit = await page.evaluate(
-    ([x, y]) => document.elementFromPoint(x, y)?.classList.contains('ascii-cube'),
+    ([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('.foot-signed')),
     [box.x + box.width / 2, box.y + box.height / 2],
   );
   expect(hit).toBe(true);
@@ -1886,17 +1877,20 @@ test('Punkto’s front page is a design of its own in one colour, under its own 
   const letters = await name.evaluate((element) => {
     const range = document.createRange();
     range.selectNodeContents(element);
+    const ink = range.getBoundingClientRect();
+    const wide = document.documentElement.clientWidth;
     return {
       family: getComputedStyle(element).fontFamily,
-      short: element.getBoundingClientRect().right - range.getBoundingClientRect().right,
-      share: range.getBoundingClientRect().width / document.documentElement.clientWidth,
+      off: Math.abs(ink.left + ink.width / 2 - wide / 2) / wide,
+      share: ink.width / wide,
     };
   });
   expect(letters.family).toMatch(/^Figtree/);
-  expect(Math.abs(letters.short)).toBeLessThan(4);
-  // It is larger than the column of text above it: nearly the window wide.
-  expect(letters.share).toBeGreaterThan(0.9);
-  expect(letters.share).toBeLessThanOrEqual(1);
+  // In the middle, as Thaw's and Floe's are: about three fifths of a wide window, and nearly
+  // all of a phone's.
+  expect(letters.off).toBeLessThan(0.02);
+  expect(letters.share).toBeGreaterThan(isMobile ? 0.8 : 0.45);
+  expect(letters.share).toBeLessThan(isMobile ? 1 : 0.7);
   test.skip(isMobile, 'the header folds its links away on a phone');
   const header = page.locator('header').first();
   await expect(header.getByRole('link', { name: 'Punkto, home' })).toHaveAttribute(
@@ -1913,6 +1907,7 @@ test('Punkto’s front page is a design of its own in one colour, under its own 
 
 test('the foot of Thaw’s and Floe’s pages ends on the product’s mark and its name, over the dots', async ({
   page,
+  isMobile,
 }) => {
   for (const [path, product, name] of [
     ['/faq', 'thaw', 'Thaw'],
@@ -1922,8 +1917,8 @@ test('the foot of Thaw’s and Floe’s pages ends on the product’s mark and i
     const foot = page.locator(`footer.site-footer[data-product="${product}"]`);
     const letters = foot.locator('.foot-name .foot-solid');
     await expect(letters).toHaveText(name);
-    // It is not drawn in characters, as it is on the page that is not there: the mark is a
-    // drawing in one colour, and the name is in the face of Punkto's.
+    // It is not drawn in characters: the mark is a drawing in one colour, and the name is in
+    // the face of Punkto's.
     await expect(letters.locator('canvas')).toHaveCount(0);
     await expect(letters.locator('svg.foot-mark')).toHaveCount(1);
     await expect(letters).toHaveCSS('font-family', /^Figtree/);
@@ -1932,13 +1927,19 @@ test('the foot of Thaw’s and Floe’s pages ends on the product’s mark and i
       'true',
     );
     await letters.scrollIntoViewIfNeeded();
-    // Nearly the window wide, and the page is no wider for it.
-    const share = await letters.evaluate((element) => {
+    // In the middle, about two thirds of a wide window at most and nearly all of a phone's,
+    // and the page is no wider for it.
+    const { share, off } = await letters.evaluate((element) => {
       const range = document.createRange();
       range.selectNodeContents(element);
-      return range.getBoundingClientRect().width / document.documentElement.clientWidth;
+      const ink = range.getBoundingClientRect();
+      const wide = document.documentElement.clientWidth;
+      return { share: ink.width / wide, off: Math.abs(ink.left + ink.width / 2 - wide / 2) / wide };
     });
-    expect(share).toBeGreaterThan(0.9);
+    expect(off).toBeLessThan(0.02);
+    if (isMobile) expect(share).toBeGreaterThan(0.8);
+    else expect(share).toBeGreaterThan(0.45);
+    if (!isMobile) expect(share).toBeLessThan(0.7);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
@@ -2359,8 +2360,12 @@ test('the page that is not there has the wordmark and one conure, and other page
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'There is no page at this address.',
   );
-  await expect(page.locator('.footer-art canvas.footer-wordmark')).toBeVisible();
+  await expect(page.locator('.footer-art svg.footer-wordmark')).toBeVisible();
   await expect(page.locator('.footer-conure')).toHaveCount(1);
+  // Nothing on it is drawn in characters: the words are type, and it ends on the foot the
+  // other pages have.
+  await expect(page.locator('.footer-art canvas.footer-wordmark')).toHaveCount(0);
+  await expect(page.locator('.foot-name .foot-signed')).toHaveText('Thaw');
   for (const path of ['/', '/faq', '/floe']) {
     await page.goto(path);
     await expect(page.locator('footer').last()).toBeVisible();

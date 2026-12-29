@@ -5,8 +5,6 @@ import floeCommunity from '@/lib/floe-community.json';
 import { forLinks } from '@/lib/for-pages';
 import { feedUrl } from '@/lib/releases';
 import { changelogUrl, docsRoute, links, type ProductSlug, products, repoUrl } from '@/lib/shared';
-import { AsciiField } from './ascii-field';
-import { AsciiName } from './ascii-name';
 import { FloeMark } from './floe-mark';
 import { HalftoneField } from './halftone-field';
 import { IntentLink } from './intent-link';
@@ -16,14 +14,14 @@ import { Snowfall } from './snowfall';
 import { ThawMark } from './thaw-mark';
 import './site-footer.css';
 
-// The name at the end of Thaw's and Floe's pages is in Figtree, the face of Punkto's, in its
-// regular weight (punkto-frame.tsx gives Punkto its own, SemiBold). It is at the foot of a
-// page, so it is not fetched ahead of it.
+// The name at the end of Thaw's and Floe's pages is in Figtree SemiBold, the face and the weight
+// of Punkto's (punkto-frame.tsx loads Punkto's own). It is at the foot of a page, so it is not
+// fetched ahead of it.
 const marks = { thaw: ThawMark, floe: FloeMark };
 
 const nameLetters = Figtree({
   subsets: ['latin'],
-  weight: '400',
+  weight: '600',
   display: 'block',
   preload: false,
   adjustFontFallback: false,
@@ -296,20 +294,13 @@ const feet: Record<FootProduct, Foot> = {
 
 /**
  * The foot of every page outside the docs: the product and its numbers, the map of the site, and
- * at the very bottom its name, solid, from one edge of the window to the other, over dots that
- * drift like smoke. Thaw's and Floe's is signed as a company signs its page: the product's
- * mark in one colour and its name beside it, quiet, in the regular weight of Punkto's face.
- * Over it there is papel picado in its season, and snow falls on it at Christmas. Punkto's is
- * the same foot with neither: its name alone, heavier and in lower case.
+ * at the very bottom its name, solid and centred, about three fifths of a wide window and the
+ * whole of a narrow one, over dots that drift like smoke. Thaw's and Floe's is signed as a
+ * company signs its page: the product's mark in one colour and its name beside it, quiet, in
+ * lower case and in Punkto's face. Over it there is papel picado in its season, and snow falls
+ * on it at Christmas. Punkto's is the same foot with neither, and its name alone.
  */
-export function SiteFooter({
-  product = 'thaw',
-  drawn,
-}: {
-  product?: FootProduct;
-  /** The name and the icon in characters, as the foot was before: for the not-found page. */
-  drawn?: boolean;
-}) {
+export function SiteFooter({ product = 'thaw' }: { product?: FootProduct }) {
   const {
     name,
     about,
@@ -323,7 +314,6 @@ export function SiteFooter({
   const Mark = product === 'punkto' ? null : marks[product];
   return (
     <footer className="site-footer" data-product={product}>
-      {drawn && product !== 'punkto' && <AsciiField />}
       {product !== 'punkto' && <PapelBanner />}
       <div className="flex flex-col justify-between gap-x-16 gap-y-14 px-(--page-inset,1.5rem) pt-20 lg:pt-28 xl:flex-row">
         <div className="flex flex-col items-start gap-5">
@@ -411,8 +401,6 @@ export function SiteFooter({
               punkto
             </p>
           </>
-        ) : drawn ? (
-          <AsciiName product={product} name={name} />
         ) : (
           <>
             <HalftoneField className="foot-halftone" />
@@ -420,13 +408,9 @@ export function SiteFooter({
               <PapelPicado product={product} />
             </div>
             <Snowfall>
-              <p
-                aria-hidden
-                className={`foot-solid foot-signed ${nameLetters.className}`}
-                data-reveal="rise"
-              >
-                {Mark && <Mark className="foot-mark" />}
-                {name}
+              <p aria-hidden className={`foot-solid foot-signed ${nameLetters.className}`}>
+                {Mark && <Mark className="foot-mark" data-reveal="rise" />}
+                <span data-reveal="chars">{name}</span>
               </p>
             </Snowfall>
           </>

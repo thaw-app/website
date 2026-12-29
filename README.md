@@ -180,7 +180,7 @@ Three things are kept off a page's first load, since most visits never need them
 
 - The search box and its code, fetched when it is first opened or a search button is
   pointed at (`components/providers.tsx`).
-- The moving wordmark and the conure of the 404 page, fetched after it, since the root not-found
+- The wordmark and the conure of the 404 page, fetched after it, since the root not-found
   is in every route's first load (`components/footer-art.tsx`).
 - The code font and the badge's serif, which are not preloaded (`app/layout.tsx`,
   `app/(home)/page.tsx`).

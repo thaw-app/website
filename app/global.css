@@ -300,11 +300,6 @@ kbd,
   color: var(--color-fd-foreground);
 }
 
-/*
- * The ASCII cube's four tones, faintest to boldest, all taken from the logo:
- * its deep, mid and light orange and the cream of the cube's edges. On a
- * light page the order runs the other way so the bold characters stay bold.
- */
 :root {
   /* A country with people in it, on a community page's map: Thaw's orange, and Floe's blue
      on Floe's. */
@@ -484,122 +479,6 @@ kbd,
   --product-ink: #5cc98a;
   --world-lit: #5cc98a;
   --release-2: #f2c14e;
-}
-
-.ascii-cube {
-  --cube-1: #f08a1c;
-  --cube-2: #d96c0c;
-  --cube-3: #a84407;
-  --cube-4: #6f2a04;
-  /* On a light page a faint character reads as white, so none is drawn fainter than this. */
-  --cube-floor: 0.9;
-  /* The fill of Thaw 3's light app icon (AppIcon.icon: 1 .76 .2 to .82 .42 .025), two
-     steps deeper: thin characters read lighter than a solid fill of the same colour. */
-  --cube-fill-top: #ee9a12;
-  --cube-fill-bottom: #a94a05;
-}
-
-/* On a dark page the tile is drawn dark and its lines lit, as the dark app icon is. The tile's
-   faint characters are just bright enough that its rounded square reads against the page. */
-.dark .ascii-cube {
-  --cube-floor: 0.55;
-  --cube-fill-top: initial;
-  --cube-fill-bottom: initial;
-  --cube-1: #b4490b;
-  --cube-2: #c96817;
-  --cube-3: #fa9a2a;
-  --cube-4: #ffde81;
-}
-
-/* Floe's icon in the same characters, in its own blues: on a light page the tile filled in
-   as the app's icon is, and on a dark one the ice drawn pale on deep blue. */
-.ascii-cube.ascii-floe {
-  --cube-1: #3d7df0;
-  --cube-2: #1560e8;
-  --cube-3: #0b4fd8;
-  --cube-4: #072f86;
-  --cube-fill-top: #2f7ff0;
-  --cube-fill-bottom: #0a3a9c;
-}
-
-.dark .ascii-cube.ascii-floe {
-  --cube-fill-top: initial;
-  --cube-fill-bottom: initial;
-  --cube-1: #0a3a9c;
-  --cube-2: #1560e8;
-  --cube-3: #4f93ff;
-  --cube-4: #c4e0ff;
-}
-
-/* The sunset week (lib/season.ts), from grabient.com's GTA 6 gradients: Thaw's cube pink down to
-   violet on a light page and deep violet up to peach on a dark one, and Floe's floe the reef. */
-:root[data-vice] .ascii-cube {
-  --cube-1: #f677b0;
-  --cube-2: #d55df0;
-  --cube-3: #aa46ff;
-  --cube-4: #7927ec;
-  --cube-fill-top: #f677b0;
-  --cube-fill-bottom: #7927ec;
-}
-:root[data-vice].dark .ascii-cube {
-  --cube-fill-top: initial;
-  --cube-fill-bottom: initial;
-  --cube-1: #4d0baa;
-  --cube-2: #aa46ff;
-  --cube-3: #f677b0;
-  --cube-4: #ffc193;
-}
-:root[data-vice] .ascii-cube.ascii-floe {
-  --cube-1: #41b7d1;
-  --cube-2: #0f99b3;
-  --cube-3: #0087a2;
-  --cube-4: #00537e;
-  --cube-fill-top: #41b7d1;
-  --cube-fill-bottom: #00537e;
-}
-:root[data-vice].dark .ascii-cube.ascii-floe {
-  --cube-fill-top: initial;
-  --cube-fill-bottom: initial;
-  --cube-1: #19406b;
-  --cube-2: #0087a2;
-  --cube-3: #41b7d1;
-  --cube-4: #d4edf9;
-}
-
-/* Christmas (lib/season.ts): Thaw's cube a red bauble, filled on a light page and on a dark one
-   deep red up to gold where its lines catch the light; Floe's floe a pine, with snow on it at
-   night. */
-:root[data-christmas] .ascii-cube {
-  --cube-1: #f05a5f;
-  --cube-2: #d23a40;
-  --cube-3: #a8232a;
-  --cube-4: #6e1016;
-  --cube-fill-top: #e5484d;
-  --cube-fill-bottom: #8e1418;
-}
-:root[data-christmas].dark .ascii-cube {
-  --cube-fill-top: initial;
-  --cube-fill-bottom: initial;
-  --cube-1: #b8262e;
-  --cube-2: #d9343b;
-  --cube-3: #ff6b6b;
-  --cube-4: #ffd98a;
-}
-:root[data-christmas] .ascii-cube.ascii-floe {
-  --cube-1: #3fae6a;
-  --cube-2: #1f8a4c;
-  --cube-3: #146536;
-  --cube-4: #0b3d22;
-  --cube-fill-top: #2f9e5e;
-  --cube-fill-bottom: #0c4a2a;
-}
-:root[data-christmas].dark .ascii-cube.ascii-floe {
-  --cube-fill-top: initial;
-  --cube-fill-bottom: initial;
-  --cube-1: #0b3d22;
-  --cube-2: #1f8a4c;
-  --cube-3: #5cc98a;
-  --cube-4: #e6f7ec;
 }
 
 /* The snow over either icon (components/snowfall.tsx): a deep blue-grey and a little heavier on
@@ -1482,9 +1361,10 @@ html > body[data-scroll-locked] {
   height: calc(24vw + 5rem);
 }
 
-/* On the blue by day the gradient's deep colours are too near the ground to be read. */
-html:not(.dark) .footer-light {
-  filter: brightness(1.4);
+/* The words under the conure, in a quiet tone of the page, so the bird is the one colour on it. */
+.footer-wordmark,
+.footer-cover {
+  fill: color-mix(in oklab, var(--color-fd-foreground) 36%, var(--color-fd-background));
 }
 
 /* The conure on the wordmark: 24 pixels by 22, the top two for a hat, drawn large with hard edges.
