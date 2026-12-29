@@ -8,9 +8,9 @@ import { inChristmas } from '@/lib/season';
 const Snow = dynamic(() => import('./snow').then((module) => module.Snow), { ssr: false });
 
 /**
- * At Christmas (lib/season.ts), snow falls round a product's icon, in characters as the icon is
- * drawn. Out of season it is the icon alone: the snow (components/snow.tsx) is not loaded or
- * run. A flake the pointer comes near melts, as frost does on the not-found page.
+ * At Christmas (lib/season.ts), snow falls round a product's mark and name, in characters.
+ * Out of season it is the mark and name alone: the snow (components/snow.tsx) is not loaded or
+ * run. A flake the pointer comes near melts.
  */
 export function Snowfall({ children }: { children: ReactNode }) {
   const [season, setSeason] = useState(false);

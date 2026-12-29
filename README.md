@@ -180,7 +180,7 @@ Three things are kept off a page's first load, since most visits never need them
 
 - The search box and its code, fetched when it is first opened or a search button is
   pointed at (`components/providers.tsx`).
-- The moving wordmark and the conure of the 404 page, fetched after it, since the root not-found
+- The wordmark and the conure of the 404 page, fetched after it, since the root not-found
   is in every route's first load (`components/footer-art.tsx`).
 - The code font and the badge's serif, which are not preloaded (`app/layout.tsx`,
   `app/(home)/page.tsx`).
@@ -221,9 +221,10 @@ Code is set in Fragment Mono. It
 and Schibsted Grotesk are under the SIL Open Font License. `next/font` fetches them when the site is built and serves them
 from the site itself, so no visitor's browser calls Google.
 
-The pictures a shared link shows (`lib/og.tsx`) are drawn at build time and
-cannot use those, so two static weights of Schibsted Grotesk are kept in
-`assets/fonts/` with their licence.
+The pictures a shared link shows (`lib/og.tsx`) are drawn at build time, in the font the
+site is set in. They cannot read WOFF2, so the Innovator Grotesk files are decompressed in
+memory (`woff2-encoder`) and never written anywhere. A build without them uses the two
+static weights of Schibsted Grotesk kept in `assets/fonts/` with their licence.
 
 ## Adding a page
 

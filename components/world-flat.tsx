@@ -30,8 +30,7 @@ export function WorldFlat({
   const id = `map${useId().replace(/[^\w-]/g, '')}`;
   const most = Math.max(1, ...countries.map((country) => country.people));
 
-  // The dots near a mouse or pen brighten, as the cube's characters do near the pointer
-  // (components/ascii-cube.tsx). A finger drags the page, so it is left out.
+  // The dots near a mouse or pen brighten. A finger drags the page, so it is left out.
   const follow = (event: PointerEvent<SVGSVGElement>) => {
     const lens = lensRef.current;
     const matrix = event.currentTarget.getScreenCTM()?.inverse();

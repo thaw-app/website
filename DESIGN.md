@@ -12,10 +12,12 @@ launcher, as a second product. One domain: a home page, and docs for both.
 
 ## Identity
 
-- **The cube.** Thaw's icon is an ice cube. It is drawn in
-  text characters, in the logo's own colours, beside the name set as wide as the page. It was the
-  home page's showpiece, then stood at the foot of every page, until December 2026; it is now at
-  the foot of the 404 page alone.
+- **The cube.** Thaw's icon is an ice cube. It was drawn in
+  text characters, in the logo's own colours, beside the name set as wide as the page: the
+  home page's showpiece, then at the foot of every page until December 2026, then at the foot
+  of the 404 page alone. On 28 December 2026 the owner had the characters taken off that page
+  too, as out of keeping with the rest of the site. The cube is now the icon itself and the
+  mark in one colour at the foot of a page.
 - **Colour.** Thaw is the orange of its icon, Floe the blue of its own. Those
   two, on neutral ground. No other hues. One exception, at the owner's
   request: the bars under the Verified values are the gold and green of the
@@ -43,9 +45,10 @@ launcher, as a second product. One domain: a home page, and docs for both.
 
 Two things carry the identity, and the rest stays quiet around them.
 
-- **Type as picture.** At the page for an address that is no page, the cube drawn in characters in
-  the footer and "thaw & floe" drawn the same way, each name in its
-  product's colour, where a conure comes by. It is the owner's own bird, drawn from photographs,
+- **Type as picture.** At the page for an address that is no page, "thaw & floe" in the site's
+  own type, in one quiet tone of the page, where a conure comes by: the bird is the one colour
+  there. Until 28 December 2026 the words were drawn in characters, each name in its product's
+  colour, as was the cube in the footer, and frost in characters lay behind the title. It is the owner's own bird, drawn from photographs,
   and it has things to do: it sidles along a letter, eats pieces out of the
   ampersand, climbs down it, looks at a pointer that comes near, and bobs its
   head at whoever is watching before it goes.
@@ -87,7 +90,10 @@ website's trust page) are graphite with an ice-white accent, the owner's ask (De
 the hue chosen here. A section's name is small at the left, what it
 holds is beside it, and space parts it from the next. The docs keep
 their own layout, on the same two grounds: their headings are tabs in the header, and the
-sidebar lists the open tab's pages.
+sidebar lists the open tab's pages. They have no rules either (the owner's ask, 28 December 2026,
+to be as clean as /features): none under the header, none down the "On this page" list, none over
+Next and Previous. A table keeps its rows and a block of code its frame, and orange still marks
+the open page and the heading being read.
 
 ## Structure
 
@@ -284,19 +290,17 @@ sidebar lists the open tab's pages.
   the browser, so it comes down without a build, and the pages then look as they did.
 - November 17 to 26, 2026, the run-up to GTA VI on the 19th and its first week, is a sunset. Dark
   mode goes from black to the deep violet-black of the game's own site and light mode to blush
-  paper, both with a pink accent (reef blue on Floe's pages). The cube turns pink and violet, the
-  floe the sea's teal, the type on the 404 page takes the same colours, and the conure
-  wears shades. It borrows the game's colours and nothing of Rockstar's own: no logo, lettering,
+  paper, both with a pink accent (reef blue on Floe's pages). The conure
+  wears shades. Until 28 December 2026 the cube and the floe in characters and the type on the
+  404 page took its colours too. It borrows the game's colours and nothing of Rockstar's own: no logo, lettering,
   art or characters. The same file decides it, and `?season=vice` shows it on any day.
 - December 12, 2026 to January 6, 2027, Guadalupe to Reyes, is Christmas. Light mode goes to warm
   snow-white paper with pine ink and dark mode to a pine night, Thaw's accent holly red and
-  Floe's pine, with gold at night for a release's number. The cube is a red bauble, gold where its
-  lines catch the light at night, and the floe a pine. Snow falls round each icon in the cube's
-  own characters and melts where the pointer goes, the type on the 404 page takes red,
-  green and gold, and the conure wears a Santa hat. The same file decides it, and
+  Floe's pine, with gold at night for a release's number. Snow falls round the name at the foot of a page, in
+  characters, and melts where the pointer goes, and the conure wears a Santa hat. Until 28
+  December 2026 the cube in characters was a red bauble and the floe a pine, and the type on
+  the 404 page took red, green and gold. The same file decides it, and
   `?season=christmas` shows it on any day.
-- In light mode the cube is drawn solid, in the logo's oranges: faint
-  characters on a light page read as white.
 
 - On Floe's page each feature is a scene, as on Thaw's (26 December 2026, in place of six short
   texts in three columns with no pictures of the app): three are numbered and three share a row.
@@ -324,15 +328,25 @@ sidebar lists the open tab's pages.
   request. Every link in it is real. The moving type, the conure and the shooting gallery it opens
   were there until December 2026, when the owner moved them to the 404 page.
 - What the cover sets out goes on through the site (December 2026, proposed by the assistant and
-  taken up by the owner). At the very foot of every page is the product's name in the letters of
-  its cover. It is whole (the owner, 25 December 2026: melted, the letters were ugly to end on)
-  and drawn in characters from those letters, as the name was before in thinner ones, which
-  the 404 page still has. The foot ends on the colour the name has on the cover, Thaw's orange
-  and Floe's cream, which the page's colour fades into through two colours of that cover (the
-  violet and pink of Thaw's sky, the greens of Floe's ice), and the characters are in the
-  page's colour. In its season papel picado hangs over it, and at Christmas the snow falls on it. Under the title of every open page is the
+  taken up by the owner). At the very foot of every page is the product's name. Until 28 December 2026 it was
+  in the letters of its cover, drawn in characters, on the orange or the cream the name has
+  there; the 404 page kept the name in characters a few hours longer. That day the owner said he did not
+  like that foot and liked Punkto's a lot, then asked for Punkto's face in it, then for
+  retool.com's foot: so Thaw's and Floe's now ends as Punkto's does, a shade under the page's
+  own colour with the dots drifting behind, and on it the product's mark in one colour
+  (thaw-mark.tsx, floe-mark.tsx) and its name beside it in lower case and in Figtree SemiBold, as Punkto's is (Figtree Regular with
+  a capital at first, until the owner asked for this), in a quiet tone halfway between the page's text and
+  that ground. It ran from one edge of the window to the other for a few hours; the owner then
+  asked for it smaller and in the middle, at the size of retool.com's, so on a wide window
+  Thaw's is about three fifths of the width and Floe's the same height, and on a phone it
+  still fills the width. Punkto's was then cut to the same size and room, so the three feet are
+  one: the letters come in one after another, and the dots behind move four times as fast as
+  at first, when their drift was too slow to be seen.
+  The name stands 3.5 to 7rem under the small print: the owner found the 8 to 18rem it had at
+  first too much.
+  In its season papel picado hangs over it, and at Christmas the snow falls on it. Under the title of every open page is the
   water of its product's cover, from the waterline down: the same photograph, cut, and Floe's
-  let through only as far as its cover lets it. The 404 page has neither: frost is its ground.
+  let through only as far as its cover lets it. The 404 page has neither.
 
 - Punkto's page (/punkto) is a design of its own, in one colour, since 27 December 2026. Until
   then it stood outside the frame, one column after rene.mx and fx.sh; the owner asked for a

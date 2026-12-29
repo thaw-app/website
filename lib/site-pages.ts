@@ -13,7 +13,7 @@ export const sitePages = {
     label: 'Floe',
     title: 'The open source launcher for macOS.',
     shared: 'One hotkey, one search, and Raycast extensions, unmodified. Free under AGPL-3.0.',
-    // Its picture carries Floe's own icon and colour, and no cube, which is Thaw's.
+    // Its picture is Floe's own: its green and its icon.
     product: 'floe' as const,
   },
   floeRoadmap: {
@@ -45,8 +45,22 @@ export const sitePages = {
     title: 'Every release of Thaw.',
     shared: 'What is new and what was fixed in each release, newest first.',
   },
+  floeChangelog: {
+    label: 'Changelog',
+    title: 'Every release of Floe.',
+    shared: 'What is new and what was fixed in each release, newest first.',
+    product: 'floe' as const,
+  },
+  punktoChangelog: {
+    label: 'Changelog',
+    title: 'Every release of Punkto.',
+    shared: 'What changed in each Punkto release.',
+    product: 'punkto' as const,
+  },
   thawuiRoadmap: {
     label: 'Roadmap',
+    // Its picture has no header to say whose roadmap it is, so its label does, as its tab does.
+    sharedLabel: 'ThawUI roadmap',
     title: 'What’s next for the year ahead.',
     shared: 'The design Thaw and Floe share: what is being built and what has shipped.',
   },
@@ -98,6 +112,20 @@ export const sitePages = {
     shared:
       'What is behind the menu bar on macOS 27, from the screen in to the parts of macOS that draw it, and where Thaw fits.',
   },
+  generate: {
+    label: 'Icon generator',
+    title: 'Make your own Thaw icon.',
+    shared:
+      'A Thaw app icon of your own: the cube in an aura, a sketch, a blueprint, ink or papel picado. Made in your browser.',
+  },
+  builtWith: {
+    label: 'Built with',
+    title: 'What Thaw and Floe are built with.',
+    shared:
+      'What Thaw, Floe and this site are built with, the services the project runs on, the licences everything is under, and who it owes.',
+    // About the site and both apps, so on the graphite of the pages that are no product's.
+    product: 'website' as const,
+  },
   trust: {
     label: 'Trust center',
     title: 'What Thaw can reach, and who checks it.',
@@ -108,12 +136,15 @@ export const sitePages = {
     label: 'Trust center',
     title: 'What Punkto can reach.',
     shared: 'What Punkto asks macOS for, what it reads, and where it goes online.',
+    product: 'punkto' as const,
   },
   websiteTrust: {
     label: 'Trust center',
     title: 'This site does not track you.',
     shared:
       'What this website collects about its visitors: no analytics, no cookies and no tracking.',
+    // No product's page: its picture is on the graphite of the pages about the site.
+    product: 'website' as const,
   },
   floeTrust: {
     label: 'Trust center',

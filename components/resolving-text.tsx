@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
-/** The cube's characters, faintest to boldest, without its space (components/ascii-cube.tsx). */
+/** Characters from faintest to boldest, without the space. */
 const ramp = '.·:-=+*#%@';
 /** Frames a second, as the footer's type: type that changes too smoothly stops looking like type. */
 const rate = 16;

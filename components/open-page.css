@@ -190,8 +190,7 @@ html:root:has(#nd-notebook-layout [data-product="floe"]) #nd-notebook-layout {
   padding: clamp(3.5rem, 9vw, 7.5rem) var(--page-inset) clamp(5rem, 9vw, 8rem);
 }
 
-/* The page for an address that is no page: frost from one side of the window to the other, and
-   the art right under the words. */
+/* The page for an address that is no page: the art right under the words. */
 .open-page:has(+ .footer-art) {
   position: relative;
   flex: none;

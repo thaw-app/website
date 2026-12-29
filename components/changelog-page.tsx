@@ -26,8 +26,11 @@ import {
   products,
   tabTitle,
 } from '@/lib/shared';
-import { sitePages } from '@/lib/site-pages';
+import { type SitePage, sitePages } from '@/lib/site-pages';
 import { source } from '@/lib/source';
+
+/** Each product's list of releases among the site's own pages: its headline and its picture. */
+const indexPages: Record<ProductSlug, SitePage> = { thaw: 'changelog', floe: 'floeChangelog' };
 
 /** The page an address under /changelog is for: a changelog, a version or one release. */
 function pageAt(path: string[] = []) {
@@ -47,7 +50,6 @@ function pageAt(path: string[] = []) {
 export function ChangelogView({ path }: { path?: string[] }) {
   const page = pageAt(path);
   const slug = page.slugs[0] as ProductSlug;
-  const product = products[slug];
   const release = page.data.release;
   const commit = release?.commit ? commitOf(slug, release.commit) : undefined;
   // A release's description is its particulars ("6 November 2026 · macOS 27 only · Build
@@ -70,10 +72,7 @@ export function ChangelogView({ path }: { path?: string[] }) {
     const choices = changelogChoices();
     return (
       <PageShell tone={slug}>
-        <PageHeader
-          label={sitePages.changelog.label}
-          title={slug === 'thaw' ? sitePages.changelog.title : `Every release of ${product.name}.`}
-        >
+        <PageHeader label={sitePages.changelog.label} title={sitePages[indexPages[slug]].title}>
           <Lead>
             What changed in each release, newest first.
             {/* Only said of a changelog long enough to have older releases folded away. */}
@@ -283,6 +282,10 @@ export function changelogMetadata(path?: string[]): Metadata {
     description: page.data.description,
     // One address for the page, whichever domain it was reached on.
     alternates: pageAlternates(page.url),
-    openGraph: { images: own ? '/og/site/changelog/image.png' : getPageImageUrl(page).url },
+    openGraph: {
+      images: page.data.releaseIndex
+        ? `/og/site/${indexPages[page.slugs[0] as ProductSlug]}/image.png`
+        : getPageImageUrl(page).url,
+    },
   };
 }

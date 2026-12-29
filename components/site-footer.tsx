@@ -1,37 +1,31 @@
-import localFont from 'next/font/local';
+import { Figtree } from 'next/font/google';
 import { droplet, release } from '@/app/(punkto)/build';
 import community from '@/lib/community.json';
 import floeCommunity from '@/lib/floe-community.json';
 import { forLinks } from '@/lib/for-pages';
 import { feedUrl } from '@/lib/releases';
 import { changelogUrl, docsRoute, links, type ProductSlug, products, repoUrl } from '@/lib/shared';
-import { AsciiField } from './ascii-field';
-import { AsciiLetters, AsciiName } from './ascii-name';
+import { FloeMark } from './floe-mark';
 import { HalftoneField } from './halftone-field';
 import { IntentLink } from './intent-link';
 import { PapelBanner } from './papel-banner';
 import { PapelPicado } from './papel-picado';
 import { Snowfall } from './snowfall';
+import { ThawMark } from './thaw-mark';
 import './site-footer.css';
 
-// Climate Crisis, the letters of each product's name on its cover (its page says how each was
-// cut down). They are at the foot of a page, so they are not fetched ahead of it.
-const thawLetters = localFont({
-  src: '../assets/fonts/ClimateCrisis-Thaw.woff2',
+// The name at the end of Thaw's and Floe's pages is in Figtree SemiBold, the face and the weight
+// of Punkto's (punkto-frame.tsx loads Punkto's own). It is at the foot of a page, so it is not
+// fetched ahead of it.
+const marks = { thaw: ThawMark, floe: FloeMark };
+
+const nameLetters = Figtree({
+  subsets: ['latin'],
+  weight: '600',
   display: 'block',
   preload: false,
   adjustFontFallback: false,
 });
-const floeLetters = localFont({
-  src: '../assets/fonts/ClimateCrisis-Floe.woff2',
-  display: 'block',
-  preload: false,
-  adjustFontFallback: false,
-});
-const letters: Record<ProductSlug, string> = {
-  thaw: thawLetters.className,
-  floe: floeLetters.className,
-};
 
 // Punkto has a foot too, though it is not among the products with docs: it is built from
 // Thaw's repo, so it has no repo to star and no numbers of its own.
@@ -300,20 +294,13 @@ const feet: Record<FootProduct, Foot> = {
 
 /**
  * The foot of every page outside the docs: the product and its numbers, the map of the site, and
- * at the very bottom its name as wide as the page, in the letters of its cover, drawn in
- * characters. It stands on the colour it has on the cover, which the page's own runs into.
- * Over the name there is papel picado in its season, and snow falls on it at Christmas.
- * Punkto's is the same foot with neither: its name is at the bottom in its own letters, solid
- * and in lower case, from one side of the text to the other.
+ * at the very bottom its name, solid and centred, about three fifths of a wide window and the
+ * whole of a narrow one, over dots that drift like smoke. Thaw's and Floe's is signed as a
+ * company signs its page: the product's mark in one colour and its name beside it, quiet, in
+ * lower case and in Punkto's face. Over it there is papel picado in its season, and snow falls
+ * on it at Christmas. Punkto's is the same foot with neither, and its name alone.
  */
-export function SiteFooter({
-  product = 'thaw',
-  drawn,
-}: {
-  product?: FootProduct;
-  /** The name and the icon in characters, as the foot was before: for the not-found page. */
-  drawn?: boolean;
-}) {
+export function SiteFooter({ product = 'thaw' }: { product?: FootProduct }) {
   const {
     name,
     about,
@@ -324,9 +311,9 @@ export function SiteFooter({
     policies,
     numbers: counted,
   } = feet[product];
+  const Mark = product === 'punkto' ? null : marks[product];
   return (
     <footer className="site-footer" data-product={product}>
-      {drawn && product !== 'punkto' && <AsciiField />}
       {product !== 'punkto' && <PapelBanner />}
       <div className="flex flex-col justify-between gap-x-16 gap-y-14 px-(--page-inset,1.5rem) pt-20 lg:pt-28 xl:flex-row">
         <div className="flex flex-col items-start gap-5">
@@ -414,15 +401,17 @@ export function SiteFooter({
               punkto
             </p>
           </>
-        ) : drawn ? (
-          <AsciiName product={product} name={name} />
         ) : (
           <>
+            <HalftoneField className="foot-halftone" />
             <div className="in-season">
               <PapelPicado product={product} />
             </div>
             <Snowfall>
-              <AsciiLetters name={name} className={`foot-melted ${letters[product]}`} />
+              <p aria-hidden className={`foot-solid foot-signed ${nameLetters.className}`}>
+                {Mark && <Mark className="foot-mark" data-reveal="rise" />}
+                <span data-reveal="chars">{name}</span>
+              </p>
             </Snowfall>
           </>
         )}

@@ -139,14 +139,6 @@
       }
     },
     {
-      "name": "@paper-design/shaders-react",
-      "url": "https://www.npmjs.com/package/@paper-design/shaders-react",
-      "license": "Apache-2.0",
-      "users": {
-        "Site": "0.0.84"
-      }
-    },
-    {
       "name": "@playwright/test",
       "url": "https://www.npmjs.com/package/@playwright/test",
       "license": "Apache-2.0",

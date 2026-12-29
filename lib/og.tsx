@@ -1,64 +1,155 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
+import type { ReactNode } from 'react';
+import decompress from 'woff2-encoder/decompress';
 import project from './project.json';
 
-// The picture a link to the site is shared with: the page's own words on the site's black,
-// in its type, under the icon of the product the page is about. Drawn when the site is
-// built, so the fonts and icons are read from the repo and not fetched. The icons are
-// small copies made for this (assets/og), since the full ones would be set into every picture.
+// The picture a link to the site is shared with: the page in small, on its product's ground
+// alone. The page's own words stand at the foot, over the product's icon and name. Drawn when
+// the site is built, so the fonts and icons are read from the repo and not fetched.
 const asset = (path: string) => readFile(join(process.cwd(), 'assets', path));
 
-const regular = asset('fonts/SchibstedGrotesk-400.ttf');
-const semibold = asset('fonts/SchibstedGrotesk-600.ttf');
+const appIcon = async (path: string) =>
+  `data:image/png;base64,${(await asset(path)).toString('base64')}`;
 
-const products = {
-  thaw: { ...project.products.thaw, icon: asset('og/thaw.png') },
-  floe: { ...project.products.floe, icon: asset('og/floe.png') },
+// What a picture is laid out at, and how many pixels it is drawn with to each of those points:
+// two, as the screens it is mostly seen on have, so its words and icon are sharp there.
+const size = { width: 1200, height: 630 };
+const density = 2;
+
+/** The size a picture is shared at, which its page's tags say of it. */
+export const shareSize = { width: size.width * density, height: size.height * density };
+
+const inset = 72;
+// How round an app icon's corners are, as a share of its side.
+const iconCorner = 0.225;
+
+// The pictures are set in what the site is: Innovator Grotesk where the build has its files
+// (scripts/fetch-fonts.mjs), and the site's open font where it does not. The licensed files
+// are WOFF2, which a picture cannot be set in, so each is opened to the font inside it.
+const shareText = 'Share text';
+
+const licensed = async (file: string) =>
+  Buffer.from(await decompress(await readFile(join(process.cwd(), 'public', 'fonts', file))));
+
+const weights = process.env.INNOVATOR
+  ? {
+      400: licensed('InnovatorGrotesk-Regular.woff2'),
+      600: licensed('InnovatorGrotesk-SemiBold.woff2'),
+    }
+  : {
+      400: asset('fonts/SchibstedGrotesk-400.ttf'),
+      600: asset('fonts/SchibstedGrotesk-600.ttf'),
+    };
+
+/**
+ * A picture of what is given, which is laid out on 1200 by 630 points and set in the site's
+ * text font. The renderer has no density of its own, so the drawing is made twice as large.
+ */
+export async function sharePicture({ ground, children }: { ground: string; children: ReactNode }) {
+  return new ImageResponse(
+    <div style={{ display: 'flex', width: '100%', height: '100%', background: ground }}>
+      <div
+        style={{
+          position: 'relative',
+          display: 'flex',
+          ...size,
+          transform: `scale(${density})`,
+          transformOrigin: 'top left',
+          fontFamily: shareText,
+        }}
+      >
+        {children}
+      </div>
+    </div>,
+    {
+      ...shareSize,
+      fonts: [
+        { name: shareText, data: await weights[400], weight: 400, style: 'normal' },
+        { name: shareText, data: await weights[600], weight: 600, style: 'normal' },
+      ],
+    },
+  );
+}
+
+type Tone = {
+  name: string;
+  icon: Promise<string>;
+  ground: string;
+  ink: string;
+  /** What is read under the title. */
+  quiet: string;
+  /** A hairline round the icon, where the icon is as dark as the ground (.punkto-tile). */
+  hairline?: string;
 };
 
-// Thaw's icon in characters, as at the top of the home page: scripts/capture-demo.mjs.
-const cube = asset('og/cube.png');
+const thaw: Tone = {
+  name: project.products.thaw.name,
+  icon: appIcon('og/thaw.png'),
+  ground: '#002e5b',
+  ink: '#ffffff',
+  quiet: '#dbe7f7',
+};
 
-// The site's dark page, in the picture's own terms: it cannot read the stylesheet.
-const ink = { ground: '#000', text: '#ededed', quiet: '#a1a1a1', mark: '#8a8a8a' };
-const rule = 'rgba(255, 255, 255, 0.14)';
-const frame = 44;
+const floe: Tone = {
+  name: project.products.floe.name,
+  icon: appIcon('og/floe.png'),
+  ground: '#073b33',
+  ink: '#ffffff',
+  quiet: '#dbe7f7',
+};
 
-/** A small plus where two rules of the frame cross, as on the site's own grids. */
-function Cross({ x, y }: { x: 'left' | 'right'; y: 'top' | 'bottom' }) {
-  const arm = 9;
+// Paper and ink, dark as Punkto's pages are.
+const punkto: Tone = {
+  name: 'Punkto',
+  icon: appIcon('og/punkto.png'),
+  ground: '#0a0f0e',
+  ink: '#fafaf8',
+  quiet: '#9a9a96',
+  hairline: 'rgba(255, 255, 255, 0.3)',
+};
+
+// The pages about the site itself: Thaw's, on graphite.
+const website: Tone = { ...thaw, ground: '#262a30', quiet: '#e3e7ec' };
+
+const tones = { thaw, floe, punkto, website };
+
+export type ShareTone = keyof typeof tones;
+
+// A title's lines are made even. A description is set as it comes, so every picture has it to
+// the same measure: three lines at most, then an ellipsis. The renderer counts lines in a
+// block alone.
+const even = { textWrap: 'balance' } as const;
+const asItComes = { display: 'block', lineClamp: 3 } as const;
+// What is between a page's words and its product's mark under them.
+const wordsToMark = 48;
+
+/** A title's size by its length, so a long one and its description both fit. */
+function titleSize(length: number) {
+  if (length > 44) return 60;
+  if (length > 24) return 72;
+  return 88;
+}
+
+/** The product's icon and its name. The icon is an app's: a square with macOS's corners. */
+function Mark({ tone, icon }: { tone: Tone; icon: string }) {
+  const side = 64;
   return (
-    <div
-      style={{
-        position: 'absolute',
-        [x]: frame - arm,
-        [y]: frame - arm,
-        width: arm * 2 + 1,
-        height: arm * 2 + 1,
-        display: 'flex',
-      }}
-    >
+    <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
       <div
         style={{
-          position: 'absolute',
-          left: arm,
-          top: 0,
-          width: 1,
-          height: '100%',
-          background: ink.mark,
+          display: 'flex',
+          borderRadius: side * iconCorner,
+          ...(tone.hairline && { boxShadow: `0 0 0 1px ${tone.hairline}` }),
         }}
-      />
-      <div
-        style={{
-          position: 'absolute',
-          top: arm,
-          left: 0,
-          height: 1,
-          width: '100%',
-          background: ink.mark,
-        }}
-      />
+      >
+        {/* biome-ignore lint/performance/noImgElement: this is drawn to a picture, not served as a page */}
+        <img src={icon} alt="" width={side} height={side} />
+      </div>
+      <div style={{ display: 'flex', fontSize: 40, fontWeight: 600, letterSpacing: '-0.02em' }}>
+        {tone.name}
+      </div>
     </div>
   );
 }
@@ -66,121 +157,71 @@ function Cross({ x, y }: { x: 'left' | 'right'; y: 'top' | 'bottom' }) {
 export async function shareImage({
   title,
   description,
-  product = 'thaw',
+  tone: whose = 'thaw',
   label,
-  withCube = false,
 }: {
   title: string;
   description?: string;
-  product?: keyof typeof products;
-  /** What kind of page it is, beside the product's name: "Docs", say. */
+  /** Whose page it is: its ground, and the icon and name at its foot. */
+  tone?: ShareTone;
+  /** What kind of page it is, over the title as on the page: "Docs", say. */
   label?: string;
-  /** The cube beside the words, for the site's own pages. */
-  withCube?: boolean;
 }) {
-  const { name, icon, tone } = products[product];
-  const picture = `data:image/png;base64,${(await icon).toString('base64')}`;
-  const drawing = withCube ? `data:image/png;base64,${(await cube).toString('base64')}` : null;
-  // A long title is set smaller so it and its description both fit, and smaller again
-  // when the cube takes the right of the picture.
-  const full = title.length > 52 ? 60 : title.length > 30 ? 72 : 84;
-  const size = drawing ? Math.min(full, title.length > 30 ? 56 : 66) : full;
+  const tone = tones[whose];
+  const icon = await tone.icon;
+  // A product's front page is labelled with its name, which the mark at the foot already says.
+  const kind = label === tone.name ? undefined : label;
 
-  return new ImageResponse(
-    <div
-      style={{
-        width: '100%',
-        height: '100%',
-        display: 'flex',
-        position: 'relative',
-        background: ink.ground,
-        color: ink.text,
-        fontFamily: 'Schibsted Grotesk',
-      }}
-    >
-      <div
-        style={{
-          position: 'absolute',
-          inset: frame,
-          border: `1px solid ${rule}`,
-          display: 'flex',
-        }}
-      />
-      <Cross x="left" y="top" />
-      <Cross x="right" y="top" />
-      <Cross x="left" y="bottom" />
-      <Cross x="right" y="bottom" />
-      {drawing && (
-        // biome-ignore lint/performance/noImgElement: this is drawn to a picture, not served as a page
-        <img
-          src={drawing}
-          alt=""
-          width={452}
-          height={452}
-          style={{ position: 'absolute', right: frame + 26, top: (630 - 452) / 2 }}
-        />
-      )}
-
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          width: drawing ? 660 : '100%',
-          padding: `${frame + 44}px ${drawing ? 0 : frame + 48}px ${frame + 44}px ${frame + 48}px`,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-          {/* biome-ignore lint/performance/noImgElement: this is drawn to a picture, not served as a page */}
-          <img src={picture} alt="" width={68} height={68} />
-          <div style={{ display: 'flex', fontSize: 38, fontWeight: 600, letterSpacing: '-0.02em' }}>
-            {name}
-          </div>
-          {label && (
-            <div style={{ display: 'flex', fontSize: 30, color: ink.quiet, marginLeft: 4 }}>
-              {label}
-            </div>
-          )}
-        </div>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-          <div style={{ display: 'flex', width: 72, height: 6, background: tone }} />
-          <div
-            style={{
-              display: 'flex',
-              fontSize: size,
-              fontWeight: 600,
-              lineHeight: 1.05,
-              letterSpacing: '-0.03em',
-            }}
-          >
-            {title}
-          </div>
-          {description && (
+  return sharePicture({
+    ground: tone.ground,
+    children: (
+      <div style={{ display: 'flex', ...size, color: tone.ink }}>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'flex-end',
+            gap: wordsToMark,
+            width: '100%',
+            padding: `0 ${inset}px 56px`,
+          }}
+        >
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            {kind && (
+              <div style={{ display: 'flex', fontSize: 28, color: tone.quiet, marginBottom: 14 }}>
+                {kind}
+              </div>
+            )}
             <div
               style={{
                 display: 'flex',
-                fontSize: 31,
-                lineHeight: 1.35,
-                color: ink.quiet,
-                maxWidth: drawing ? 540 : 940,
-                // Two lines at most; a longer one is cut with an ellipsis.
-                lineClamp: 2,
+                fontSize: titleSize(title.length),
+                fontWeight: 600,
+                lineHeight: 1.04,
+                letterSpacing: '-0.03em',
+                ...even,
               }}
             >
-              {description}
+              {title}
             </div>
-          )}
+            {description && (
+              <div
+                style={{
+                  marginTop: 22,
+                  maxWidth: 940,
+                  fontSize: 30,
+                  lineHeight: 1.35,
+                  color: tone.quiet,
+                  ...asItComes,
+                }}
+              >
+                {description}
+              </div>
+            )}
+          </div>
+          <Mark tone={tone} icon={icon} />
         </div>
       </div>
-    </div>,
-    {
-      width: 1200,
-      height: 630,
-      fonts: [
-        { name: 'Schibsted Grotesk', data: await regular, weight: 400, style: 'normal' },
-        { name: 'Schibsted Grotesk', data: await semibold, weight: 600, style: 'normal' },
-      ],
-    },
-  );
+    ),
+  });
 }
