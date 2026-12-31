@@ -170,7 +170,7 @@
           "details": [
             {
               "label": "Address",
-              "value": "`updates.thaw.run/floe/appcast.xml`, which redirects to `thaw-app.github.io/floe-updates`, and GitHub Releases"
+              "value": "`updates.thaw.run/floe/appcast.xml`, or `appcast-arm64.xml` on Apple silicon, which redirects to `thaw-app.github.io/floe-updates`, and GitHub Releases"
             }
           ]
         },

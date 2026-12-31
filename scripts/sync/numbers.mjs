@@ -15,13 +15,49 @@ import {
   libFile,
 } from './config.mjs';
 
+/** The commits a branch has and the default one does not. */
+async function commitsOnlyOn(repo, branch) {
+  const commits = [];
+  for (let page = 1; ; page++) {
+    const response = await request(
+      `https://api.github.com/repos/${repo}/compare/HEAD...${encodeURIComponent(branch)}?per_page=100&page=${page}`,
+      { headers: { Accept: 'application/vnd.github+json', ...githubHeaders() } },
+    );
+    if (!response.ok) throw new Error(`GitHub answered ${response.status} for ${branch}`);
+    const { commits: batch } = await response.json();
+    commits.push(...batch);
+    if (batch.length < 100) return commits;
+  }
+}
+
+/**
+ * The list with those added who only have commits on another branch. Someone already on it keeps
+ * their count, since a fix made on both branches would be counted twice. Merges are left out, as
+ * GitHub's statistics leave them out.
+ */
+function withBranchAuthors(people, commits, notPeople = []) {
+  const listed = new Set([...people.map(({ login }) => login), ...notPeople]);
+  const added = new Map();
+  for (const { author, parents } of commits) {
+    if (author?.type !== 'User' || listed.has(author.login) || parents.length > 1) continue;
+    const person = added.get(author.login) ?? {
+      login: author.login,
+      avatar: author.avatar_url,
+      commits: 0,
+    };
+    person.commits++;
+    added.set(author.login, person);
+  }
+  return [...people, ...added.values()];
+}
+
 /**
  * The people with commits in a repo since a given day, most commits first.
  * GitHub's statistics give each contributor's commits week by week, which is
  * what lets a fork leave out those who only worked on the project it came from.
  * The last answer is kept in .cache, and used when GitHub cannot be reached.
  */
-async function contributors({ repo, slug, contributorsSince, notPeople = [] }) {
+async function contributors({ repo, slug, contributorsSince, otherBranches = [], notPeople = [] }) {
   const cache = cacheFile(`contributors-${slug}.json`);
   // Weeks start on Sunday, so the week the day falls in counts from its start.
   const day = new Date(`${contributorsSince}T00:00:00Z`);
@@ -41,15 +77,18 @@ async function contributors({ repo, slug, contributorsSince, notPeople = [] }) {
       else stats = await response.json();
     }
     if (!Array.isArray(stats)) throw new Error('GitHub is still counting');
-    const people = stats
+    const onDefault = stats
       .filter(({ author }) => author?.type === 'User' && !notPeople.includes(author.login))
       .map(({ author, weeks }) => ({
         login: author.login,
         avatar: author.avatar_url,
         commits: weeks.filter((week) => week.w >= since).reduce((sum, week) => sum + week.c, 0),
       }))
-      .filter((person) => person.commits > 0)
-      .sort((a, b) => b.commits - a.commits || a.login.localeCompare(b.login));
+      .filter((person) => person.commits > 0);
+    const elsewhere = await Promise.all(otherBranches.map((branch) => commitsOnlyOn(repo, branch)));
+    const people = withBranchAuthors(onDefault, elsewhere.flat(), notPeople).sort(
+      (a, b) => b.commits - a.commits || a.login.localeCompare(b.login),
+    );
     mkdirSync(join(cache, '..'), { recursive: true });
     writeFileSync(cache, JSON.stringify(people));
     return people;
@@ -374,4 +413,12 @@ async function communityNumbers(product, published, people, root) {
   writeFileSync(file, `${JSON.stringify(numbers, null, 2)}\n`);
 }
 
-export { appDownloads, communityNumbers, contributors, newestDisk, settle, shouldCountCountries };
+export {
+  appDownloads,
+  communityNumbers,
+  contributors,
+  newestDisk,
+  settle,
+  shouldCountCountries,
+  withBranchAuthors,
+};

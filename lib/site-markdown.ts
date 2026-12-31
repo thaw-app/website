@@ -7,7 +7,6 @@ import community from '@/lib/community.json';
 import {
   contributorNumbers,
   contributors,
-  counted,
   ways as joinIn,
   numbers,
   translatorCount,
@@ -241,13 +240,9 @@ function communityPage() {
     'Community',
     'Thaw is free and open source, and built by the people who use it: they report its bugs, write its fixes and translate it.',
     '## In numbers',
-    [
-      ...numbers.map(
-        (number) => `- ${number.label}: ${number.value.toLocaleString('en')} (${number.unit})`,
-      ),
-      '',
-      `${counted.day ? `Counted on ${counted.day}. ` : ''}${counted.older.map((entry) => `${entry.name} are from ${entry.day}. `).join('')}Downloads count each time the app or an update was fetched, not how many people use it. Punkto is Thaw set out another way, so its downloads and Homebrew installs are counted here too.`,
-    ],
+    numbers.map(
+      (number) => `- ${number.label}: ${number.value.toLocaleString('en')} (${number.unit})`,
+    ),
     '## The team',
     community.team.map(
       (member) => `- ${link(member.name ?? member.login, `https://github.com/${member.login}`)}`,

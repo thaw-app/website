@@ -37,7 +37,7 @@ interface Foot {
   /** Its own repo, for the line that asks for a star. */
   repo?: string;
   licenseUrl: string;
-  numbers: { value?: number; label: string; unit: string }[];
+  numbers: { value?: number; label: string; unit?: string }[];
   license: string;
   columns: { title: string; links: { text: string; href: string }[] }[];
   policies: { text: string; href: string }[];
@@ -81,7 +81,7 @@ const numbers = (read: {
 }) =>
   [
     { value: read.stars, label: 'Stars', unit: 'on GitHub' },
-    { value: read.downloads, label: 'Downloads', unit: 'updates included' },
+    { value: read.downloads, label: 'Downloads' },
     { value: read.homebrewYear, label: 'Homebrew', unit: 'installs in a year' },
     { value: read.issuesFixed, label: 'Issues fixed', unit: 'on GitHub' },
   ].filter(({ value }) => typeof value === 'number');
@@ -339,7 +339,7 @@ export function SiteFooter({ product = 'thaw' }: { product?: FootProduct }) {
                         <Rolling value={value} />
                       </span>
                       <span className="text-sm">{label}</span>
-                      <span className="text-xs text-fd-muted-foreground">{unit}</span>
+                      {unit && <span className="text-xs text-fd-muted-foreground">{unit}</span>}
                     </li>
                   ),
               )}

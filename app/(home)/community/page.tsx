@@ -11,13 +11,12 @@ import community from '@/lib/community.json';
 import {
   contributorNumbers,
   contributors,
-  counted,
   numbers,
   translatorNumbers,
   ways,
 } from '@/lib/community-page';
 import { pageAlternates } from '@/lib/releases';
-import { docsRoute, longDate, repoUrl } from '@/lib/shared';
+import { docsRoute, repoUrl } from '@/lib/shared';
 import { sitePages } from '@/lib/site-pages';
 
 export const metadata: Metadata = {
@@ -42,17 +41,6 @@ export default function CommunityPage() {
 
       <Section label="In numbers">
         <NumberCells numbers={numbers} accent className="grid-cols-1 sm:grid-cols-3" />
-        <p className="max-w-3xl text-sm text-fd-muted-foreground text-pretty">
-          {counted.day && `Counted on ${longDate(counted.day)}. `}
-          {counted.older.map((entry) => `${entry.name} are from ${longDate(entry.day)}. `)}
-          Downloads count each time the app or an update was fetched, not how many people use it.
-          Punkto is Thaw set out another way, so its downloads and Homebrew installs are counted
-          here too.{' '}
-          <a href="https://trendshift.io/repositories/21173" className="tap link">
-            Trendshift
-          </a>{' '}
-          has had Thaw as GitHub’s #1 trending repository of the day, according to its badge.
-        </p>
       </Section>
 
       {community.world && community.world.stargazers.list.length > 0 && (
