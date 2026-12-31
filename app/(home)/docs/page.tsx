@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 const more = 'More';
 
-/** One part of the page: whose docs these are, then their groups in cells (open-page.css). */
+/** One part of the page: whose docs these are, then their groups (open-page.css). */
 function Band({
   id,
   name,
@@ -66,7 +66,7 @@ function Band({
 }
 
 /**
- * The docs' front page, drawn as /features is and ruled after GitHub Docs' own: one search over
+ * The docs' front page, drawn as /features is, with no rules: one search over
  * both products' docs, then one product's at a time, every page by the headings of its sidebar
  * (lib/docs-groups.ts), and the site's pages that go with them.
  */

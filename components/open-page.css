@@ -564,15 +564,10 @@ html:root:has(main[data-tone="website"]) main.open-page[data-tone="website"] {
 
 /*
  * The docs' front page (app/(home)/docs). Its parts are /features' own: the headline on the water,
- * the lit search, the row of names under it, a name with a count over each part. What it adds is
- * GitHub Docs' ruling: one column between two rules that run down the page, cut into bands by
- * rules from one side of the window to the other, and each product's groups in cells with a rule
- * between any two.
+ * the lit search, the row of names under it, a name with a count over each part. There are no
+ * rules: space parts each product's groups.
  */
 .docs-home {
-  --rule: var(--color-fd-border);
-  --docs-pad: clamp(1.25rem, 2.4vw, 2rem);
-  --docs-gap: clamp(2rem, 4vw, 3.5rem);
   /* A link among forty: lighter than what is only read, and not the white of a name. */
   --docs-link: color-mix(
     in oklab,
@@ -585,37 +580,9 @@ html:root:has(main[data-tone="website"]) main.open-page[data-tone="website"] {
   margin-top: calc(-1 * clamp(3.5rem, 9vw, 7.5rem));
 }
 
-.docs-home > * {
-  border-inline: 1px solid var(--rule);
-}
-
 /* All but the row of names, which stays under the header. */
 .docs-home > :not(.page-tabs) {
   position: relative;
-}
-
-/* A part stands off from what is over it, and the space between has a rule at each side of it
-   and none down it. */
-.docs-home > section {
-  margin-top: var(--docs-gap);
-}
-
-.docs-home > section::before {
-  content: "";
-  position: absolute;
-  inset: calc(-1px - var(--docs-gap)) calc(-1px - var(--page-inset)) auto;
-  height: calc(var(--docs-gap) + 2px);
-  border-block: 1px solid var(--rule);
-  pointer-events: none;
-}
-
-.docs-home > section::after {
-  content: "";
-  position: absolute;
-  inset: auto calc(-1px - var(--page-inset)) -1px;
-  height: 1px;
-  background: var(--rule);
-  pointer-events: none;
 }
 
 /* One part is read at a time, and the others are put away (components/docs-bands.tsx). Without
@@ -634,7 +601,7 @@ html:root:has(main[data-tone="website"]) main.open-page[data-tone="website"] {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  padding: clamp(3.5rem, 9vw, 7.5rem) var(--docs-pad) 1rem;
+  padding-block: clamp(3.5rem, 9vw, 7.5rem) 1rem;
   --color-fd-muted-foreground: #dbe7f7;
 }
 
@@ -663,11 +630,11 @@ html:root:has(main[data-tone="website"]) main.open-page[data-tone="website"] {
 }
 
 .docs-home > .page-tabs {
-  padding-inline: var(--docs-pad);
+  border-bottom: 0;
 }
 
 .docs-home-about {
-  padding: 3rem var(--docs-pad) 1rem;
+  padding-block: 3rem 2.5rem;
 }
 
 /* A part's name and count, as /features sets a group's. */
@@ -682,21 +649,16 @@ html:root:has(main[data-tone="website"]) main.open-page[data-tone="website"] {
   margin-top: 0.5rem;
 }
 
-/* A rule between any two cells and none round them: each cell draws the one above it and the one
-   at its left, and the list hides those of the first row and the first column. */
+/* No rules: space alone parts the groups. */
 .docs-home-grid {
   display: grid;
-  overflow: hidden;
+  gap: 3rem 2rem;
 }
 
 .docs-home-grid > li {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  margin: -1px 0 0 -1px;
-  padding: 2rem var(--docs-pad) 2.5rem;
-  border-top: 1px solid var(--rule);
-  border-left: 1px solid var(--rule);
 }
 
 .docs-home-grid h3 {
