@@ -11,6 +11,7 @@ import { IntentLink } from './intent-link';
 import { PapelBanner } from './papel-banner';
 import { PapelPicado } from './papel-picado';
 import { Snowfall } from './snowfall';
+import { StatusName } from './status-name';
 import { ThawMark } from './thaw-mark';
 import './site-footer.css';
 
@@ -345,6 +346,12 @@ export function SiteFooter({ product = 'thaw' }: { product?: FootProduct }) {
               )}
             </ul>
           )}
+          <FootLink
+            href={links.status}
+            className="tap text-sm text-fd-muted-foreground transition-colors hover:text-fd-foreground"
+          >
+            <StatusName />
+          </FootLink>
         </div>
 
         <nav

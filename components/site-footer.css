@@ -1,6 +1,8 @@
 /* The foot of a page (site-footer.tsx) starts in the page's own colour and gets darker on the way
    down to the name. */
 .site-footer {
+  --status-up: #5fd6a0;
+  --status-down: #fa9a2a;
   position: relative;
   isolation: isolate;
   overflow: clip;
@@ -13,6 +15,26 @@
 
 .foot-rules {
   border-color: color-mix(in oklab, var(--color-fd-foreground) 14%, transparent);
+}
+
+/* Quiet until the answer comes, and after it when there is none. */
+.status-dot {
+  display: inline-block;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  margin-inline-end: 0.4375rem;
+  border-radius: 50%;
+  vertical-align: 0.0625rem;
+  background: color-mix(in oklab, currentColor 45%, transparent);
+  transition: background-color 200ms ease;
+}
+
+.status-dot[data-status="up"] {
+  background: var(--status-up);
+}
+
+.status-dot[data-status="down"] {
+  background: var(--status-down);
 }
 
 .foot-numbers {
