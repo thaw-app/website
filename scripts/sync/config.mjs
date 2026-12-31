@@ -250,5 +250,6 @@ export {
   libFile,
   products,
   project,
+  root,
   shared,
 };

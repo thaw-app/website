@@ -1,9 +1,9 @@
 import { Download } from 'lucide-react';
 import type { Metadata } from 'next';
 import Image, { type StaticImageData } from 'next/image';
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { InstallTabs } from '@/components/install-tabs';
+import { IntentLink as Link } from '@/components/intent-link';
 import { ProductFacts } from '@/components/product-facts';
 import { type ForPage, forVersions } from '@/lib/for-pages';
 import { pageAlternates } from '@/lib/releases';

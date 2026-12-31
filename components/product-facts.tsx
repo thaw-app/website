@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import { Fragment } from 'react';
+import { IntentLink as Link } from '@/components/intent-link';
 import community from '@/lib/community.json';
 import floeCommunity from '@/lib/floe-community.json';
 import { latestStable } from '@/lib/releases';

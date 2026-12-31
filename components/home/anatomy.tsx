@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import { AnatomyPicture } from '@/components/anatomy';
+import { IntentLink as Link } from '@/components/intent-link';
 import { sitePages } from '@/lib/site-pages';
 
 /** What is behind the bar, as its own page draws it, and the way to that page. */

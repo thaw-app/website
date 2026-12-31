@@ -28,7 +28,6 @@ import {
   X,
 } from 'lucide-react';
 import Image from 'next/image';
-import NextLink from 'next/link';
 import {
   type ComponentProps,
   type DragEvent,
@@ -43,6 +42,7 @@ import {
 import floeIcon from '@/assets/floe-icon.png';
 import thawIcon from '@/assets/thaw-icon.png';
 import { DockShelf } from '@/components/desktop/dock';
+import { IntentLink as NextLink } from '@/components/intent-link';
 import { ThawMark } from '@/components/thaw-mark';
 
 /**

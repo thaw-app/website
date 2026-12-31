@@ -4,8 +4,9 @@ import type { SharedProps } from 'fumadocs-ui/components/dialog/search';
 import { RootProvider } from 'fumadocs-ui/provider/next';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ComponentProps, type ReactNode, useEffect, useState } from 'react';
 import { punktoPaths } from '@/lib/header-pages';
+import { IntentLink } from './intent-link';
 import { WebMcp } from './web-mcp';
 
 const FloeSearchDialog = dynamic(
@@ -59,6 +60,15 @@ function SearchOnDemand(props: SharedProps) {
 // keeps the server's behaviour and ends the warning.
 const scriptProps = typeof window === 'undefined' ? undefined : { type: 'application/json' };
 
+/** The site's own link, as Fumadocs asks for one: its links may come without an address. */
+function DocsLink({
+  href = '#',
+  prefetch: _,
+  ...props
+}: ComponentProps<'a'> & { prefetch?: boolean }) {
+  return <IntentLink {...props} href={href} />;
+}
+
 /** Fumadocs' providers for the whole site. */
 export function Providers({ children }: { children: ReactNode }) {
   // Punkto's pages are dark whatever theme the reader has chosen for the rest of the site. The
@@ -66,6 +76,8 @@ export function Providers({ children }: { children: ReactNode }) {
   const forcedTheme = punktoPaths.has(usePathname()) ? 'dark' : undefined;
   return (
     <RootProvider
+      // The docs' own lists hold dozens of links, each fetched on sight otherwise.
+      components={{ Link: DocsLink }}
       // No key changes the theme: Fumadocs gives that to D, and a stray letter typed at a page
       // should not turn it dark.
       theme={{ scriptProps, hotKey: false, forcedTheme }}

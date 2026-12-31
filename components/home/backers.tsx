@@ -1,5 +1,4 @@
 import Image, { type StaticImageData } from 'next/image';
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import claudeDark from '@/assets/claude-oss-dark.png';
 import claudeLight from '@/assets/claude-oss-light.png';
@@ -7,6 +6,7 @@ import crowdinDark from '@/assets/crowdin-dark.png';
 import crowdinLight from '@/assets/crowdin-light.png';
 import vercelDark from '@/assets/vercel-oss-dark.png';
 import vercelLight from '@/assets/vercel-oss-light.png';
+import { IntentLink as Link } from '@/components/intent-link';
 import { runsOn } from '@/lib/built-with';
 
 /** Where the Built with page sends a service. */

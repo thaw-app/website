@@ -14,6 +14,7 @@ import {
   isOwnRelease,
   libFile,
 } from './config.mjs';
+import { writeFaces } from './faces.mjs';
 
 /** The commits a branch has and the default one does not. */
 async function commitsOnlyOn(repo, branch) {
@@ -398,12 +399,15 @@ async function communityNumbers(product, published, people, root) {
     ),
     today,
   );
+  const committers = people.length ? people : (before.people ?? []);
   const numbers = {
     ...counts.values,
     // The day each number above and each Verified value below was last read from its source.
     readOn: { ...counts.days, ...outside.days },
-    people: people.length ? people : (before.people ?? []),
+    people: committers,
     team: profiles,
+    // Who is in the sheet of faces, in the order it draws them.
+    faces: await writeFaces(product.slug, committers, profiles, before.faces),
     assurance: outside.values,
     // A list that could not be read in full keeps the last one found.
     disk: (fromReleases === null ? null : newestDisk(own)) ?? before.disk,

@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { IntentLink as Link } from '@/components/intent-link';
 
 // What a line from the docs uses inside itself: `code`, **bold** and [links](…). The text is
 // the project's own docs, read when the site is built, and is drawn as elements, never as HTML.

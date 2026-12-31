@@ -1,15 +1,16 @@
 'use client';
 
-import Image from 'next/image';
-import Link from 'next/link';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { Avatar } from '@/components/avatar';
+import { IntentLink as Link } from '@/components/intent-link';
+import type { Picture } from '@/lib/faces';
 
 export interface Face {
   id: string;
   name: string;
   /** What is said of them beside their name. */
   note?: string;
-  avatar: string;
+  picture: Picture;
 }
 
 // How long the pointer rests on a face before its name shows, and how long after one name
@@ -87,12 +88,10 @@ export function Faces({
         onPointerLeave={leave}
       >
         {shown.map((face) => (
-          <Image
+          <Avatar
             key={face.id}
-            src={face.avatar}
-            alt=""
-            width={36}
-            height={36}
+            picture={face.picture}
+            size={36}
             onPointerEnter={(event) =>
               event.pointerType === 'mouse' && name(face, event.currentTarget)
             }

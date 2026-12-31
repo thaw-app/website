@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { DocsBands } from '@/components/docs-bands';
 import { DocsSearchField } from '@/components/docs-search-field';
+import { IntentLink as Link } from '@/components/intent-link';
 import { PageShell } from '@/components/page-shell';
 import { type DocsGroup, docsGroups, moreDocs } from '@/lib/docs-groups';
 import { slug } from '@/lib/format.mjs';

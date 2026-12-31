@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import Link from 'next/link';
 import { Contributors } from '@/components/contributors';
+import { IntentLink as Link } from '@/components/intent-link';
 import { NumberCells } from '@/components/number-cells';
 import { Lead, PageHeader } from '@/components/page-header';
 import { PageShell } from '@/components/page-shell';
@@ -78,7 +78,7 @@ export default function CommunityPage() {
       {community.people.length > 0 && (
         <Section label="Contributors">
           <NumberCells numbers={contributorNumbers} />
-          <Contributors people={contributors} />
+          <Contributors people={contributors} product="thaw" />
           <p className="max-w-3xl text-sm text-fd-muted-foreground text-pretty">
             Everyone else with a commit since Thaw began in January 2026. Translators are listed
             below.

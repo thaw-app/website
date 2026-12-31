@@ -1,7 +1,6 @@
 'use client';
 
 import { Search } from 'lucide-react';
-import Link from 'next/link';
 import { useEffect, useReducer, useState } from 'react';
 import { BarItemView } from '@/components/desktop/bar-item';
 import { type Badges, MenuBar, ThawBar } from '@/components/desktop/menu-bar';
@@ -14,6 +13,7 @@ import {
   type SectionId,
 } from '@/components/desktop/menu-bar-model';
 import { type Appearance, tints } from '@/components/desktop/model';
+import { IntentLink as Link } from '@/components/intent-link';
 import { whole } from './moments';
 
 type Sections = MenuBarModel['sections'];

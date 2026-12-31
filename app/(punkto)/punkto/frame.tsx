@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { IntentLink as Link } from '@/components/intent-link';
 import { punktoChangelogUrl, punktoReleases } from '@/lib/punkto-releases';
 
 // Colours are in global.css under data-tone="punkto".

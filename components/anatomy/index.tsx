@@ -1,7 +1,7 @@
 import { type AnatomyStep, anatomySources } from '@/lib/anatomy';
 import './anatomy.css';
-import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
+import { IntentLink as Link } from '@/components/intent-link';
 import { Mac } from './figure';
 import { Glyph } from './glyphs';
 import { apps, atRest, follow, places } from './model';

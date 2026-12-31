@@ -1,7 +1,6 @@
 import { Download } from 'lucide-react';
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
-import Link from 'next/link';
 import iceberg from '@/assets/iceberg.jpg';
 import { Assurance } from '@/components/assurance';
 // import { FaqPrompt, faqData } from '@/components/faq';
@@ -16,6 +15,7 @@ import { HomeHero } from '@/components/home/hero';
 import { HomeManifesto } from '@/components/home/manifesto';
 import { HomeInstall } from '@/components/home/parts';
 import { HomePeople } from '@/components/home/people';
+import { IntentLink as Link } from '@/components/intent-link';
 import '@/components/home/home.css';
 import '@/components/home/cover.css';
 import { InstallTabs } from '@/components/install-tabs';

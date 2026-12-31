@@ -1,5 +1,4 @@
 import { Download } from 'lucide-react';
-import Link from 'next/link';
 import { countsFrom, VerifiedBlock } from '@/components/assurance';
 import { CopyCommand } from '@/components/copy-command';
 import { MarkRow, NameGroups, WorksWith } from '@/components/feature-list';
@@ -7,6 +6,8 @@ import { HomeAbsent } from '@/components/home/absent';
 import { Faces } from '@/components/home/faces';
 import { HomeRow } from '@/components/home/parts';
 import { InstallFacts } from '@/components/install-facts';
+import { IntentLink as Link } from '@/components/intent-link';
+import { pictureOf } from '@/lib/faces';
 import community from '@/lib/floe-community.json';
 import {
   floeAlso,
@@ -81,7 +82,7 @@ const people = [...community.team, ...community.people]
   .map(({ login, avatar }) => {
     const commits = commitsOf.get(login);
     const note = commits ? `${commits} ${commits === 1 ? 'commit' : 'commits'}` : undefined;
-    return { id: login, name: login, avatar, note };
+    return { id: login, name: login, picture: pictureOf('floe', login, avatar), note };
   })
   .filter((person, index, all) => all.findIndex(({ id }) => id === person.id) === index);
 

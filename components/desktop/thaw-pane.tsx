@@ -1,7 +1,6 @@
 'use client';
 
 import Image from 'next/image';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   type CSSProperties,
@@ -13,6 +12,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { IntentLink as Link } from '@/components/intent-link';
 import { docsRoute, links, products, repoUrl } from '@/lib/shared';
 import { checkedAt, checkTiming } from './model';
 import { optionsFor } from './thaw-options';

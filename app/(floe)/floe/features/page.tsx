@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { AllFeatures } from '@/components/all-features';
 import { WorksWith } from '@/components/feature-list';
+import { IntentLink as Link } from '@/components/intent-link';
 import { PageShell } from '@/components/page-shell';
 import { floeAllFeatures, floeFeaturesOf } from '@/lib/floe-all-features';
 import { floeWorksWith } from '@/lib/floe-features';

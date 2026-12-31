@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/intent-link';
 import { HoverLine, HoverLines } from './hover-lines';
 import { Mark } from './product-marks';
 

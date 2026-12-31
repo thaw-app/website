@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/intent-link';
 import { thawFeatureCount } from '@/lib/thaw-all-features';
 import { thawAbsent } from './absent';
 import { ManifestoBar } from './manifesto-bar';

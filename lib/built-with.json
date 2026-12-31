@@ -13,7 +13,7 @@
       "url": "https://github.com/thaw-app/prk-bin",
       "license": "PlatformRuntimeKit License 1.0",
       "users": {
-        "Thaw": "1.2.28"
+        "Thaw": "1.2.30"
       }
     },
     {
@@ -21,7 +21,7 @@
       "url": "https://github.com/sparkle-project/Sparkle",
       "license": "MIT, with others for bundled code",
       "users": {
-        "Thaw": "2.11.0",
+        "Thaw": "2.11.1",
         "Floe": "2.10.0"
       }
     },
@@ -219,6 +219,14 @@
       }
     },
     {
+      "name": "kugiri",
+      "url": "https://www.npmjs.com/package/kugiri",
+      "license": "MIT",
+      "users": {
+        "Site": "0.5.3"
+      }
+    },
+    {
       "name": "lucide-react",
       "url": "https://www.npmjs.com/package/lucide-react",
       "license": "ISC",
@@ -276,6 +284,14 @@
       }
     },
     {
+      "name": "sharp",
+      "url": "https://www.npmjs.com/package/sharp",
+      "license": "Apache-2.0",
+      "users": {
+        "Site": "0.35.6"
+      }
+    },
+    {
       "name": "tailwindcss",
       "url": "https://www.npmjs.com/package/tailwindcss",
       "license": "MIT",
@@ -289,6 +305,14 @@
       "license": "Apache-2.0",
       "users": {
         "Site": "7.1.2"
+      }
+    },
+    {
+      "name": "woff2-encoder",
+      "url": "https://www.npmjs.com/package/woff2-encoder",
+      "license": "MIT",
+      "users": {
+        "Site": "2.0.0"
       }
     },
     {
