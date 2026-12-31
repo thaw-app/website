@@ -36,6 +36,9 @@ const products = [
     // Thaw began as a fork of Ice on this day. Contributors are counted from it on, so
     // the people who only ever worked on Ice are not listed as Thaw's.
     contributorsSince: '2026-01-29',
+    // Thaw 2 is worked on in a branch of its own, and GitHub's statistics count the default one
+    // alone.
+    otherBranches: ['legacy/thaw-2'],
     // Other apps released from this repo, by the start of their tags. Punkto's releases are
     // in Thaw's repo as punkto-*; their downloads and notes are not Thaw's.
     otherAppTags: ['punkto-'],
@@ -247,5 +250,6 @@ export {
   libFile,
   products,
   project,
+  root,
   shared,
 };

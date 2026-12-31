@@ -1,6 +1,6 @@
-import Link from 'next/link';
 import { Fragment, type ReactNode } from 'react';
 import { InlineMarkdown } from '@/components/inline-markdown';
+import { IntentLink as Link } from '@/components/intent-link';
 import { Lead, PageHeader } from '@/components/page-header';
 import { PageShell } from '@/components/page-shell';
 import { PageTabs } from '@/components/page-tabs';

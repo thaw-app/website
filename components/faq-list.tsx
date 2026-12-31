@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react';
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/intent-link';
 import type { Question } from './faq';
 import { HoverLine, HoverLines } from './hover-lines';
 

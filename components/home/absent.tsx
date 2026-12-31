@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/intent-link';
 
 // What Thaw has none of, because it has no licence to check: each can be confirmed in the
 // code, and the Trust page lists everything the app does reach.

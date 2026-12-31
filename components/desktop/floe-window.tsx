@@ -24,7 +24,6 @@ import {
   SquareTerminal,
 } from 'lucide-react';
 import Image from 'next/image';
-import Link from 'next/link';
 import {
   type HTMLAttributes,
   type ReactNode,
@@ -33,6 +32,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { IntentLink as Link } from '@/components/intent-link';
 import { products, repoUrl, links as siteLinks } from '@/lib/shared';
 import {
   ActionGroup,

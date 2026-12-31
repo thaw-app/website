@@ -1,9 +1,9 @@
 import { ArrowDown, Download } from 'lucide-react';
 import Image, { type StaticImageData } from 'next/image';
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { CopyCommand } from '@/components/copy-command';
 import { MovingPicture } from '@/components/home/moving-picture';
+import { IntentLink as Link } from '@/components/intent-link';
 import { ProductFacts } from '@/components/product-facts';
 import { latestStable } from '@/lib/releases';
 import { compact, type ProductSlug, products } from '@/lib/shared';

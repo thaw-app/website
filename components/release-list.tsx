@@ -1,5 +1,4 @@
 import { createRelativeLink } from 'fumadocs-ui/mdx';
-import Link from 'next/link';
 import { getMDXComponents } from '@/components/mdx';
 import { channelKey, tagSaysChannel } from '@/lib/channels';
 import { macosPart, macosVersions } from '@/lib/macos';
@@ -83,7 +82,7 @@ export function ReleaseSteps({ product, url }: { product: string; url: string })
         {steps.map(({ label, page }) => (
           <li key={label} className={label === 'Later' ? 'text-end' : undefined}>
             {page ? (
-              <Link
+              <IntentLink
                 href={page.url}
                 className="group flex flex-col gap-1 p-4 transition-colors hover:bg-fd-accent sm:p-5"
               >
@@ -103,7 +102,7 @@ export function ReleaseSteps({ product, url }: { product: string; url: string })
                 <span className="font-mono text-sm text-fd-foreground group-hover:underline group-hover:underline-offset-4">
                   {page.data.release.tag}
                 </span>
-              </Link>
+              </IntentLink>
             ) : (
               <span className="block p-4 text-sm text-fd-muted-foreground sm:p-5">
                 {label === 'Later' ? 'The newest' : 'The first'} {line ? `${line}.x ` : ''}release
@@ -275,12 +274,12 @@ export async function ReleaseList({ product }: { product: ProductSlug }) {
             >
               {/* Its number, large, its date and who it credits, which stay beside the notes. */}
               <div className="not-prose flex flex-col items-start gap-2 self-start lg:sticky lg:top-20">
-                <Link
+                <IntentLink
                   href={page.url}
                   className="release-version underline-offset-8 hover:underline hover:decoration-1"
                 >
                   {release.tag}
-                </Link>
+                </IntentLink>
                 {release.date && (
                   <time dateTime={release.date} className="text-sm text-fd-muted-foreground">
                     {longDate(release.date)}

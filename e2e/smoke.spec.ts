@@ -1905,6 +1905,27 @@ test('Punkto’s front page is a design of its own in one colour, under its own 
   ]);
 });
 
+test('the foot of a page says whether everything works', async ({ page }) => {
+  for (const [status, words] of [
+    ['up', 'Everything is working'],
+    ['down', 'Something is not working'],
+    ['unknown', 'Status'],
+  ] as const) {
+    await page.route('**/api/status', (route) => route.fulfill({ json: { status } }));
+    const answered = page.waitForResponse('**/api/status');
+    await page.goto('/faq');
+    const foot = page.locator('footer.site-footer');
+    await foot.scrollIntoViewIfNeeded();
+    await answered;
+    await expect(foot.locator('.status-dot')).toHaveAttribute('data-status', status);
+    await expect(foot.getByRole('link', { name: words, exact: true })).toHaveAttribute(
+      'href',
+      'https://status.getthaw.app',
+    );
+    await page.unroute('**/api/status');
+  }
+});
+
 test('the foot of Thaw’s and Floe’s pages ends on the product’s mark and its name, over the dots', async ({
   page,
   isMobile,

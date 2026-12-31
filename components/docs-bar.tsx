@@ -3,9 +3,9 @@
 import type * as PageTree from 'fumadocs-core/page-tree';
 import { useTreeContext } from 'fumadocs-ui/contexts/tree';
 import { ChevronDown } from 'lucide-react';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { type ComponentProps, useEffect, useRef, useState } from 'react';
+import { IntentLink as Link } from '@/components/intent-link';
 import { ProductName, ProductPages } from './product-switcher';
 
 /** The headings of the docs being read (lib/docs-tabs.ts), as the header's own links. */

@@ -1,8 +1,8 @@
 import { CodeBlock, Pre } from 'fumadocs-ui/components/codeblock';
 import defaultMdxComponents from 'fumadocs-ui/mdx';
 import type { MDXComponents } from 'mdx/types';
-import Link from 'next/link';
 import { type ComponentProps, isValidElement, type ReactNode } from 'react';
+import { IntentLink as Link } from '@/components/intent-link';
 import { Callout } from './callout';
 import { Mermaid } from './mermaid';
 import { Marks } from './product-marks';

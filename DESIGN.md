@@ -269,11 +269,10 @@ the open page and the heading being read.
 - The docs have a user side and a developers side, the latter modelled on
   Zen Browser's.
 - /docs is the front page of both products' docs, after GitHub Docs' own (December 2026, the
-  owner's request): one column between two rules that run down the page, cut into bands by rules from one side of
-  the window to the other. The headline and a search field as wide as the column are the first
-  band; each product's docs are a band of their own, the headings of its sidebar as cells with a
-  rule between any two and plain links in them. It is the one open page with rules, because the
-  owner asked for that page's look. It is drawn from the page tree
+  owner's request): the headline, a search field as wide as the page, and one product's docs at a
+  time, the headings of its sidebar in columns with plain links under them. It had that page's
+  rules too, down both sides and between the groups, until the owner had them taken off on
+  30 December 2026; space parts the groups now. It is drawn from the page tree
   (lib/docs-groups.ts), so a page added to the docs is on it. Its headline, lit search, row of
   names and counts are /features' own, so the two read as one family, and as there the row of
   names puts one product's docs in the place of another's without moving the page. The header's Docs leads

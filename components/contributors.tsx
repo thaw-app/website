@@ -1,4 +1,5 @@
-import Image from 'next/image';
+import { pictureOf } from '@/lib/faces';
+import { Avatar } from './avatar';
 
 interface Person {
   login: string;
@@ -11,7 +12,7 @@ interface Person {
  * linked to their GitHub profile. A roster in columns, not a run of boxes: sixty names
  * each in a frame of its own was sixty frames to look at.
  */
-export function Contributors({ people }: { people: Person[] }) {
+export function Contributors({ people, product }: { people: Person[]; product: 'thaw' | 'floe' }) {
   return (
     <ul className="not-prose grid grid-cols-2 gap-x-6 gap-y-1 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
       {people.map((person) => (
@@ -21,7 +22,11 @@ export function Contributors({ people }: { people: Person[] }) {
             title={person.login}
             className="group tap flex items-center gap-2.5 py-1.5 text-sm"
           >
-            <Image src={person.avatar} alt="" width={24} height={24} className="size-6 flex-none" />
+            <Avatar
+              picture={pictureOf(product, person.login, person.avatar)}
+              size={24}
+              className="size-6 flex-none"
+            />
             <span className="truncate underline-offset-4 group-hover:underline">
               {person.login}
             </span>

@@ -203,7 +203,29 @@ test('a date is written day first, as the pages write theirs', () => {
 
 // What the pages state as fact. Both of these fail quietly too: a wrong count or a wrong
 // date still renders.
-const { appDownloads, settle } = await import('./sync-docs.mjs');
+const { appDownloads, settle, withBranchAuthors } = await import('./sync-docs.mjs');
+
+test('someone who only worked on another branch is a contributor too', () => {
+  const commit = (login, { type = 'User', parents = 1 } = {}) => ({
+    author: login && { login, type, avatar_url: `${login}.png` },
+    parents: Array(parents).fill({}),
+  });
+  const people = [{ login: 'both', avatar: 'both.png', commits: 5 }];
+  const commits = [
+    commit('both'),
+    commit('older'),
+    commit('older'),
+    commit('older', { parents: 2 }),
+    commit('merger', { parents: 2 }),
+    commit('dependabot[bot]', { type: 'Bot' }),
+    commit('machine'),
+    commit(null),
+  ];
+  expect(withBranchAuthors(people, commits, ['machine'])).toEqual([
+    { login: 'both', avatar: 'both.png', commits: 5 },
+    { login: 'older', avatar: 'older.png', commits: 2 },
+  ]);
+});
 
 test('only the app and its updates count as downloads', () => {
   const releases = [

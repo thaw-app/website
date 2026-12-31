@@ -94,6 +94,8 @@ export const links = {
   ...project.links,
   github: `https://github.com/${project.org}`,
   discord: `https://discord.gg/${project.discordInvite}`,
+  /** Whether the site, the downloads and the updates work. It is hosted apart from this site. */
+  status: 'https://status.getthaw.app',
   /** The project's entry with OpenSSF, which holds its Best Practices badge and Baseline level. */
 };
 

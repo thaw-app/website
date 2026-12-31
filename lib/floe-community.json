@@ -1,30 +1,30 @@
 {
-  "stars": 337,
-  "downloads": 3399,
-  "homebrewYear": 134,
-  "discord": 423,
-  "contributors": 8,
+  "stars": 345,
+  "downloads": 3951,
+  "homebrewYear": 214,
+  "discord": 428,
+  "contributors": 9,
   "releases": 17,
-  "issuesFixed": 28,
+  "issuesFixed": 30,
   "readOn": {
-    "stars": "2026-12-27",
-    "downloads": "2026-12-27",
-    "homebrewYear": "2026-12-27",
-    "discord": "2026-12-27",
-    "contributors": "2026-12-25",
-    "releases": "2026-12-27",
-    "issuesFixed": "2026-12-27",
-    "bestPractices": "2026-12-27",
-    "baseline": "2026-12-27",
-    "scorecard": "2026-12-27",
-    "coverage": "2026-12-27",
-    "field": "2026-12-27"
+    "stars": "2026-12-31",
+    "downloads": "2026-12-31",
+    "homebrewYear": "2026-12-31",
+    "discord": "2026-12-31",
+    "contributors": "2026-12-31",
+    "releases": "2026-12-31",
+    "issuesFixed": "2026-12-31",
+    "bestPractices": "2026-12-31",
+    "baseline": "2026-12-31",
+    "scorecard": "2026-12-31",
+    "coverage": "2026-12-31",
+    "field": "2026-12-31"
   },
   "people": [
     {
       "login": "diazdesandi",
       "avatar": "https://avatars.githubusercontent.com/u/17421494?v=4",
-      "commits": 254
+      "commits": 269
     },
     {
       "login": "MintCollector",
@@ -60,6 +60,11 @@
       "login": "pedro-correia-tech",
       "avatar": "https://avatars.githubusercontent.com/u/61324260?v=4",
       "commits": 1
+    },
+    {
+      "login": "sienkus",
+      "avatar": "https://avatars.githubusercontent.com/u/88231368?v=4",
+      "commits": 1
     }
   ],
   "team": [
@@ -74,15 +79,26 @@
       "avatar": "https://avatars.githubusercontent.com/u/19551513?v=4"
     }
   ],
+  "faces": [
+    "diazdesandi",
+    "MintCollector",
+    "milch",
+    "unsecretised",
+    "lylythechosenone",
+    "poife",
+    "OwenCope",
+    "pedro-correia-tech",
+    "sienkus"
+  ],
   "assurance": {
     "bestPractices": "silver",
     "baseline": 3,
     "scorecard": 8.4,
-    "coverage": 89.2,
+    "coverage": 90,
     "field": {
-      "projects": 16098,
+      "projects": 16341,
       "gold": 129,
-      "baseline3": 114
+      "baseline3": 118
     }
   },
   "disk": {
@@ -91,40 +107,40 @@
   },
   "translators": [],
   "world": {
-    "checked": "2026-12-12",
+    "checked": "2026-12-31",
     "stargazers": {
-      "people": 271,
-      "placed": 113,
+      "people": 345,
+      "placed": 136,
       "list": [
         {
           "code": "US",
           "name": "United States",
-          "people": 28
+          "people": 33
         },
         {
           "code": "DE",
           "name": "Germany",
-          "people": 12
+          "people": 17
         },
         {
           "code": "CN",
           "name": "China",
-          "people": 7
-        },
-        {
-          "code": "IN",
-          "name": "India",
-          "people": 7
+          "people": 9
         },
         {
           "code": "GB",
           "name": "United Kingdom",
-          "people": 7
+          "people": 9
+        },
+        {
+          "code": "IN",
+          "name": "India",
+          "people": 8
         },
         {
           "code": "CA",
           "name": "Canada",
-          "people": 6
+          "people": 7
         },
         {
           "code": "FR",
@@ -137,18 +153,18 @@
           "people": 4
         },
         {
-          "code": "IT",
-          "name": "Italy",
-          "people": 3
-        },
-        {
           "code": "JP",
           "name": "Japan",
+          "people": 4
+        },
+        {
+          "code": "ID",
+          "name": "Indonesia",
           "people": 3
         },
         {
-          "code": "MX",
-          "name": "Mexico",
+          "code": "IT",
+          "name": "Italy",
           "people": 3
         },
         {
@@ -162,13 +178,23 @@
           "people": 3
         },
         {
+          "code": "TH",
+          "name": "Thailand",
+          "people": 3
+        },
+        {
           "code": "FI",
           "name": "Finland",
           "people": 2
         },
         {
-          "code": "ID",
-          "name": "Indonesia",
+          "code": "MX",
+          "name": "Mexico",
+          "people": 2
+        },
+        {
+          "code": "PH",
+          "name": "Philippines",
           "people": 2
         },
         {
@@ -177,13 +203,18 @@
           "people": 2
         },
         {
+          "code": "PT",
+          "name": "Portugal",
+          "people": 2
+        },
+        {
           "code": "TW",
           "name": "Taiwan",
           "people": 2
         },
         {
-          "code": "TH",
-          "name": "Thailand",
+          "code": "AE",
+          "name": "United Arab Emirates",
           "people": 2
         },
         {
@@ -194,6 +225,11 @@
         {
           "code": "AT",
           "name": "Austria",
+          "people": 1
+        },
+        {
+          "code": "BD",
+          "name": "Bangladesh",
           "people": 1
         },
         {
@@ -212,13 +248,8 @@
           "people": 1
         },
         {
-          "code": "PH",
-          "name": "Philippines",
-          "people": 1
-        },
-        {
-          "code": "PT",
-          "name": "Portugal",
+          "code": "RU",
+          "name": "Russia",
           "people": 1
         },
         {
@@ -235,17 +266,12 @@
           "code": "UA",
           "name": "Ukraine",
           "people": 1
-        },
-        {
-          "code": "AE",
-          "name": "United Arab Emirates",
-          "people": 1
         }
       ]
     },
     "issues": {
-      "people": 28,
-      "placed": 7,
+      "people": 37,
+      "placed": 9,
       "list": [
         {
           "code": "MX",
@@ -255,6 +281,11 @@
         {
           "code": "TH",
           "name": "Thailand",
+          "people": 2
+        },
+        {
+          "code": "US",
+          "name": "United States",
           "people": 2
         },
         {
@@ -275,18 +306,18 @@
       ]
     },
     "pulls": {
-      "people": 110,
-      "placed": 83,
+      "people": 140,
+      "placed": 108,
       "list": [
         {
           "code": "MX",
           "name": "Mexico",
-          "people": 78
+          "people": 98
         },
         {
           "code": "US",
           "name": "United States",
-          "people": 3
+          "people": 8
         },
         {
           "code": "TW",

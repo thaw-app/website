@@ -1,5 +1,64 @@
 [
   {
+    "version": "0.2.2",
+    "date": "2026-12-30",
+    "url": "https://github.com/thaw-app/Thaw/releases/tag/punkto-0.2.2",
+    "download": "https://github.com/thaw-app/Thaw/releases/download/punkto-0.2.2/Punkto.dmg",
+    "size": 9041052,
+    "sections": [
+      {
+        "title": "Fixed",
+        "items": [
+          {
+            "text": "Apps that are slow to open their menu or window, such as kDrive, get more time before Punkto hides them again. Reported by @Jhatchi in [#2063](https://github.com/thaw-app/Thaw/issues/2063)."
+          },
+          {
+            "text": "With Native hiding, the panel no longer says it couldn't change the app switches when only some apps can't be hidden. Reported by @nonocutt in [#1875](https://github.com/thaw-app/Thaw/issues/1875)."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.1",
+    "date": "2026-12-28",
+    "url": "https://github.com/thaw-app/Thaw/releases/tag/punkto-0.2.1",
+    "download": "https://github.com/thaw-app/Thaw/releases/download/punkto-0.2.1/Punkto.dmg",
+    "size": 8989550,
+    "sections": [
+      {
+        "title": "New",
+        "items": [
+          {
+            "text": "Settings has a Liquid Glass switch that makes the panel, the sidebar, the Punkto Bar and the access guide solid when it's off. By @stephenturner."
+          }
+        ]
+      },
+      {
+        "title": "Changed",
+        "items": [
+          {
+            "text": "Punkto checks for Dock badges less often, to use less CPU."
+          }
+        ]
+      },
+      {
+        "title": "Fixed",
+        "items": [
+          {
+            "text": "Apps open from the Punkto Bar again when Punkto can't hide one of the apps you chose."
+          },
+          {
+            "text": "With the order engine on, Punkto refreshes the menu bar layout after revealing hidden items. By @pybash1."
+          },
+          {
+            "text": "With the order engine on, quitting Punkto just after dragging a menu bar item no longer saves the order while hidden items are coming back. By @pybash1."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.2.0",
     "date": "2026-12-27",
     "url": "https://github.com/thaw-app/Thaw/releases/tag/punkto-0.2.0",

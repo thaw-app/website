@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { IntentLink as Link } from '@/components/intent-link';
 
 /**
  * The head of every page that is neither the home page nor the docs: the page's plain

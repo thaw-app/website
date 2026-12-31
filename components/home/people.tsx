@@ -1,4 +1,5 @@
 import community from '@/lib/community.json';
+import { pictureOf } from '@/lib/faces';
 import { compact } from '@/lib/shared';
 import { type Face, Faces } from './faces';
 
@@ -6,7 +7,7 @@ const contributors: Face[] = (Array.isArray(community.people) ? community.people
   ({ login, avatar, commits }) => ({
     id: login,
     name: login,
-    avatar,
+    picture: pictureOf('thaw', login, avatar),
     note: `${commits} ${commits === 1 ? 'commit' : 'commits'}`,
   }),
 );

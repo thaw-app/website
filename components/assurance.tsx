@@ -1,5 +1,5 @@
 import { Heading } from 'fumadocs-ui/components/heading';
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/intent-link';
 import { WaitForView } from '@/components/wait-for-view';
 import community from '@/lib/community.json';
 import { compact } from '@/lib/shared';

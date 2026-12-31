@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import { FooterArt } from '@/components/footer-art';
+import { IntentLink as Link } from '@/components/intent-link';
 import { Lead, PageHeader } from '@/components/page-header';
 import { PageShell } from '@/components/page-shell';
 import { SiteFooter } from '@/components/site-footer';

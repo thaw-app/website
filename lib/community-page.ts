@@ -1,6 +1,5 @@
 import community from '@/lib/community.json';
 import { compact, docsRoute, links } from '@/lib/shared';
-import { readDays } from '@/lib/verified';
 
 // What the community page says (app/(home)/community/page.tsx), kept here so the page's
 // Markdown (lib/site-markdown.ts) says the same.
@@ -15,16 +14,6 @@ export const translatorCount = new Set(
     group.people.map((person) => ('username' in person && person.username) || person.name),
   ),
 ).size;
-
-// The day the numbers were read, and any kept from an earlier day.
-export const counted = readDays(community.readOn, {
-  stars: 'Stars',
-  downloads: 'Downloads',
-  homebrewYear: 'Homebrew installs',
-  contributors: 'Contributors',
-  issuesFixed: 'Issues fixed',
-  discord: 'Discord members',
-});
 
 // Every number is fetched when the site is built; one that could not be is left out. Each
 // is said once on the page, with what it counts: the countries beside the map, the

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { IntentLink as Link } from '@/components/intent-link';
 import community from '@/lib/community.json';
 import { docsRoute } from '@/lib/shared';
 

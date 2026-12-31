@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import { MarkRow } from '@/components/feature-list';
+import { IntentLink as Link } from '@/components/intent-link';
 import { docsRoute } from '@/lib/shared';
 import { sitePages } from '@/lib/site-pages';
 import { allFeatures } from '@/lib/thaw-all-features';

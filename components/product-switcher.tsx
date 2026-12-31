@@ -1,13 +1,13 @@
 'use client';
 
 import Image from 'next/image';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ComponentProps } from 'react';
 import floePapelIcon from '@/assets/floe-papel-icon.png';
 import punktoIconDark from '@/assets/punkto-icon-dark.png';
 import punktoIconLight from '@/assets/punkto-icon-light.png';
 import thawPapelIcon from '@/assets/thaw-papel-icon.png';
+import { IntentLink as Link } from '@/components/intent-link';
 import { type HeaderProduct, pagesOf, punktoPaths } from '@/lib/header-pages';
 import { changelogUrl, docsRoute, type ProductSlug, products } from '@/lib/shared';
 import { FloeMark } from './floe-mark';

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import Link from 'next/link';
 import { Contributors } from '@/components/contributors';
+import { IntentLink as Link } from '@/components/intent-link';
 import { NumberCells } from '@/components/number-cells';
 import { Lead, PageHeader } from '@/components/page-header';
 import { PageShell } from '@/components/page-shell';
@@ -88,7 +88,7 @@ export default function FloeCommunityPage() {
       {floeContributors.length > 0 && (
         <Section label="Contributors">
           <NumberCells numbers={floeContributorNumbers} />
-          <Contributors people={floeContributors} />
+          <Contributors people={floeContributors} product="floe" />
           <p className="max-w-3xl text-sm text-fd-muted-foreground text-pretty">
             Everyone else with a commit since Floe began in October 2026.
           </p>

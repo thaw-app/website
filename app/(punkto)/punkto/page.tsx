@@ -1,11 +1,11 @@
 import { Download } from 'lucide-react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import Link from 'next/link';
 import { Fragment, type ReactNode } from 'react';
 import iconDark from '@/assets/punkto-icon-dark.png';
 import iconLight from '@/assets/punkto-icon-light.png';
 import wallpaper from '@/assets/wallpaper-dark.jpg';
+import { IntentLink as Link } from '@/components/intent-link';
 import { pageAlternates } from '@/lib/releases';
 import { changelogUrl, links } from '@/lib/shared';
 import { build, droplet, release } from '../build';
