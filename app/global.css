@@ -492,6 +492,23 @@ kbd,
   --snow-alpha: 1;
 }
 
+/* New Year's fireworks in the snow's place (components/fireworks.tsx), from the rule over the name
+   to the end of the page: gold, the product's own colour and white. */
+.fireworks {
+  --spark-1: #ffd45e;
+  --spark-2: #ff9a6b;
+  --spark-3: #ffffff;
+  position: absolute;
+  top: calc(var(--above) * -1);
+  left: 0;
+  width: 100%;
+  height: calc(100% + var(--above));
+  pointer-events: none;
+}
+[data-product="floe"] .fireworks {
+  --spark-2: #7fe0ff;
+}
+
 html {
   scrollbar-gutter: stable;
 }

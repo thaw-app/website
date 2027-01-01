@@ -300,6 +300,10 @@ the open page and the heading being read.
   December 2026 the cube in characters was a red bauble and the floe a pine, and the type on
   the 404 page took red, green and gold. The same file decides it, and
   `?season=christmas` shows it on any day.
+- December 31, 2026 and January 1, 2027 are New Year, inside Christmas and in its colours: at the
+  foot of a page fireworks in the snow's characters go up where the snow fell, one more wherever
+  the name is pressed. They open and fade and never flash. The owner turned down icons for it on
+  the site. Punkto has no fireworks. `?season=newyear` shows it on any day.
 
 - On Floe's page each feature is a scene, as on Thaw's (26 December 2026, in place of six short
   texts in three columns with no pictures of the app): three are numbered and three share a row.
