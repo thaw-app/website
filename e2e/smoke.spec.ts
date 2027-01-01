@@ -1676,6 +1676,35 @@ test('Christmas runs from December 12 to January 6, with snow round each name th
   expect(hit).toBe(true);
 });
 
+test('New Year is December 31 and January 1, with fireworks in place of the snow', async ({
+  page,
+}) => {
+  const root = page.locator('html');
+  const fireworks = page.locator('canvas.fireworks');
+  const snow = page.locator('canvas.snowfall');
+  // The last minute before it, the first of it, the last of it and the first after.
+  for (const [at, on] of [
+    [new Date(2026, 11, 30, 23, 59), false],
+    [new Date(2026, 11, 31, 0, 1), true],
+    [new Date(2027, 0, 1, 23, 59), true],
+    [new Date(2027, 0, 2, 0, 1), false],
+  ] as const) {
+    await page.clock.setFixedTime(at);
+    await page.goto('/');
+    await expect(root).toHaveAttribute('data-christmas', '');
+    await expect(fireworks).toHaveCount(on ? 1 : 0);
+    await expect(snow).toHaveCount(on ? 0 : 1);
+  }
+  // Christmas can still be seen on those two days, and New Year on any other.
+  await page.clock.setFixedTime(new Date(2026, 11, 31, 12));
+  await page.goto('/?season=christmas');
+  await expect(snow).toHaveCount(1);
+  await expect(fireworks).toHaveCount(0);
+  await page.clock.setFixedTime(new Date(2027, 5, 1));
+  await page.goto('/floe?season=newyear');
+  await expect(fireworks).toHaveCount(1);
+});
+
 test('at Christmas Punkto’s page keeps its own bars, opened directly or reached from Thaw’s', async ({
   page,
   isMobile,
