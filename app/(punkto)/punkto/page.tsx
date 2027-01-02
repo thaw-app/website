@@ -136,12 +136,10 @@ export default function PunktoPage() {
         </p>
         <div className="punkto-actions" data-reveal="rise">
           <DownloadButton />
+          <InstallCommand />
           <Link href={changelogUrl('punkto')} className="tap link">
             Changelog
           </Link>
-        </div>
-        <div className="mt-5 w-full" data-reveal="rise">
-          <InstallCommand />
         </div>
         {/* Wraps between facts, never inside one. */}
         <p className="punkto-facts" data-reveal="rise">
