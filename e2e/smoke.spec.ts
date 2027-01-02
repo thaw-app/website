@@ -1787,6 +1787,9 @@ test('Punkto’s front page is a design of its own in one colour, under its own 
   const downloads = home.getByRole('link', { name: 'Download Punkto' });
   await expect(downloads).toHaveCount(2);
   await expect(downloads.first()).toHaveAttribute('href', /\/punkto-[^/]+\/Punkto[^/]*\.dmg$/);
+  await expect(home.getByRole('button', { name: 'Copy brew install --cask punkto' })).toHaveCount(
+    2,
+  );
   await expect(home.getByRole('link', { name: /^Changelog/ })).toHaveAttribute(
     'href',
     '/changelog/punkto',

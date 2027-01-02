@@ -94,6 +94,11 @@ function DownloadButton() {
   );
 }
 
+function InstallCommand() {
+  if (!release) return null;
+  return <PunktoInstall command={`brew install --cask ${release.cask}`} />;
+}
+
 /**
  * Punkto's front page, a design of its own in the two colours of its icon: flat paper, its icon
  * and what it is at the left, large; the app to try, on a strip of a Mac's screen from one side
@@ -134,6 +139,9 @@ export default function PunktoPage() {
           <Link href={changelogUrl('punkto')} className="tap link">
             Changelog
           </Link>
+        </div>
+        <div className="mt-5 w-full" data-reveal="rise">
+          <InstallCommand />
         </div>
         {/* Wraps between facts, never inside one. */}
         <p className="punkto-facts" data-reveal="rise">
@@ -200,7 +208,7 @@ export default function PunktoPage() {
         </h2>
         <div className="punkto-get" data-reveal="rise">
           <DownloadButton />
-          {release && <PunktoInstall command={`brew install --cask ${release.cask}`} />}
+          <InstallCommand />
           {release && (
             <p>
               Punkto is built from{' '}
