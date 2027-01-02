@@ -23,16 +23,17 @@ export const build = {
   size: newest?.size ? `${(newest.size / 1_000_000).toFixed(1)} MB download` : undefined,
 };
 
-// Set cask once Punkto has one, and the page shows the brew line; neither Homebrew nor
-// thaw-app/homebrew-tap has one yet. Punkto is built from Thaw's repo, so its bugs are filed there
-// too, on Thaw 3's form (the only one for macOS 27), titled so they can be told apart.
+// The cask is Homebrew's own (Casks/p/punkto.rb), and the page shows its brew line. Punkto is
+// built from Thaw's repo, so its bugs are filed there too, on Thaw 3's form (the only one for
+// macOS 27), titled so they can be told apart.
 export const release: {
-  cask?: string;
+  cask: string;
   download: string;
   source: string;
   bugs: string;
 } | null = newest?.download
   ? {
+      cask: 'punkto',
       download: newest.download,
       source: `${repoUrl('thaw')}/tree/punkto-${newest.version}/packages/Punkto`,
       bugs: `${repoUrl('thaw')}/issues/new?template=1-bug-thaw-3.yml&title=%5BPunkto%5D%20`,

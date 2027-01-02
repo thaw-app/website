@@ -51,11 +51,11 @@ const products = [
     community: {
       file: 'community.json',
       discordInvite: project.discordInvite,
-      cask: 'thaw',
-      updatesRepo: 'thaw-app/updates',
       // Punkto is Thaw set out another way, released from Thaw's repo as punkto-*, so its
       // downloads, its updates and its Homebrew installs are counted with Thaw's.
-      countedWith: { tags: ['punkto-'], cask: 'punkto', updatesRepo: 'thaw-app/punkto-updates' },
+      casks: ['thaw', 'thaw@beta', 'punkto'],
+      updatesRepo: 'thaw-app/updates',
+      countedWith: { tags: ['punkto-'], updatesRepo: 'thaw-app/punkto-updates' },
       team: ['stonerl', 'diazdesandi', 'nightah', 'alvst', 'camguillory', 'Belligerently'],
       // The project's entry on bestpractices.dev, which holds its OpenSSF badge and Baseline level.
       bestPractices: project.products.thaw.bestPractices,
@@ -164,7 +164,7 @@ const products = [
     community: {
       file: 'floe-community.json',
       discordInvite: project.discordInvite,
-      cask: 'floe',
+      casks: ['floe'],
       updatesRepo: 'thaw-app/floe-updates',
       team: ['diazdesandi', 'lylythechosenone'],
       bestPractices: project.products.floe.bestPractices,

@@ -200,7 +200,7 @@ export default function PunktoPage() {
         </h2>
         <div className="punkto-get" data-reveal="rise">
           <DownloadButton />
-          {release?.cask && <PunktoInstall command={`brew install --cask ${release.cask}`} />}
+          {release && <PunktoInstall command={`brew install --cask ${release.cask}`} />}
           {release && (
             <p>
               Punkto is built from{' '}
