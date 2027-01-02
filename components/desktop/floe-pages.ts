@@ -214,7 +214,7 @@ const aiOff = (settings: FloeSettings) => settings.aiEnabled !== true;
 const syncOff = (settings: FloeSettings) => settings.icloud !== true;
 
 /** The choices of the AI page's first picker (AISource), which the rows under it follow. */
-export const aiSources = {
+const aiSources = {
   tools: 'A command line tool you are signed in to',
   api: 'An OpenAI-compatible API',
   apple: 'Apple Intelligence, on this Mac',

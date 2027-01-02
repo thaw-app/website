@@ -36,7 +36,7 @@ export function DocsTabs() {
  * the pointer on it brings them out in a bar underneath, over the page. The arrow does the same
  * for a finger or the keyboard. On a phone they are in the menu.
  */
-export function DocsName(props: ComponentProps<'a'>) {
+function DocsName(props: ComponentProps<'a'>) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);

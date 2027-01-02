@@ -12,7 +12,7 @@ export interface DesktopState {
   rightClick: RightClick;
 }
 
-export interface DesktopActs {
+interface DesktopActs {
   onSwitch: (id: string) => void;
   dispatchMenuBar: Dispatch<MenuBarAction>;
   onAppearance: (change: Partial<Appearance>) => void;

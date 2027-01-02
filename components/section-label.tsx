@@ -11,7 +11,7 @@ import { slug } from '@/lib/format.mjs';
  * itself, with the control beside it that copies the address. A label that is not plain
  * text is given its `id` by hand.
  */
-export function SectionLabel({
+function SectionLabel({
   as = 'h2',
   id,
   children,
