@@ -140,7 +140,7 @@ const tabKey = 1000;
 const headOf = (items: PaneItem[]) => items.findIndex((item) => item.page) + 1;
 
 /** A control by the name it is known by: its own, or the label of the row it ends. */
-export function nameOf(items: PaneItem[], index: number) {
+function nameOf(items: PaneItem[], index: number) {
   const item = items[index];
   return item.label || item.text || labelBefore(items, index);
 }
@@ -1036,7 +1036,7 @@ export function Pane({
 }
 
 /** A switch carries no name of its own: it takes the label of the row it ends. */
-export function labelBefore(items: PaneItem[], index: number) {
+function labelBefore(items: PaneItem[], index: number) {
   const item = items[index];
   const label = items.find(
     (other) => other.t === 'text' && Math.abs(other.y + other.h / 2 - (item.y + item.h / 2)) < 6,

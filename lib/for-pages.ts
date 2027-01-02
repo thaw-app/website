@@ -2,10 +2,10 @@ import { docsRoute, links } from './shared';
 import { type SitePage, sitePages } from './site-pages';
 
 /** One of a page's three moments: its name on the rule, its title and what is said of it. */
-export type ForMoment = { name: string; title: string; text: string };
+type ForMoment = { name: string; title: string; text: string };
 
 /** One thing a page says of how its subject works, with a way further where there is one. */
-export type ForFact = { name: string; said: string; more?: { text: string; href: string } };
+type ForFact = { name: string; said: string; more?: { text: string; href: string } };
 
 export type ForPage = {
   /** Its entry in lib/site-pages.ts, which has its title, its sentence and its name in a list. */

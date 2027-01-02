@@ -251,8 +251,3 @@
 .punkto-get {
   gap: 1.25rem;
 }
-
-.punkto-get > button {
-  width: min(100%, 26rem);
-  margin-top: 0;
-}

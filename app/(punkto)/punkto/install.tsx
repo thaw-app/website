@@ -25,7 +25,7 @@ export function PunktoInstall({ command }: { command: string }) {
       type="button"
       onClick={copy}
       aria-label={`Copy ${command}`}
-      className="group mt-6 flex w-full items-center gap-3 rounded-lg border border-(--punkto-rule) bg-(--punkto-bar) px-4 py-2.5 text-left font-mono text-[0.8rem] leading-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--punkto-strong)"
+      className="group flex w-full max-w-[26rem] items-center gap-3 rounded-lg border border-(--punkto-rule) bg-(--punkto-bar) px-4 py-2.5 text-left font-mono text-[0.8rem] leading-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--punkto-strong)"
     >
       <span className="text-(--punkto-muted)" aria-hidden="true">
         $

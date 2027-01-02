@@ -14,7 +14,7 @@ export const trustPages: { product: TrustProduct; name: string; href: string }[]
   { product: 'website', name: 'Website', href: '/trust/website' },
 ];
 
-export const trustHref = (product: TrustProduct) =>
+const trustHref = (product: TrustProduct) =>
   trustPages.find((page) => page.product === product)?.href ?? '/trust';
 
 /**

@@ -6,14 +6,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { countCountries } from '../countries.mjs';
 import { request } from '../request.mjs';
-import {
-  cacheFile,
-  countsDownloads,
-  githubHeaders,
-  githubToken,
-  isOwnRelease,
-  libFile,
-} from './config.mjs';
+import { cacheFile, countsDownloads, githubHeaders, githubToken, libFile } from './config.mjs';
 import { writeFaces } from './faces.mjs';
 
 /** The commits a branch has and the default one does not. */
@@ -225,18 +218,17 @@ function appDownloads(releases) {
 }
 
 /**
- * The newest full release with a disk image, and how large that image is: what a download
- * button fetches. Drafts and pre-releases are not it.
+ * A year of Homebrew installs, added up over a product's casks. Null when any of them could
+ * not be read: part of the sum would read as a drop.
  */
-function newestDisk(releases) {
-  const full = releases
-    .filter((release) => !release.draft && !release.prerelease)
-    .sort((a, b) => String(b.published_at).localeCompare(String(a.published_at)));
-  for (const release of full) {
-    const image = (release.assets ?? []).find((asset) => /\.dmg$/i.test(asset.name));
-    if (image) return { tag: release.tag_name, size: image.size };
+function homebrewInstalls(casks) {
+  let total = 0;
+  for (const cask of casks) {
+    const installs = cask?.analytics?.install?.['365d']?.[cask.token];
+    if (installs === undefined) return null;
+    total += installs;
   }
-  return null;
+  return total;
 }
 
 /**
@@ -270,18 +262,14 @@ async function communityNumbers(product, published, people, root) {
   };
   const {
     discordInvite,
-    cask,
+    casks,
     updatesRepo,
     countedWith,
     team = [],
     bestPractices,
   } = product.community;
-  const caskOf = (name) => read(`https://formulae.brew.sh/api/cask/${name}.json`);
-  const installsOf = (json, name) => json?.analytics?.install?.['365d']?.[name];
-  // Every release of a repo, however many pages that takes. The product's own are kept, to
-  // find the one its download button fetches.
-  const own = [];
-  const downloadsOf = async (name, keep = false) => {
+  // Every release of a repo, however many pages that takes.
+  const downloadsOf = async (name) => {
     let total = 0;
     for (let page = 1; ; page++) {
       const batch = await read(
@@ -289,20 +277,20 @@ async function communityNumbers(product, published, people, root) {
         github,
       );
       if (!Array.isArray(batch)) return null;
-      if (keep) own.push(...batch.filter((release) => isOwnRelease(product, release.tag_name)));
       total += appDownloads(batch.filter((release) => countsDownloads(product, release.tag_name)));
       if (batch.length < 100) return total;
     }
   };
-  const [repo, fromReleases, fromUpdates, fromItsUpdates, discord, brew, itsBrew, fixed] =
+  const [repo, fromReleases, fromUpdates, fromItsUpdates, discord, homebrewYear, fixed] =
     await Promise.all([
       read(`https://api.github.com/repos/${product.repo}`, github),
-      downloadsOf(product.repo, true),
+      downloadsOf(product.repo),
       updatesRepo ? downloadsOf(updatesRepo) : 0,
       countedWith?.updatesRepo ? downloadsOf(countedWith.updatesRepo) : 0,
       read(`https://discord.com/api/v9/invites/${discordInvite}?with_counts=true`),
-      cask ? caskOf(cask) : null,
-      countedWith?.cask ? caskOf(countedWith.cask) : null,
+      Promise.all(casks.map((name) => read(`https://formulae.brew.sh/api/cask/${name}.json`))).then(
+        homebrewInstalls,
+      ),
       // Closed as done, so an issue closed as a duplicate or as not planned is not counted.
       read(
         `https://api.github.com/search/issues?q=${encodeURIComponent(`repo:${product.repo} is:issue is:closed reason:completed`)}&per_page=1`,
@@ -313,10 +301,6 @@ async function communityNumbers(product, published, people, root) {
   const downloads = [fromReleases, fromUpdates, fromItsUpdates].includes(null)
     ? null
     : fromReleases + fromUpdates + fromItsUpdates;
-  const installs = installsOf(brew, cask);
-  const itsInstalls = countedWith?.cask ? installsOf(itsBrew, countedWith.cask) : 0;
-  const homebrewYear =
-    installs === undefined || itsInstalls === undefined ? null : installs + itsInstalls;
   // Each team member as their GitHub profile shows them; one that cannot be read keeps
   // the last copy, or falls back to the bare login.
   const profiles = await Promise.all(
@@ -410,7 +394,6 @@ async function communityNumbers(product, published, people, root) {
     faces: await writeFaces(product.slug, committers, profiles, before.faces),
     assurance: outside.values,
     // A list that could not be read in full keeps the last one found.
-    disk: (fromReleases === null ? null : newestDisk(own)) ?? before.disk,
     translators: translators(root) ?? before.translators ?? [],
     world: await whereFrom(product.repo, before.world?.checked ? before.world : null, token),
   };
@@ -421,7 +404,7 @@ export {
   appDownloads,
   communityNumbers,
   contributors,
-  newestDisk,
+  homebrewInstalls,
   settle,
   shouldCountCountries,
   withBranchAuthors,

@@ -38,7 +38,7 @@ function useWithin(width: number) {
 }
 
 /** Whether the window is a phone's: its bar has no room beside the menus. */
-export const useNarrow = () => useWithin(639);
+const useNarrow = () => useWithin(639);
 
 /**
  * Whether the window is narrower than a desktop's. A bar that wide cannot hold an app's menus
