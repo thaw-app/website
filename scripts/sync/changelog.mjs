@@ -57,13 +57,14 @@ async function publishedReleases(repo, slug) {
     );
     // A release names its tag, and the tag is what names the commit it was built from.
     const commits = new Map(tags.map((tag) => [tag.name, tag.commit.sha]));
-    const kept = all.map(({ tag_name, name, body, published_at, html_url }) => ({
+    const kept = all.map(({ tag_name, name, body, published_at, html_url, assets }) => ({
       tag: tag_name,
       name,
       body: body ?? '',
       date: published_at?.slice(0, 10),
       url: html_url,
       commit: commits.get(tag_name),
+      size: assets?.find((asset) => /\.dmg$/i.test(asset.name))?.size,
     }));
     mkdirSync(join(cache, '..'), { recursive: true });
     writeFileSync(cache, JSON.stringify(kept));
@@ -88,14 +89,17 @@ function groupReleases(markdown, published, product) {
   const { repo, namedGroups = {} } = product;
   const online = new Map(published.map((release) => [release.tag, release]));
   // What the file lists as not out yet is left out: the changelog is of releases, and one
-  // that has not happened has no date, no download and no one who can install it.
+  // that has not happened has no date, no download and no one who can install it. A version is
+  // dated in the file before it is published, so GitHub's list decides when there is one.
   const written = splitReleases(markdown)
     .filter((release) => release.channel !== 'Unreleased')
+    .filter((release) => online.size === 0 || online.has(release.tag))
     .map((release) => ({
       ...release,
       date: release.date ?? online.get(release.tag)?.date,
       url: online.get(release.tag)?.url,
       commit: online.get(release.tag)?.commit,
+      size: online.get(release.tag)?.size,
       // A tag that is not a version, such as "macos-27-preview.3", has only a tag in the
       // file; what it is called is on GitHub.
       ...(!parseTag(release.tag) && online.get(release.tag)?.name
@@ -111,6 +115,7 @@ function groupReleases(markdown, published, product) {
       date: release.date,
       url: release.url,
       commit: release.commit,
+      size: release.size,
       channel: channelOf(release.tag),
       // A release named for more than its number, such as "1.2.0 - The Global Thaw".
       name: release.name && release.name !== release.tag ? release.name : undefined,
@@ -255,6 +260,7 @@ function writeChangelog(markdown, repoPath, outDir, product, rewrite, published)
               ...(summary ? { summary } : {}),
               ...(url ? { url } : {}),
               ...(release.commit ? { commit: release.commit } : {}),
+              ...(release.size ? { size: release.size } : {}),
               ...(name ? { name } : {}),
               ...(os ? { os } : {}),
               // The release GitHub compares it with, and the comparison.

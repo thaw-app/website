@@ -91,6 +91,7 @@ test('a changelog splits into its releases, each with its date and opening line'
 
 test('a release is given the commit its tag points at, whichever place its notes are', () => {
   const published = [
+    { tag: '3.0.0-beta.2', name: '3.0.0-beta.2', body: '', date: '2026-09-20' },
     { tag: '2.0.1', name: '2.0.1', body: '', date: '2026-09-02', commit: 'a1b2c3d4e5' },
     { tag: '1.2.0', name: '1.2.0', body: 'Older notes.', date: '2026-01-05', commit: 'f6e5d4c3b2' },
     { tag: '1.1.0', name: '1.1.0', body: 'A tag GitHub no longer lists.', date: '2025-12-01' },
@@ -102,7 +103,7 @@ test('a release is given the commit its tag points at, whichever place its notes
   // In the changelog file, and only on GitHub.
   expect(commitOf('2.0.1')).toBe('a1b2c3d4e5');
   expect(commitOf('1.2.0')).toBe('f6e5d4c3b2');
-  // Not published yet, and published without a tag left to find.
+  // Published without a tag left to find.
   expect(commitOf('3.0.0-beta.2')).toBeUndefined();
   expect(commitOf('1.1.0')).toBeUndefined();
 });
@@ -129,6 +130,18 @@ test('a version the changelog dates as unreleased is not a release yet', () => {
     group.releases.map((release) => release.tag),
   );
   expect(tags).toEqual(['3.0.0-beta.2', '2.0.1']);
+});
+
+test('a version the changelog dates before GitHub has it is not a release yet', () => {
+  const published = [
+    { tag: '2.0.1', name: '2.0.1', body: '', date: '2026-09-02', size: 15_945_438 },
+  ];
+  const releases = groupReleases(changelog, published, { repo: 'thaw-app/Thaw' }).flatMap(
+    (group) => group.releases,
+  );
+  expect(releases.map(({ tag, size }) => ({ tag, size }))).toEqual([
+    { tag: '2.0.1', size: 15_945_438 },
+  ]);
 });
 
 test('issue numbers and names become links, and code is left alone', () => {

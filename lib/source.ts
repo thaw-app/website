@@ -43,6 +43,8 @@ const docs = defineDocs({
           url: z.string().optional(),
           // The commit its tag points at: what the release was built from.
           commit: z.string().optional(),
+          // How large its disk image is, in bytes.
+          size: z.number().optional(),
           name: z.string().optional(),
           // The macOS the release runs on, such as "macOS 27".
           os: z.string().optional(),

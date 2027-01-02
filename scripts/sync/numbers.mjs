@@ -6,14 +6,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { countCountries } from '../countries.mjs';
 import { request } from '../request.mjs';
-import {
-  cacheFile,
-  countsDownloads,
-  githubHeaders,
-  githubToken,
-  isOwnRelease,
-  libFile,
-} from './config.mjs';
+import { cacheFile, countsDownloads, githubHeaders, githubToken, libFile } from './config.mjs';
 import { writeFaces } from './faces.mjs';
 
 /** The commits a branch has and the default one does not. */
@@ -239,21 +232,6 @@ function homebrewInstalls(casks) {
 }
 
 /**
- * The newest full release with a disk image, and how large that image is: what a download
- * button fetches. Drafts and pre-releases are not it.
- */
-function newestDisk(releases) {
-  const full = releases
-    .filter((release) => !release.draft && !release.prerelease)
-    .sort((a, b) => String(b.published_at).localeCompare(String(a.published_at)));
-  for (const release of full) {
-    const image = (release.assets ?? []).find((asset) => /\.dmg$/i.test(asset.name));
-    if (image) return { tag: release.tag_name, size: image.size };
-  }
-  return null;
-}
-
-/**
  * What was just read, laid over what was known, with the day each was last really read.
  * A source that could not be reached keeps its last value and its last day with it, so
  * the pages can say how old a number is and never date a kept one today.
@@ -290,10 +268,8 @@ async function communityNumbers(product, published, people, root) {
     team = [],
     bestPractices,
   } = product.community;
-  // Every release of a repo, however many pages that takes. The product's own are kept, to
-  // find the one its download button fetches.
-  const own = [];
-  const downloadsOf = async (name, keep = false) => {
+  // Every release of a repo, however many pages that takes.
+  const downloadsOf = async (name) => {
     let total = 0;
     for (let page = 1; ; page++) {
       const batch = await read(
@@ -301,7 +277,6 @@ async function communityNumbers(product, published, people, root) {
         github,
       );
       if (!Array.isArray(batch)) return null;
-      if (keep) own.push(...batch.filter((release) => isOwnRelease(product, release.tag_name)));
       total += appDownloads(batch.filter((release) => countsDownloads(product, release.tag_name)));
       if (batch.length < 100) return total;
     }
@@ -309,7 +284,7 @@ async function communityNumbers(product, published, people, root) {
   const [repo, fromReleases, fromUpdates, fromItsUpdates, discord, homebrewYear, fixed] =
     await Promise.all([
       read(`https://api.github.com/repos/${product.repo}`, github),
-      downloadsOf(product.repo, true),
+      downloadsOf(product.repo),
       updatesRepo ? downloadsOf(updatesRepo) : 0,
       countedWith?.updatesRepo ? downloadsOf(countedWith.updatesRepo) : 0,
       read(`https://discord.com/api/v9/invites/${discordInvite}?with_counts=true`),
@@ -419,7 +394,6 @@ async function communityNumbers(product, published, people, root) {
     faces: await writeFaces(product.slug, committers, profiles, before.faces),
     assurance: outside.values,
     // A list that could not be read in full keeps the last one found.
-    disk: (fromReleases === null ? null : newestDisk(own)) ?? before.disk,
     translators: translators(root) ?? before.translators ?? [],
     world: await whereFrom(product.repo, before.world?.checked ? before.world : null, token),
   };
@@ -431,7 +405,6 @@ export {
   communityNumbers,
   contributors,
   homebrewInstalls,
-  newestDisk,
   settle,
   shouldCountCountries,
   withBranchAuthors,
